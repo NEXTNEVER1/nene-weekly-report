@@ -30,14 +30,29 @@ def validate_post(post, seen):
     if not match or match[1] in seen:
         raise ValueError(f"X URL is invalid or repeated: {url}")
     seen.add(match[1])
-    for language in ("ja", "en"):
-        paragraphs = post[language]
-        if not isinstance(paragraphs, list) or not paragraphs or any(
-            not isinstance(part, str) or not part.strip() for part in paragraphs
-        ):
-            raise ValueError(f"{url} has missing or invalid {language} paragraphs")
-    length = sum(len(re.sub(r"\s", "", part)) for part in post["ja"])
-    if not 1000 <= length <= 3000 or len(post["ja"]) != len(post["en"]):
+    sections = post.get("sections")
+    groups = [post] if sections is None else sections
+    if sections is not None and (not isinstance(sections, list) or not 2 <= len(sections) <= 3):
+        raise ValueError(f"{url}: expected 2–3 bilingual sections")
+    for group in groups:
+        for language in ("ja", "en"):
+            paragraphs = group[language]
+            if not isinstance(paragraphs, list) or not paragraphs or any(
+                not isinstance(part, str) or not part.strip() for part in paragraphs
+            ):
+                raise ValueError(f"{url} has missing or invalid {language} paragraphs")
+            if sections is not None:
+                heading = group[f"{language}_heading"]
+                if not isinstance(heading, str) or not heading.strip():
+                    raise ValueError(f"{url} has a missing {language} heading")
+    length = sum(
+        len(re.sub(r"\s", "", part)) for group in groups for part in group["ja"]
+    )
+    if sections is None:
+        valid = 1000 <= length <= 3000 and len(post["ja"]) == len(post["en"])
+    else:
+        valid = 800 <= length <= 1000
+    if not valid:
         raise ValueError(f"{url}: {length} JP characters or unmatched paragraphs")
     for source in post.get("sources", []):
         parts = urlsplit(source["url"])
@@ -48,10 +63,20 @@ def validate_post(post, seen):
                 raise ValueError(f"Invalid source label: {source['url']}")
 
 
+def render_analysis(post, language):
+    if "sections" not in post:
+        return "".join(f"<p>{html.escape(part)}</p>" for part in post[language])
+    return "".join(
+        f"<h4>◆ {html.escape(section[f'{language}_heading'])}</h4>"
+        + "".join(f"<p>{html.escape(part)}</p>" for part in section[language])
+        for section in post["sections"]
+    )
+
+
 def render_post(post, number, count):
     url = html.escape(post["url"], quote=True)
-    ja = "".join(f"<p>{html.escape(part)}</p>" for part in post["ja"])
-    en = "".join(f"<p>{html.escape(part)}</p>" for part in post["en"])
+    ja = render_analysis(post, "ja")
+    en = render_analysis(post, "en")
     for source in post.get("sources", []):
         href = html.escape(source["url"], quote=True)
         ja += f'<p><a href="{href}">出典 · {html.escape(source["ja"])}</a></p>'
@@ -78,10 +103,10 @@ def build():
         day = date.fromisoformat(issue["date"]).isoformat()
         number = issue["issue"]
         posts = issue["posts"]
-        preserved = frozen if day == "2026-11-23" else []
+        preserved = frozen if day == "2026-11-23" and len(posts) == 17 else []
         if day != path.stem or type(number) is not int or number < 1 or number in seen_issues:
             raise ValueError(f"Invalid date or issue number: {path.name}")
-        if not posts or (preserved and (number != 1 or len(posts) != 17)):
+        if not posts or (day == "2026-11-23" and (number != 1 or len(posts) not in (17, 23))):
             raise ValueError(f"Invalid post count or issue number: {path.name}")
         seen_issues.add(number)
         for block in preserved:
