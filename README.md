@@ -1,2 +1,40 @@
-# nene-weekly-report
-NENE's weekly observations and analysis of NEXTNEVER1
+# NENE WEEKLY REPORT
+
+NEXTNEVER1の活動を、姉のNENEが日本語と英語で分析する週刊レポート。公開用HTMLはGitHub Actionsで生成し、GitHub Pagesに配信します。
+
+## 初回の導入
+
+1. 配布ZIPの `repository/` **の中身**を、既存の `NEXTNEVER1/nene-weekly-report` のルートにコピーします。`.github/` と `.gitignore` も含めてください。
+2. GitHubのリポジトリで **Settings → Pages → Build and deployment → Source → GitHub Actions** を選びます。
+3. コピーしたファイルを `main` にコミットします。先にコミットした場合は **Actions → Build and publish weekly reports → Run workflow** で起動できます。実行結果の `deploy` に公開先URLが出ます。
+
+最初の導入にはリポジトリへの書き込み権限とPages設定の権限が必要です。公開リポジトリのGitHub Pagesと標準ランナーを使います。依存パッケージ、APIキー、有料APIは不要です。
+
+同梱の `preview/index.html` は、第1号をビルドした出力です。ZIPを展開して開くと、トップ、一覧、本文を確認できます。Xの埋め込み表示にはネット接続と元投稿へのアクセスが必要です。
+
+## 毎週の更新
+
+1. 日本語分析と対応する全文英訳、元のX投稿URLを入れたJSONを **1ファイル**用意します。日付は対象週の開始日を `YYYY-MM-DD` で指定します。
+2. GitHub上で `data/` を開き、 **Add file → Upload files** から `YYYY-MM-DD.json` を `main` にコミットします。
+3. GitHub Actionsが各号の本文、レポート一覧、トップの最新号と集計を再生成して公開します。最新号には開始日が最も新しい号を表示します。
+
+対象投稿は掲載順に並べ、対象週の分だけを入れます。従来どおり `@` を含む本文は選定時に除外してください。週次の作業は、原稿入りJSONの用意とアップロードです。Actionsは投稿収集、執筆、翻訳を行いません。
+
+### JSONの項目
+
+| 項目 | 入力内容 |
+| --- | --- |
+| `date` | 対象週の開始日。ファイル名と一致させる |
+| `issue` | 重複しない号数。第2号は `2` |
+| `summary` | トップに表示する短い日本語の紹介文 |
+| `posts` | 掲載順の投稿配列 |
+| `posts[].url` | `https://x.com/NEXTNEVER1/status/投稿ID`。twitter.comでも可 |
+| `posts[].ja` | 日本語分析の段落配列。空白を除き、全段落で1,000～3,000字 |
+| `posts[].en` | 日本語と同じ順序、同じ段落数の全文英訳 |
+| `posts[].sources` | 任意の出典配列。各項目に `url`、`ja`、`en` |
+
+入力例は `data/2026-11-23.json` にあります。この初号だけは、完成済みの先頭6投稿を `data/frozen-001.json` からHTMLのまま読み込み、同号のJSONにある17投稿と結合します。次号からはその号の全投稿を1つのJSONに入れます。公開リポジトリの `index.html` と `reports/` は既存の配信元を移行するため残しています。PagesをActions配信に切り替えたあとは、`templates/` と `data/` が公開版の生成元になります。
+
+## 手元での確認
+
+リポジトリのルートで `python3 scripts/build.py` を実行し、`_site/index.html` を開きます。字数、日英の段落数、URL、日付、号数にエラーがある場合は、ビルドが公開前に停止します。
