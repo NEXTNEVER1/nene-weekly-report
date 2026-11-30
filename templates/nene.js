@@ -51,12 +51,13 @@ function setupPalette() {
   });
 
   const logo = document.querySelector('.site-nav .brand');
+  logo.addEventListener('contextmenu', event => event.preventDefault());
   let taps = 0;
   let previousTap = 0;
   let restore;
   logo.addEventListener('click', () => {
     const now = performance.now();
-    taps = now - previousTap < 550 ? taps + 1 : 1;
+    taps = now - previousTap < 750 ? taps + 1 : 1;
     previousTap = now;
     if (taps !== 3) return;
     taps = 0;
@@ -67,6 +68,7 @@ function setupPalette() {
 }
 
 function setupDraw(posts, date) {
+  const machine = get('gacha-machine');
   const first = get('random-post');
   const again = get('draw-again');
   const read = get('draw-read');
@@ -87,6 +89,8 @@ function setupDraw(posts, date) {
   async function draw() {
     if (drawing) return;
     drawing = true;
+    machine.classList.remove('has-prize');
+    machine.classList.add('is-drawing');
     panel.hidden = false;
     panel.classList.remove('draw-hit');
     read.hidden = true;
@@ -119,13 +123,16 @@ function setupDraw(posts, date) {
     }
     previous = pick;
     panel.classList.add('draw-hit');
+    machine.classList.remove('is-drawing');
+    machine.classList.add('has-prize');
+    gachaBurst(machine);
     first.removeAttribute('aria-disabled');
     again.removeAttribute('aria-disabled');
     drawing = false;
     animate(title, [{opacity:.5, transform:'scale(.96)'}, {opacity:1, transform:'scale(1)'}], 280);
   }
 
-  first.hidden = false;
+  machine.hidden = false;
   first.addEventListener('click', draw);
   again.addEventListener('click', draw);
 }
@@ -136,33 +143,26 @@ function setupPortrait() {
   const message = portrait.querySelector('.portrait-message');
   const messages = ['ちょっと、弟を何回つつくのよ。', 'そんなに気になるなら、分析も読んでいきなさい。'];
   let taps = 0;
-  let previousDot = 0;
   let dismiss;
   button.hidden = false;
 
-  function light(event, type) {
+  function ripple(event) {
     if (!motionAllowed()) return;
     const bounds = portrait.getBoundingClientRect();
     const point = document.createElement('span');
-    point.className = 'portrait-effect ' + type;
+    point.className = 'portrait-effect ripple';
     point.setAttribute('aria-hidden', 'true');
-    point.style.left = (event.detail === 0 && type === 'ripple' ? bounds.width / 2 : event.clientX - bounds.left) + 'px';
-    point.style.top = (event.detail === 0 && type === 'ripple' ? bounds.height / 2 : event.clientY - bounds.top) + 'px';
+    point.style.left = (event.detail === 0 ? bounds.width / 2 : event.clientX - bounds.left) + 'px';
+    point.style.top = (event.detail === 0 ? bounds.height / 2 : event.clientY - bounds.top) + 'px';
     portrait.append(point);
     point.animate([
       {opacity:.8, transform:'translate(-50%,-50%) scale(.4)'},
-      {opacity:0, transform:'translate(-50%,-50%) scale(' + (type === 'ripple' ? 4 : 1.8) + ')'}
-    ], {duration:type === 'ripple' ? 570 : 380, easing:'ease-out'}).finished.then(() => point.remove());
+      {opacity:0, transform:'translate(-50%,-50%) scale(4)'}
+    ], {duration:570, easing:'ease-out'}).finished.then(() => point.remove());
   }
 
-  button.addEventListener('pointermove', event => {
-    const now = performance.now();
-    if (now - previousDot < 32) return;
-    previousDot = now;
-    light(event, 'trail');
-  });
   button.addEventListener('click', event => {
-    light(event, 'ripple');
+    ripple(event);
     taps += 1;
     if (taps % 4 !== 0) return;
     message.textContent = messages[(taps / 4 - 1) % messages.length];
@@ -315,8 +315,6 @@ function setupReport() {
   const list = document.querySelector('.post-list');
   const posts = [...list.querySelectorAll('article.post')];
   const links = [...contents.querySelectorAll('.post-jump a')];
-  const input = get('contents-search');
-  const results = get('contents-results');
   const titles = posts.map(post => post.querySelector('.post-title').textContent);
   const starKey = 'nene-stars:' + location.pathname;
   const saved = readPreference(starKey, []);
@@ -418,30 +416,7 @@ function setupReport() {
     english?.addEventListener('toggle', () => {
       if (english.open) flash(english, 'english-scan');
     });
-    const next = post.querySelector('.next-post');
-    next?.addEventListener('click', () => flash(posts[index + 1].querySelector('.post-title'), 'heading-scan'));
   }
-
-  input.closest('label').hidden = false;
-  input.addEventListener('input', () => {
-    const query = input.value.trim().toLocaleLowerCase('ja');
-    let visible = 0;
-    for (const [index, title] of titles.entries()) {
-      const offset = title.toLocaleLowerCase('ja').indexOf(query);
-      const visibleLink = offset >= 0;
-      const label = links[index].querySelector('.toc-title');
-      links[index].hidden = !visibleLink;
-      label.textContent = title;
-      if (!visibleLink) continue;
-      visible += 1;
-      if (query) {
-        const mark = document.createElement('mark');
-        mark.textContent = title.slice(offset, offset + query.length);
-        label.replaceChildren(title.slice(0, offset), mark, title.slice(offset + query.length));
-      }
-    }
-    results.textContent = query ? visible + '件' : '';
-  });
 
   const finish = get('report-end');
   const headings = list.querySelectorAll('h4');
@@ -499,5 +474,54 @@ function setupReport() {
   updateMeter();
 }
 
+
+function gachaBurst(machine) {
+  if (!motionAllowed()) return;
+  const layer = machine.querySelector('.gacha-effects');
+  layer.replaceChildren();
+  for (let i = 0; i < 12; i += 1) {
+    const spark = document.createElement('i');
+    const angle = i * Math.PI / 6;
+    const distance = 40 + (i % 3) * 13;
+    spark.style.setProperty('--spark-x', Math.round(Math.cos(angle) * distance) + 'px');
+    spark.style.setProperty('--spark-y', Math.round(Math.sin(angle) * distance) + 'px');
+    layer.append(spark);
+    spark.addEventListener('animationend', () => spark.remove(), {once:true});
+  }
+}
+
+function setupPageTrail() {
+  const layer = document.createElement('div');
+  layer.className = 'page-trail';
+  layer.setAttribute('aria-hidden', 'true');
+  document.body.append(layer);
+  let last = -Infinity;
+  let hue = 0;
+
+  function dot(x, y) {
+    const now = performance.now();
+    if (!motionAllowed() || now - last < 26) return;
+    last = now;
+    hue = (hue + 1) % 3;
+    const point = document.createElement('i');
+    point.style.left = x + 'px';
+    point.style.top = y + 'px';
+    point.dataset.color = String(hue);
+    layer.append(point);
+    point.addEventListener('animationend', () => point.remove(), {once:true});
+  }
+
+  document.addEventListener('pointermove', event => {
+    if (event.pointerType !== 'touch') dot(event.clientX, event.clientY);
+  }, {passive:true});
+  for (const type of ['touchstart', 'touchmove']) {
+    document.addEventListener(type, event => {
+      const touch = event.touches[0];
+      if (touch) dot(touch.clientX, touch.clientY);
+    }, {passive:true});
+  }
+}
+
 if (document.body.classList.contains('home-page')) setupHome();
 if (document.body.classList.contains('issue-page')) setupReport();
+setupPageTrail();

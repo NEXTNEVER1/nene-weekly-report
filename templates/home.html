@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   [[seo]]
-  <link rel="stylesheet" href="./nene.css?v=reader-effects-2">
-  <script src="./nene.js?v=reader-effects-2" defer></script>
+  <link rel="stylesheet" href="./nene.css?v=capsule-1">
+  <script src="./nene.js?v=capsule-1" defer></script>
 </head>
 <body class="home-page">
 <main>
@@ -24,8 +24,19 @@
     <p class="muted" lang="en">Weekly analysis of my younger brother’s Ultraman, collectibles and creator activity.</p>
     <div class="actions">
       <a class="cta" href="./reports/[[date]].html">最新号を読む / Latest issue</a>
-      <button type="button" id="random-post" hidden>投稿ガチャ / Surprise me</button>
     </div>
+    <section class="gacha-machine" id="gacha-machine" aria-labelledby="gacha-label" hidden>
+      <p class="gacha-label" id="gacha-label">NENE 投稿ガチャ</p>
+      <div class="gacha-globe" aria-hidden="true">
+        <span class="gacha-capsule"></span><span class="gacha-capsule"></span><span class="gacha-capsule"></span>
+        <span class="gacha-capsule"></span><span class="gacha-capsule"></span><span class="gacha-capsule"></span>
+      </div>
+      <div class="gacha-base">
+        <button class="gacha-handle" type="button" id="random-post">回す</button>
+        <div class="gacha-chute" aria-hidden="true"><span class="prize-capsule"></span></div>
+      </div>
+      <div class="gacha-effects" aria-hidden="true"></div>
+    </section>
     <div id="draw-result" class="draw-result" hidden>
       <p id="draw-title" role="status"></p>
       <div class="draw-actions">

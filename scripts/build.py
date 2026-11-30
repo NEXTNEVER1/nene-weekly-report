@@ -174,14 +174,6 @@ def build():
                 opening, f'{opening}\n<h3 class="post-title">{title}</h3>', 1
             ).replace('<h3 class="signature">NENEの分析</h3>',
                       '<h4 class="signature">NENEの分析</h4>', 1)
-            if index < count:
-                next_link = (
-                    f'<a class="next-post" href="#post-{index + 1}">'
-                    f'<span>次の投稿</span> {titles[index]}</a>'
-                )
-                articles[index - 1] = articles[index - 1].replace(
-                    '</article>', next_link + '</article>', 1
-                )
         summary = html.escape(issue["summary"])
         links = "\n".join(
             f'<a href="#post-{i}"><span>{i:02d}</span>{title}</a>'
