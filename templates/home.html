@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   [[seo]]
-  <link rel="stylesheet" href="./nene.css?v=meteor-links-2">
-  <script src="./nene.js?v=meteor-links-2" defer></script>
+  <link rel="stylesheet" href="./nene.css?v=top-labels-1">
+  <script src="./nene.js?v=top-labels-1" defer></script>
 </head>
 <body class="home-page">
 [[meteors]]
@@ -15,7 +15,7 @@
   <a href="reports/">週報一覧 / Archive</a>
   <a href="https://x.com/NEXTNEVER1">NEXTNEVER1 / X</a>
   <button class="motion-control" id="neon-theme" type="button" hidden>ネオン色</button>
-  <button class="motion-control" id="idle-motion" type="button" aria-pressed="false" hidden>常時演出を停止</button>
+  <button class="motion-control" id="idle-motion" type="button" aria-pressed="false" hidden><span lang="ja">常時演出を停止</span><span class="label-en" lang="en">Pause animations</span></button>
 </nav>
 <header class="hero">
   <div class="hero-copy">
@@ -23,7 +23,7 @@
     <p>弟・NEXTNEVER1の活動を、姉の私が分析してあげるわ。</p>
     <p class="muted" lang="en">Weekly analysis of my younger brother’s Ultraman, collectibles and creator activity.</p>
     <div class="actions">
-      <a class="cta" href="./reports/[[date]].html">最新号を読む / Latest issue</a>
+      <a class="cta" href="./reports/[[date]].html">最新号を読む / Read the latest issue</a>
     </div>
     <section class="gacha-machine" id="gacha-machine" aria-labelledby="gacha-label" hidden>
       <p class="gacha-label" id="gacha-label" lang="en">GAHCHA</p>
@@ -55,7 +55,7 @@
 </header>
 [[highlights]]
 <details class="radar" id="topic-radar" hidden>
-  <summary>話題レーダー</summary>
+  <summary>話題レーダー <span class="label-en" lang="en">Topic Radar</span></summary>
   <div class="radar-layout">
     <div id="radar-controls" class="radar-controls" role="group" aria-label="話題を選ぶ"></div>
     <ul id="radar-results" class="radar-results"></ul>
@@ -63,7 +63,7 @@
 </details>
 <div class="home-grid">
   <section class="panel issue-reel">
-    <p class="eyebrow" id="reel-label">最新号 / Latest issue</p>
+    <p class="eyebrow" id="reel-label"><span lang="ja">最新号</span> <span class="label-en" lang="en">Latest Issue</span></p>
     <div id="reel-frame">
       <h2><a id="reel-issue" href="./reports/[[date]].html"><time datetime="[[date]]">[[date]]</time> Weekly Report</a></h2>
       <p id="reel-summary">[[summary]]</p>

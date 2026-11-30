@@ -232,7 +232,7 @@ def build():
             raise ValueError(f"Invalid featured post number: {post}")
         highlight_section = (
             '<section class="featured-post" aria-labelledby="featured-heading">'
-            '<h2 id="featured-heading">NENEのピックアップ</h2>'
+            '<h2 id="featured-heading">NENEのピックアップ <span class="label-en" lang="en">NENE’s Pick</span></h2>'
             '<div class="featured-copy">'
             f'<a href="./reports/{day}.html#post-{post}">{titles[post - 1]}</a>'
             f'<p>{html.escape(featured["summary"])}</p></div></section>'

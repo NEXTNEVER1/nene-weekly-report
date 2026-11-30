@@ -366,3 +366,7 @@ body[data-palette="amber"],body.gold-mode{--hot:#ff9c44;--volt:#fff0a2;--aqua:#f
 .official-links h2 span{margin-inline-start:5px;color:var(--muted);font-size:.82em}
 .official-links ul{display:flex;flex-wrap:wrap;gap:0 12px;margin:0;padding:0;list-style:none}
 .official-links a{display:inline-flex;align-items:center;min-height:40px;font-size:.9rem;font-weight:700;text-underline-offset:3px}
+
+.home-page .label-en{margin-inline-start:.35em;color:var(--muted);font-size:.85em;font-weight:600;letter-spacing:normal}
+.home-page .motion-control .label-en{display:block;margin-inline-start:0;line-height:1.25}
+.home-page .featured-post .label-en{display:block;margin-inline-start:0}

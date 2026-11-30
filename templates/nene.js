@@ -239,7 +239,8 @@ function setupReel(issues) {
     link.href = './reports/' + issue.date + '.html';
     date.dateTime = date.textContent = issue.date;
     summary.textContent = issue.summary;
-    label.textContent = index ? '過去号 / Past issue' : '最新号 / Latest issue';
+    label.querySelector('[lang="ja"]').textContent = index ? '過去号' : '最新号';
+    label.querySelector('[lang="en"]').textContent = index ? 'Past Issue' : 'Latest Issue';
     position.textContent = (index + 1) + ' / ' + issues.length;
     newer.disabled = index === 0;
     older.disabled = index === issues.length - 1;
@@ -598,7 +599,14 @@ function setupMeteorField() {
   idleMotionButton.addEventListener('click', () => {
     const paused = document.body.classList.toggle('idle-paused');
     idleMotionButton.setAttribute('aria-pressed', String(paused));
-    idleMotionButton.textContent = paused ? '常時演出を再開' : '常時演出を停止';
+    const japanese = paused ? '常時演出を再開' : '常時演出を停止';
+    const english = idleMotionButton.querySelector('[lang="en"]');
+    if (english) {
+      idleMotionButton.querySelector('[lang="ja"]').textContent = japanese;
+      english.textContent = paused ? 'Resume animations' : 'Pause animations';
+    } else {
+      idleMotionButton.textContent = japanese;
+    }
   });
   idleMotionButton.hidden = false;
 }
