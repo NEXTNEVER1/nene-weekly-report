@@ -6,6 +6,9 @@ from datetime import date
 from pathlib import Path
 from urllib.parse import urlsplit
 
+import qrcode
+from qrcode.image.svg import SvgPathImage
+
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "_site"
 DATA = ROOT / "data"
@@ -334,8 +337,15 @@ def build():
         shutil.rmtree(OUTPUT)
     reports = OUTPUT / "reports"
     reports.mkdir(parents=True)
-    for day, _, _, _, page, _, _, _, _ in issues:
+    qr_directory = reports / "qr"
+    qr_directory.mkdir()
+    for day, _, count, _, page, _, _, _, _ in issues:
         write(reports, f"{day}.html", page)
+        for index in range(1, count + 1):
+            post = f"post-{index}"
+            image = qrcode.make(f"{SITE_URL}reports/{day}.html#{post}",
+                                image_factory=SvgPathImage, border=4)
+            image.save(qr_directory / f"{day}-{post}.svg")
     write(OUTPUT, "index.html", home)
     write(reports, "index.html", archive)
     sitemap_paths = ["", "reports/"] + [f"reports/{issue[0]}.html" for issue in issues]

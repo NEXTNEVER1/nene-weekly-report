@@ -438,48 +438,75 @@ function wrapQuote(context, text, width, language) {
   return lines;
 }
 
-function drawQuoteCard(context, screenshot, quote, language, title, issueDate) {
+function drawQuoteCard(context, screenshot, qr, quote, language, title, issueDate) {
   const {width, height} = context.canvas;
+  const margin = 46;
+  const qrSize = 186;
+  const footerHeight = qrSize + 28;
   context.fillStyle = '#10091e';
   context.fillRect(0, 0, width, height);
-  if (screenshot) {
-    const scale = Math.min(width / screenshot.width, (height - 126) / screenshot.height);
-    const w = screenshot.width * scale;
-    const h = screenshot.height * scale;
-    context.drawImage(screenshot, (width - w) / 2, 56, w, h);
-  }
+
   const font = language === 'ja'
     ? '"Noto Serif CJK JP", "Yu Mincho", "Hiragino Mincho ProN", serif' : 'Georgia, "Times New Roman", serif';
-  let size = language === 'ja' ? 56 : 62;
+  let size = language === 'ja' ? 54 : 58;
   let lines;
   do {
     context.font = '700 ' + size + 'px ' + font;
-    lines = wrapQuote(context, quote, 950, language);
+    lines = wrapQuote(context, quote, width - 184, language);
     if (lines.length <= 7 || size <= 36) break;
     size -= 4;
   } while (true);
-  const lineHeight = Math.ceil(size * 1.32);
-  const panelHeight = Math.max(285, lines.length * lineHeight + 149);
-  const panelTop = height - panelHeight - 56;
-  const gradient = context.createLinearGradient(0, panelTop, width, height);
-  gradient.addColorStop(0, 'rgba(43, 15, 68, .96)');
-  gradient.addColorStop(1, 'rgba(16, 10, 35, .92)');
+  const lineHeight = Math.ceil(size * 1.27);
+  const panelHeight = lines.length * lineHeight + 124;
+  const footerTop = height - margin - footerHeight;
+  const panelTop = footerTop - 18 - panelHeight;
+  const screenshotTop = margin;
+  const screenshotHeight = panelTop - screenshotTop - 22;
+
+  context.fillStyle = '#190f2a';
+  context.fillRect(margin, screenshotTop, width - margin * 2, screenshotHeight);
+  if (screenshot) {
+    const scale = Math.min((width - margin * 2) / screenshot.width, screenshotHeight / screenshot.height);
+    const imageWidth = screenshot.width * scale;
+    const imageHeight = screenshot.height * scale;
+    context.drawImage(screenshot, (width - imageWidth) / 2,
+      screenshotTop + (screenshotHeight - imageHeight) / 2, imageWidth, imageHeight);
+  } else {
+    context.fillStyle = '#c8b5d9';
+    context.font = '32px system-ui, sans-serif';
+    context.fillText(language === 'ja' ? 'X投稿のスクリーンショット' : 'Original X post screenshot',
+      92, screenshotTop + screenshotHeight / 2);
+  }
+
+  const gradient = context.createLinearGradient(0, panelTop, width, footerTop);
+  gradient.addColorStop(0, '#34154d');
+  gradient.addColorStop(1, '#19102d');
   context.fillStyle = gradient;
-  context.fillRect(46, panelTop, width - 92, panelHeight);
+  context.fillRect(margin, panelTop, width - margin * 2, panelHeight);
   context.strokeStyle = '#ff75d2';
   context.lineWidth = 3;
-  context.strokeRect(46, panelTop, width - 92, panelHeight);
+  context.strokeRect(margin, panelTop, width - margin * 2, panelHeight);
   context.fillStyle = '#d8ff78';
   context.font = '700 26px monospace';
-  context.fillText('NENE WEEKLY REPORT  /  ' + issueDate, 92, panelTop + 52);
+  context.fillText('NENE WEEKLY REPORT  /  ' + issueDate, 92, panelTop + 46);
   context.fillStyle = '#fff8ed';
   context.font = '700 ' + size + 'px ' + font;
   for (const [index, line] of lines.entries()) {
-    context.fillText(line, 92, panelTop + 104 + index * lineHeight, width - 184);
+    context.fillText(line, 92, panelTop + 99 + index * lineHeight, width - 184);
   }
+
+  const qrX = width - margin - qrSize;
+  const qrY = height - margin - qrSize;
   context.fillStyle = '#9af9ed';
-  context.font = '500 26px system-ui, sans-serif';
-  context.fillText(title + '  ·  X / @NEXTNEVER1', 92, height - 99, width - 184);
+  context.font = '600 26px system-ui, sans-serif';
+  context.fillText(title, margin, qrY + 64, qrX - margin - 25);
+  context.font = '500 24px system-ui, sans-serif';
+  context.fillText('X / @NEXTNEVER1', margin, qrY + 109, qrX - margin - 25);
+  if (qr) {
+    context.fillStyle = '#fff';
+    context.fillRect(qrX, qrY, qrSize, qrSize);
+    context.drawImage(qr, qrX, qrY, qrSize, qrSize);
+  }
 }
 
 function setupQuoteCards() {
@@ -495,7 +522,9 @@ function setupQuoteCards() {
   const issueDate = document.querySelector('.issue-hero time').dateTime;
   let selectedPost;
   let image;
+  let qr;
   let imageRequest = 0;
+  let qrRequest = 0;
 
   function titleForLanguage() {
     return selectedPost.querySelector('.post-title [lang="' + language.value + '"]')?.textContent
@@ -503,8 +532,8 @@ function setupQuoteCards() {
   }
 
   function render() {
-    drawQuoteCard(context, image, excerpt.value, language.value, titleForLanguage(), issueDate);
-    save.disabled = !image || !excerpt.value;
+    drawQuoteCard(context, image, qr, excerpt.value, language.value, titleForLanguage(), issueDate);
+    save.disabled = !image || !qr || !excerpt.value;
   }
 
   function updateExcerpts() {
@@ -560,16 +589,30 @@ function setupQuoteCards() {
   });
   dialog.addEventListener('close', () => {
     imageRequest += 1;
+    qrRequest += 1;
     image = undefined;
+    qr = undefined;
     background.value = '';
   });
-  return post => {
+  return async post => {
+    const request = ++qrRequest;
     selectedPost = post;
+    qr = undefined;
     source.href = post.querySelector('.post-head a').href;
     language.value = 'ja';
     status.textContent = '';
     updateExcerpts();
     dialog.showModal();
+    const asset = new Image();
+    asset.src = './qr/' + issueDate + '-' + post.id + '.svg';
+    try {
+      await asset.decode();
+      if (request !== qrRequest) return;
+      qr = asset;
+      render();
+    } catch {
+      if (request === qrRequest) status.textContent = '記事のQRコードを読み込めませんでした / Could not load the article QR code.';
+    }
   };
 }
 

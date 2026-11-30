@@ -8,7 +8,7 @@ NEXTNEVER1の活動を、姉のNENEが日本語と英語で分析する週刊レ
 2. GitHubのリポジトリで **Settings → Pages → Build and deployment → Source → GitHub Actions** を選びます。
 3. コピーしたファイルを `main` にコミットします。先にコミットした場合は **Actions → Build and publish weekly reports → Run workflow** で起動できます。実行結果の `deploy` に公開先URLが出ます。
 
-最初の導入にはリポジトリへの書き込み権限とPages設定の権限が必要です。公開リポジトリのGitHub Pagesと標準ランナーを使います。依存パッケージ、APIキー、有料APIは不要です。
+最初の導入にはリポジトリへの書き込み権限とPages設定の権限が必要です。公開リポジトリのGitHub Pagesと標準ランナーを使います。記事QRコードの生成には無償のPythonパッケージ `qrcode` を使用します。APIキーや有料APIは不要です。
 
 同梱の `preview/index.html` は、第1号をビルドした出力です。ZIPを展開して開くと、トップ、一覧、本文を確認できます。Xの埋め込み表示にはネット接続と元投稿へのアクセスが必要です。
 
@@ -39,4 +39,4 @@ NEXTNEVER1の活動を、姉のNENEが日本語と英語で分析する週刊レ
 
 ## 手元での確認
 
-リポジトリのルートで `python3 scripts/build.py` を実行し、`_site/index.html` を開きます。字数、日英の段落数、URL、日付、号数にエラーがある場合は、ビルドが公開前に停止します。
+リポジトリのルートで `python3 -m pip install -r requirements.txt` を実行してから、`python3 scripts/build.py` を実行し、`_site/index.html` を開きます。字数、日英の段落数、URL、日付、号数にエラーがある場合は、ビルドが公開前に停止します。
