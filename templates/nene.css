@@ -80,3 +80,34 @@ footer{margin-top:28px;font-size:.875rem}
 .featured-copy a{font-weight:800;text-underline-offset:3px}
 .featured-copy p{margin:2px 0 0;color:#ecdff4;font-size:.875rem;line-height:1.55}
 @media(max-width:600px){.featured-post{grid-template-columns:1fr}}
+
+@media (prefers-reduced-motion: no-preference){
+  .home-page .hero-copy h1{animation:home-title-in 650ms cubic-bezier(.2,.7,.2,1) both}
+  .home-page .hero-copy h1 span{animation:home-title-in 600ms 100ms cubic-bezier(.2,.7,.2,1) both}
+  .home-page .portrait img{animation:home-portrait-in 1050ms cubic-bezier(.2,.7,.2,1) both}
+  .home-page .hero::after{
+    content:"";position:absolute;z-index:3;inset:0;pointer-events:none;
+    background:linear-gradient(112deg,transparent 42%,#ffa8f82c 49%,#eaff4b44 50%,transparent 58%);
+    animation:home-light-sweep 1200ms 380ms ease-out both;
+  }
+  @keyframes home-title-in{
+    from{opacity:0;transform:translateY(14px)}
+    to{opacity:1;transform:translateY(0)}
+  }
+  @keyframes home-portrait-in{
+    from{opacity:.45;transform:scale(1.055)}
+    to{opacity:1;transform:scale(1)}
+  }
+  @keyframes home-light-sweep{
+    from{transform:translateX(-105%)}
+    to{transform:translateX(105%)}
+  }
+  .home-page .featured-post{transition:border-color 180ms ease,background-color 180ms ease}
+  .home-page .featured-post:focus-within{border-color:var(--aqua);background-color:#302053}
+  .home-page .actions :is(a,button){transition:transform 160ms ease}
+  .home-page .actions :is(a,button):active{transform:translateY(2px)}
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference){
+  .home-page .featured-post:hover{border-color:var(--aqua);background-color:#302053}
+  .home-page .actions :is(a,button):hover:not(:active){transform:translateY(-2px)}
+}

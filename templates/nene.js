@@ -6,11 +6,21 @@ const dispatches = [
 const dispatchButton = document.getElementById('next-dispatch');
 const japanese = document.getElementById('dispatch-ja');
 const english = document.getElementById('dispatch-en');
+const dispatchText = japanese.parentElement;
+const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+let dispatchAnimation;
 let nextDispatch = 0;
 dispatchButton.addEventListener('click', () => {
   const [ja, en] = dispatches[nextDispatch];
   japanese.textContent = ja;
   english.textContent = en;
+  dispatchAnimation?.cancel();
+  if (!motionPreference.matches) {
+    dispatchAnimation = dispatchText.animate(
+      [{ opacity: 0.45, transform: 'translateY(4px)' }, { opacity: 1, transform: 'translateY(0)' }],
+      { duration: 240, easing: 'ease-out' }
+    );
+  }
   nextDispatch = (nextDispatch + 1) % dispatches.length;
 });
 dispatchButton.hidden = false;
