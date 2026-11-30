@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   [[seo]]
-  <link rel="stylesheet" href="./nene.css?v=draw-english-1">
-  <script src="./nene.js?v=draw-english-1" defer></script>
+  <link rel="stylesheet" href="./nene.css?v=meteor-field-1">
+  <script src="./nene.js?v=meteor-field-1" defer></script>
 </head>
 <body class="home-page">
 <main>
@@ -17,7 +17,6 @@
   <button class="motion-control" id="idle-motion" type="button" aria-pressed="false" hidden>常時演出を停止</button>
 </nav>
 <header class="hero">
-  <div class="hero-lights" aria-hidden="true"></div>
   <div class="hero-copy">
     <h1><button class="hero-logo" type="button">NENE<span>WEEKLY REPORT</span></button></h1>
     <p>弟・NEXTNEVER1の活動を、姉の私が分析してあげるわ。</p>
@@ -26,13 +25,13 @@
       <a class="cta" href="./reports/[[date]].html">最新号を読む / Latest issue</a>
     </div>
     <section class="gacha-machine" id="gacha-machine" aria-labelledby="gacha-label" hidden>
-      <p class="gacha-label" id="gacha-label">NENE 投稿ガチャ</p>
+      <p class="gacha-label" id="gacha-label" lang="en">GAHCHA</p>
       <div class="gacha-globe" aria-hidden="true">
         <span class="gacha-capsule"></span><span class="gacha-capsule"></span><span class="gacha-capsule"></span>
         <span class="gacha-capsule"></span><span class="gacha-capsule"></span><span class="gacha-capsule"></span>
       </div>
       <div class="gacha-base">
-        <button class="gacha-handle" type="button" id="random-post">回す</button>
+        <button class="gacha-handle" type="button" id="random-post">回す <span lang="en">Spin</span></button>
         <div class="gacha-chute" aria-hidden="true"><span class="prize-capsule"></span></div>
       </div>
       <div class="gacha-effects" aria-hidden="true"></div>
@@ -40,8 +39,8 @@
     <div id="draw-result" class="draw-result" hidden>
       <p id="draw-title" role="status" aria-atomic="true"><span lang="ja"></span><span lang="en"></span></p>
       <div class="draw-actions">
-        <a id="draw-read" hidden>読む</a>
-        <button id="draw-again" type="button" hidden>もう一回</button>
+        <a id="draw-read" hidden>読む <span lang="en">Read</span></a>
+        <button id="draw-again" type="button" hidden>もう一回 <span lang="en">Try again</span></button>
       </div>
       <a id="draw-dispatch" hidden>そこまで迷うなら、姉のおすすめを読みなさい。<span lang="en">Still can’t decide? Read your big sister’s pick.</span></a>
     </div>
