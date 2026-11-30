@@ -310,8 +310,8 @@ body[data-palette="amber"],body.gold-mode{--hot:#ff9c44;--volt:#fff0a2;--aqua:#f
 .gacha-effects i:nth-child(3n){background:var(--aqua)}
 .page-trail{position:fixed;inset:0;z-index:10;pointer-events:none;overflow:hidden}
 .page-trail i{
-  position:absolute;width:8px;height:8px;border-radius:50%;color:var(--aqua);background:currentColor;
-  box-shadow:0 0 9px 2px currentColor
+  position:absolute;width:19px;height:19px;border-radius:50%;color:var(--aqua);background:radial-gradient(circle,#fff 0 16%,currentColor 40%,transparent 72%);
+  box-shadow:0 0 14px 4px currentColor
 }
 .page-trail i[data-color="1"]{color:var(--hot)}
 .page-trail i[data-color="2"]{color:var(--volt)}
@@ -320,11 +320,11 @@ body[data-palette="amber"],body.gold-mode{--hot:#ff9c44;--volt:#fff0a2;--aqua:#f
   .gacha-capsule:nth-child(even){animation-delay:-120ms!important}
   .home-page:not(.idle-paused) .gacha-machine.has-prize .prize-capsule{animation:gacha-drop 480ms cubic-bezier(.2,.8,.4,1) both}
   .gacha-effects i{animation:gacha-spark 620ms ease-out both}
-  .page-trail i{animation:page-trail-fade 410ms ease-out both}
+  .page-trail i{animation:page-trail-fade 560ms ease-out both}
   @keyframes gacha-tumble{to{transform:translate(7px,-19px) rotate(110deg)}}
   @keyframes gacha-drop{from{transform:translateY(-24px) rotate(-90deg)}to{transform:translateY(0) rotate(15deg)}}
   @keyframes gacha-spark{from{opacity:1;transform:translate(0,0) scale(.45)}to{opacity:0;transform:translate(var(--spark-x),var(--spark-y)) scale(1.2)}}
-  @keyframes page-trail-fade{from{opacity:.72;transform:translate(-50%,-50%) scale(1)}to{opacity:0;transform:translate(-50%,-85%) scale(.32)}}
+  @keyframes page-trail-fade{from{opacity:.95;transform:translate(-50%,-50%) scale(1)}to{opacity:0;transform:translate(-50%,-85%) scale(.32)}}
 }
 @media(prefers-reduced-motion:reduce){.page-trail,.gacha-effects{display:none}}
 
@@ -337,4 +337,20 @@ body[data-palette="amber"],body.gold-mode{--hot:#ff9c44;--volt:#fff0a2;--aqua:#f
 .hero-logo{
   display:block;max-width:100%;padding:0;border:0;background:none;color:inherit;
   font:inherit;letter-spacing:inherit;text-align:start;text-shadow:inherit;cursor:pointer
+}
+
+.portrait-message{right:12px;max-width:46ch;overflow-wrap:anywhere;line-height:1.4}
+.portrait-message span,#draw-dispatch span,.report-finale span{display:block}
+.portrait-message span+span,#draw-dispatch span,.report-finale span{margin-top:4px}
+.radar-controls{position:relative;isolation:isolate;overflow:hidden}
+.radar-controls::before{
+  content:"";position:absolute;inset:-48%;z-index:-1;pointer-events:none;
+  background:conic-gradient(from 0deg,transparent 0 72%,#72fff400 78%,#72fff459 99%,#72fff484 100%);
+  opacity:.72;mask-image:radial-gradient(circle,#000 0 40%,transparent 65%)
+}
+@media(prefers-reduced-motion:no-preference){
+  .home-page:not(.idle-paused) .radar[open] .radar-controls::before{animation:radar-sweep 4s linear infinite}
+  .home-page:not(.idle-paused) .radar[open] .radar-controls button[aria-pressed="true"]::before{animation:radar-ping 1.6s ease-out infinite}
+  @keyframes radar-sweep{to{transform:rotate(1turn)}}
+  @keyframes radar-ping{0%,100%{box-shadow:0 0 0 0 #72fff400}35%{box-shadow:0 0 0 4px #72fff466}}
 }

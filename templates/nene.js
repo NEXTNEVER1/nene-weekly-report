@@ -145,7 +145,39 @@ function setupPortrait() {
   const button = document.querySelector('.portrait-interact');
   const portrait = button.parentElement;
   const message = portrait.querySelector('.portrait-message');
-  const messages = ['ちょっと、弟を何回つつくのよ。', 'そんなに気になるなら、分析も読んでいきなさい。'];
+  const messages = [
+    [
+      "ちょっと、弟を何回つつくのよ。",
+      "Hey, how many times are you going to poke my brother?",
+      "喂，你要戳我弟多少次啊？"
+    ],
+    [
+      "そんなに気になるなら、分析も読んでいきなさい。",
+      "If you’re that curious, go read my analysis too.",
+      "这么好奇的话，也去看看我的分析吧。"
+    ],
+    [
+      "その指、いいところに目をつけたわね。",
+      "You’ve got a good eye. Your finger knew where to go.",
+      "眼光不错嘛，一下就点到重点了。"
+    ],
+    [
+      "弟のことなら、姉の私に聞きなさい。",
+      "If it’s about my brother, ask his big sister.",
+      "想了解我弟，就来问我这个姐姐。"
+    ],
+    [
+      "ふふ、次はどの話題を見つけるつもり？",
+      "Heh. What are you going to discover next?",
+      "呵呵，接下来你打算发现什么有趣的话题？"
+    ],
+    [
+      "せっかくだから、今週のお気に入りを一つ見つけていきなさい。",
+      "While you’re here, find yourself a favorite from this week.",
+      "既然来了，就从这周的内容里挑一个你喜欢的吧。"
+    ]
+  ];
+  const lines = [...message.querySelectorAll('span[lang]')];
   let taps = 0;
   let dismiss;
   button.hidden = false;
@@ -167,12 +199,12 @@ function setupPortrait() {
 
   button.addEventListener('click', event => {
     ripple(event);
+    const dialogue = messages[taps % messages.length];
     taps += 1;
-    if (taps % 4 !== 0) return;
-    message.textContent = messages[(taps / 4 - 1) % messages.length];
+    for (const [index, line] of lines.entries()) line.textContent = dialogue[index];
     message.hidden = false;
     clearTimeout(dismiss);
-    dismiss = setTimeout(() => { message.hidden = true; }, 4200);
+    dismiss = setTimeout(() => { message.hidden = true; }, 6500);
   });
 }
 
@@ -423,7 +455,7 @@ function setupReport() {
   }
 
   const finish = get('report-end');
-  const headings = list.querySelectorAll('h4');
+  const headings = document.querySelectorAll('.issue-hero h1, .post-title, .post-list h4');
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
@@ -439,7 +471,7 @@ function setupReport() {
       }
     }, {rootMargin:'0px 0px -12% 0px'});
     for (const heading of headings) {
-      if (heading.textContent.trimStart().startsWith('◆')) observer.observe(heading);
+      if (!heading.matches('h4') || heading.textContent.trimStart().startsWith('◆')) observer.observe(heading);
     }
     observer.observe(finish);
   } else {
