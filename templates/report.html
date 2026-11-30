@@ -7,21 +7,24 @@
   <link rel="stylesheet" href="../nene.css">
   <script async src="https://platform.twitter.com/widgets.js"></script>
 </head>
-<body>
+<body class="issue-page">
 <main>
 <nav class="site-nav" aria-label="メインナビゲーション">
   <a class="brand" href="../">⚡ NENE</a>
   <a href="../reports/">週報一覧 / Archive</a>
   <a href="https://x.com/NEXTNEVER1">NEXTNEVER1 / X</a>
 </nav>
-<header>
+<header class="issue-hero">
   <h1>NENE Weekly Report</h1>
   <p class="eyebrow"><time datetime="[[date]]">[[date]]</time> · 第[[issue]]号 · [[count]]件</p>
   <p>[[summary]]</p>
 </header>
-<h2>観測記録 / Weekly Posts</h2>
-<nav class="post-jump" aria-label="投稿へ移動">[[post_links]]</nav>
-[[posts]]
+<section id="contents" aria-labelledby="contents-heading">
+  <h2 id="contents-heading">投稿目次 <span lang="en">Weekly Posts</span></h2>
+  <nav class="post-jump" aria-labelledby="contents-heading">[[post_links]]</nav>
+</section>
+<div class="post-list">[[posts]]</div>
+<a class="contents-link" href="#contents">目次へ / Contents</a>
 <footer><a href="./">週報一覧 / Archive</a></footer>
 </main>
 </body>

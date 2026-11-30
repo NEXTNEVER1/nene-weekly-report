@@ -164,10 +164,20 @@ def build():
             render_post(post, index, count)
             for index, post in enumerate(posts, len(preserved) + 1)
         ]
+        titles = issue.get("post_titles", [f"投稿 {i}" for i in range(1, count + 1)])
+        if len(titles) != count or any(not isinstance(title, str) or not title.strip() for title in titles):
+            raise ValueError(f"Invalid post titles: {path.name}")
+        titles = [html.escape(title) for title in titles]
+        for index, title in enumerate(titles, 1):
+            opening = f'<article class="post" id="post-{index}">'
+            articles[index - 1] = articles[index - 1].replace(
+                opening, f'{opening}\n<h3 class="post-title">{title}</h3>', 1
+            ).replace('<h3 class="signature">NENEの分析</h3>',
+                      '<h4 class="signature">NENEの分析</h4>', 1)
         summary = html.escape(issue["summary"])
         links = "\n".join(
-            f'<a href="#post-{i}" aria-label="投稿 {i}">{i:02d}</a>'
-            for i in range(1, count + 1)
+            f'<a href="#post-{i}"><span>{i:02d}</span>{title}</a>'
+            for i, title in enumerate(titles, 1)
         )
         page = template(
             "report", date=day, issue=number, count=count, summary=summary,
@@ -176,7 +186,7 @@ def build():
                     f"{count}件の日英分析。{issue['summary']}",
                     f"reports/{day}.html", article=True),
         )
-        issues.append((day, number, count, summary, page))
+        issues.append((day, number, count, summary, page, titles, issue.get("highlights", [])))
     if not issues:
         raise ValueError("No weekly report data found")
     issues.sort(reverse=True)
@@ -184,12 +194,29 @@ def build():
         f'<a class="card" href="./{day}.html"><div class="eyebrow">FILE {number:03d} / '
         f'{count} POSTS</div><h2>{day}</h2><p>日本語分析・英語版・X公式埋め込み</p>'
         'レポートを読む / Read report</a>'
-        for day, number, count, _, _ in issues
+        for day, number, count, _, _, _, _ in issues
     )
     total = sum(issue[2] for issue in issues)
-    day, _, count, summary, _ = issues[0]
+    day, _, count, summary, _, titles, highlights = issues[0]
+    highlight_cards = []
+    for highlight in highlights:
+        post = highlight["post"]
+        if type(post) is not int or not 1 <= post <= count:
+            raise ValueError(f"Invalid highlight post number: {post}")
+        highlight_cards.append(
+            f'<a class="highlight-card" href="./reports/{day}.html#post-{post}">'
+            f'<span lang="en">{html.escape(highlight["en"])}</span>'
+            f'<h3>{titles[post - 1]}</h3><p>{html.escape(highlight["summary"])}</p></a>'
+        )
+    highlight_section = ""
+    if highlight_cards:
+        highlight_section = (
+            '<section class="highlights" aria-labelledby="highlights-heading">'
+            '<h2 id="highlights-heading">最新号の見どころ <span lang="en">Highlights</span></h2>'
+            '<div class="highlight-grid">' + "\n".join(highlight_cards) + '</div></section>'
+        )
     home = template(
-        "home", date=day, count=count, summary=summary,
+        "home", date=day, count=count, summary=summary, highlights=highlight_section,
         seo=seo("NENE WEEKLY REPORT｜ウルトラマン・ソフビ・中国ホビー",
                 "NEXTNEVER1のウルトラマン、ソフビ、中国ホビー、動画制作に関する投稿をNENEが日本語と英語で毎週分析します。"),
     )
@@ -204,7 +231,7 @@ def build():
         shutil.rmtree(OUTPUT)
     reports = OUTPUT / "reports"
     reports.mkdir(parents=True)
-    for day, _, _, _, page in issues:
+    for day, _, _, _, page, _, _ in issues:
         write(reports, f"{day}.html", page)
     write(OUTPUT, "index.html", home)
     write(reports, "index.html", archive)
