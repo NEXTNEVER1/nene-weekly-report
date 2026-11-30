@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   [[seo]]
-  <link rel="stylesheet" href="./nene.css?v=collection-card-1">
-  <script src="./nene.js?v=collection-card-1" defer></script>
+  <link rel="stylesheet" href="./nene.css?v=collection-tools-2">
+  <script src="./nene.js?v=collection-tools-2" defer></script>
 </head>
 <body class="home-page">
 [[meteors]]
@@ -90,7 +90,14 @@
 <details class="collection-shelf" id="collection-shelf" hidden>
   <summary>★ コレクション棚 <span class="label-en" lang="en">Starred collection</span> <span id="collection-count"></span></summary>
   <p id="collection-empty">記事にスターを付けると、ここから開けます。<span lang="en">Star a post to find it here.</span></p>
-  <ul id="collection-posts"></ul>
+  <div class="collection-tools">
+    <button class="language-toggle" id="collection-language" type="button" aria-label="コレクション棚を英語表示 / Show collection in English" aria-pressed="false"><span aria-hidden="true">🌐</span></button>
+    <button class="language-toggle" id="collection-copy" type="button" aria-label="全タイトルとURLをコピー / Copy all titles and URLs" disabled><span aria-hidden="true">⧉</span></button>
+    <span id="collection-status" role="status"></span>
+  </div>
+  <div class="collection-scroll" id="collection-scroll" tabindex="0" role="region" aria-label="保存した記事 / Starred posts" hidden>
+    <ul id="collection-posts"></ul>
+  </div>
 </details>
 <section class="official-links" aria-labelledby="official-links-heading">
   <h2 id="official-links-heading">NEXTNEVER1の活動先 <span lang="en">Official channels</span></h2>

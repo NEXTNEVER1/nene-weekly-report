@@ -363,39 +363,61 @@ function setupRadar(posts, titlesEn, date) {
 
 function setupCollection(issues) {
   const shelf = get('collection-shelf');
+  const scroller = get('collection-scroll');
   const list = get('collection-posts');
   const empty = get('collection-empty');
   const count = get('collection-count');
+  const copy = get('collection-copy');
+  const status = get('collection-status');
+  let language = 'ja';
+  let entries = [];
 
   function render() {
-    const items = [];
+    const scroll = scroller.scrollTop;
+    entries = [];
     for (const issue of issues) {
       const url = new URL('./reports/' + issue.date + '.html', location.href);
       const saved = readPreference('nene-stars:' + url.pathname, []);
       if (!Array.isArray(saved)) continue;
       for (const [index, [ja, en]] of issue.titles.entries()) {
         const id = 'post-' + (index + 1);
-        if (!saved.includes(id)) continue;
-        const item = document.createElement('li');
-        const link = document.createElement('a');
-        link.href = url.href + '#' + id;
-        const date = document.createElement('time');
-        date.dateTime = date.textContent = issue.date;
-        const japanese = document.createElement('span');
-        const english = document.createElement('span');
-        japanese.lang = 'ja';
-        japanese.textContent = ja;
-        english.lang = 'en';
-        english.textContent = en;
-        link.append(date, japanese, english);
-        item.append(link);
-        items.push(item);
+        if (saved.includes(id)) entries.push({ja, en, date:issue.date, url:url.href + '#' + id});
       }
     }
-    count.textContent = items.length ? String(items.length) : '';
-    empty.hidden = items.length > 0;
-    list.replaceChildren(...items);
+    count.textContent = entries.length ? String(entries.length) : '';
+    empty.hidden = entries.length > 0;
+    scroller.hidden = entries.length === 0;
+    copy.disabled = entries.length === 0;
+    list.lang = language;
+    list.replaceChildren(...entries.map(entry => {
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = entry.url;
+      const date = document.createElement('time');
+      date.dateTime = date.textContent = entry.date;
+      const title = document.createElement('span');
+      title.textContent = entry[language];
+      link.append(date, title);
+      item.append(link);
+      return item;
+    }));
+    scroller.scrollTop = scroll;
   }
+  copy.addEventListener('click', async () => {
+    if (!entries.length) return;
+    const text = entries.map(entry => entry[language] + '\n' + entry.url).join('\n\n');
+    try {
+      await navigator.clipboard.writeText(text);
+      status.textContent = language === 'en' ? 'Copied all links' : 'すべてコピーしました';
+    } catch {
+      window.prompt(language === 'en' ? 'Copy the titles and links below' : 'タイトルとURLをコピーしてください', text);
+    }
+  });
+  setupSectionLanguage('collection-language', nextLanguage => {
+    language = nextLanguage;
+    status.textContent = '';
+    render();
+  });
   render();
   shelf.hidden = false;
   addEventListener('pageshow', render);
