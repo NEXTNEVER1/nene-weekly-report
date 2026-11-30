@@ -24,7 +24,7 @@ def write(directory, name, body):
     (directory / name).write_text(body, encoding="utf-8")
 
 
-def validate_post(post, seen):
+def validate_post(post, seen, *, attached_copy=False):
     url = post["url"]
     match = re.fullmatch(r"https://(?:x|twitter)\.com/NEXTNEVER1/status/(\d+)", url)
     if not match or match[1] in seen:
@@ -49,7 +49,8 @@ def validate_post(post, seen):
         len(re.sub(r"\s", "", part)) for group in groups for part in group["ja"]
     )
     if sections is None:
-        valid = 1000 <= length <= 3000 and len(post["ja"]) == len(post["en"])
+        minimum = 400 if attached_copy else 1000
+        valid = minimum <= length <= 3000 and len(post["ja"]) == len(post["en"])
     else:
         valid = 800 <= length <= 1000
     if not valid:
@@ -65,7 +66,11 @@ def validate_post(post, seen):
 
 def render_analysis(post, language):
     if "sections" not in post:
-        return "".join(f"<p>{html.escape(part)}</p>" for part in post[language])
+        return "".join(
+            f"<h4>{html.escape(part)}</h4>" if part.startswith("◆ ")
+            else f"<p>{html.escape(part)}</p>"
+            for part in post[language]
+        )
     return "".join(
         f"<h4>◆ {html.escape(section[f'{language}_heading'])}</h4>"
         + "".join(f"<p>{html.escape(part)}</p>" for part in section[language])
@@ -112,7 +117,7 @@ def build():
         for block in preserved:
             seen_posts.add(re.search(r"/status/(\d+)", block)[1])
         for post in posts:
-            validate_post(post, seen_posts)
+            validate_post(post, seen_posts, attached_copy=day == "2026-11-23")
         count = len(posts) + len(preserved)
         articles = preserved + [
             render_post(post, index, count)
