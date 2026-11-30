@@ -205,14 +205,13 @@ def build():
             raise ValueError(f"Invalid highlight post number: {post}")
         highlight_cards.append(
             f'<a class="highlight-card" href="./reports/{day}.html#post-{post}">'
-            f'<span lang="en">{html.escape(highlight["en"])}</span>'
-            f'<h3>{titles[post - 1]}</h3><p>{html.escape(highlight["summary"])}</p></a>'
+            f'{titles[post - 1]}</a>'
         )
     highlight_section = ""
     if highlight_cards:
         highlight_section = (
             '<section class="highlights" aria-labelledby="highlights-heading">'
-            '<h2 id="highlights-heading">最新号の見どころ <span lang="en">Highlights</span></h2>'
+            '<h2 id="highlights-heading">最新号の見どころ</h2>'
             '<div class="highlight-grid">' + "\n".join(highlight_cards) + '</div></section>'
         )
     home = template(

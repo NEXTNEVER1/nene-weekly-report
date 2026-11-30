@@ -19,10 +19,10 @@
   <p class="eyebrow"><time datetime="[[date]]">[[date]]</time> · 第[[issue]]号 · [[count]]件</p>
   <p>[[summary]]</p>
 </header>
-<section id="contents" aria-labelledby="contents-heading">
-  <h2 id="contents-heading">投稿目次 <span lang="en">Weekly Posts</span></h2>
-  <nav class="post-jump" aria-labelledby="contents-heading">[[post_links]]</nav>
-</section>
+<details id="contents">
+  <summary>投稿目次 <span>[[count]]件</span> <span lang="en">Contents</span></summary>
+  <nav class="post-jump" aria-label="投稿目次">[[post_links]]</nav>
+</details>
 <div class="post-list">[[posts]]</div>
 <a class="contents-link" href="#contents">目次へ / Contents</a>
 <footer><a href="./">週報一覧 / Archive</a></footer>
