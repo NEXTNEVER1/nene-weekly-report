@@ -492,6 +492,9 @@ function setupCollection(issues) {
   });
   setupSectionLanguage('collection-language', nextLanguage => {
     language = nextLanguage;
+    backupButton.lang = importButton.lang = language;
+    backupButton.textContent = language === 'en' ? 'Export' : 'バックアップ';
+    importButton.textContent = language === 'en' ? 'Import' : '読み込み';
     status.textContent = '';
     render();
   });
