@@ -360,6 +360,219 @@ function setupRadar(posts, titlesEn, date) {
   get('topic-radar').hidden = false;
 }
 
+
+function setupCollection(issues) {
+  const shelf = get('collection-shelf');
+  const list = get('collection-posts');
+  const empty = get('collection-empty');
+  const count = get('collection-count');
+
+  function render() {
+    const items = [];
+    for (const issue of issues) {
+      const url = new URL('./reports/' + issue.date + '.html', location.href);
+      const saved = readPreference('nene-stars:' + url.pathname, []);
+      if (!Array.isArray(saved)) continue;
+      for (const [index, [ja, en]] of issue.titles.entries()) {
+        const id = 'post-' + (index + 1);
+        if (!saved.includes(id)) continue;
+        const item = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = url.href + '#' + id;
+        const date = document.createElement('time');
+        date.dateTime = date.textContent = issue.date;
+        const japanese = document.createElement('span');
+        const english = document.createElement('span');
+        japanese.lang = 'ja';
+        japanese.textContent = ja;
+        english.lang = 'en';
+        english.textContent = en;
+        link.append(date, japanese, english);
+        item.append(link);
+        items.push(item);
+      }
+    }
+    count.textContent = items.length ? String(items.length) : '';
+    empty.hidden = items.length > 0;
+    list.replaceChildren(...items);
+  }
+  render();
+  shelf.hidden = false;
+  addEventListener('pageshow', render);
+  addEventListener('storage', event => {
+    if (!event.key || event.key.startsWith('nene-stars:')) render();
+  });
+}
+
+function quoteCandidates(paragraphs, language) {
+  const segmenter = typeof Intl.Segmenter === 'function'
+    ? new Intl.Segmenter(language, {granularity:'sentence'}) : null;
+  const result = [];
+  for (const paragraph of paragraphs) {
+    const plain = paragraph.textContent.replace(/\s+/g, ' ').trim();
+    const sentences = segmenter
+      ? Array.from(segmenter.segment(plain), item => item.segment.trim())
+      : plain.split(language === 'ja' ? /(?<=[。！？])/ : /(?<=[.!?])\s+/);
+    for (const sentence of sentences) {
+      if (sentence && sentence.length <= 220 && !result.includes(sentence)) result.push(sentence);
+    }
+  }
+  return result;
+}
+
+function wrapQuote(context, text, width, language) {
+  const words = language === 'ja' ? Array.from(text) : text.split(/\s+/);
+  const separator = language === 'ja' ? '' : ' ';
+  const lines = [];
+  let line = '';
+  for (const word of words) {
+    const next = line ? line + separator + word : word;
+    if (line && context.measureText(next).width > width) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = next;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+function drawQuoteCard(context, screenshot, quote, language, title, issueDate) {
+  const {width, height} = context.canvas;
+  context.fillStyle = '#10091e';
+  context.fillRect(0, 0, width, height);
+  if (screenshot) {
+    const scale = Math.min(width / screenshot.width, (height - 126) / screenshot.height);
+    const w = screenshot.width * scale;
+    const h = screenshot.height * scale;
+    context.drawImage(screenshot, (width - w) / 2, 56, w, h);
+  }
+  const font = language === 'ja'
+    ? '"Noto Serif CJK JP", "Yu Mincho", "Hiragino Mincho ProN", serif' : 'Georgia, "Times New Roman", serif';
+  let size = language === 'ja' ? 56 : 62;
+  let lines;
+  do {
+    context.font = '700 ' + size + 'px ' + font;
+    lines = wrapQuote(context, quote, 950, language);
+    if (lines.length <= 7 || size <= 36) break;
+    size -= 4;
+  } while (true);
+  const lineHeight = Math.ceil(size * 1.32);
+  const panelHeight = Math.max(285, lines.length * lineHeight + 149);
+  const panelTop = height - panelHeight - 56;
+  const gradient = context.createLinearGradient(0, panelTop, width, height);
+  gradient.addColorStop(0, 'rgba(43, 15, 68, .96)');
+  gradient.addColorStop(1, 'rgba(16, 10, 35, .92)');
+  context.fillStyle = gradient;
+  context.fillRect(46, panelTop, width - 92, panelHeight);
+  context.strokeStyle = '#ff75d2';
+  context.lineWidth = 3;
+  context.strokeRect(46, panelTop, width - 92, panelHeight);
+  context.fillStyle = '#d8ff78';
+  context.font = '700 26px monospace';
+  context.fillText('NENE WEEKLY REPORT  /  ' + issueDate, 92, panelTop + 52);
+  context.fillStyle = '#fff8ed';
+  context.font = '700 ' + size + 'px ' + font;
+  for (const [index, line] of lines.entries()) {
+    context.fillText(line, 92, panelTop + 104 + index * lineHeight, width - 184);
+  }
+  context.fillStyle = '#9af9ed';
+  context.font = '500 26px system-ui, sans-serif';
+  context.fillText(title + '  ·  X / @NEXTNEVER1', 92, height - 99, width - 184);
+}
+
+function setupQuoteCards() {
+  const dialog = get('quote-dialog');
+  const preview = get('quote-preview');
+  const context = preview.getContext('2d');
+  const language = get('quote-language');
+  const excerpt = get('quote-excerpt');
+  const background = get('quote-background');
+  const source = get('quote-source');
+  const status = get('quote-status');
+  const save = get('quote-download');
+  const issueDate = document.querySelector('.issue-hero time').dateTime;
+  let selectedPost;
+  let image;
+  let imageRequest = 0;
+
+  function titleForLanguage() {
+    return selectedPost.querySelector('.post-title [lang="' + language.value + '"]')?.textContent
+      || selectedPost.querySelector('.post-title').textContent;
+  }
+
+  function render() {
+    drawQuoteCard(context, image, excerpt.value, language.value, titleForLanguage(), issueDate);
+    save.disabled = !image || !excerpt.value;
+  }
+
+  function updateExcerpts() {
+    const paragraphs = selectedPost.querySelectorAll(language.value === 'ja' ? ':scope > p' : 'details p');
+    const candidates = quoteCandidates(paragraphs, language.value);
+    excerpt.replaceChildren(...candidates.map(text => {
+      const option = document.createElement('option');
+      option.value = option.textContent = text;
+      return option;
+    }));
+    excerpt.disabled = candidates.length === 0;
+    render();
+  }
+
+  language.addEventListener('change', updateExcerpts);
+  excerpt.addEventListener('change', render);
+  background.addEventListener('change', async () => {
+    const file = background.files[0];
+    const request = ++imageRequest;
+    image = undefined;
+    status.textContent = '';
+    render();
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    try {
+      const candidate = new Image();
+      candidate.src = url;
+      await candidate.decode();
+      if (request !== imageRequest) return;
+      image = candidate;
+      render();
+    } catch {
+      if (request === imageRequest) status.textContent = '画像を開けませんでした / Could not open the image.';
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  });
+  save.addEventListener('click', () => {
+    if (save.disabled) return;
+    const filename = 'nene-' + issueDate + '-' + selectedPost.id + '-' + language.value + '.png';
+    preview.toBlob(blob => {
+      if (!blob) {
+        status.textContent = 'PNGを保存できませんでした / Could not save the PNG.';
+        return;
+      }
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.download = filename;
+      link.href = url;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }, 'image/png');
+  });
+  dialog.addEventListener('close', () => {
+    imageRequest += 1;
+    image = undefined;
+    background.value = '';
+  });
+  return post => {
+    selectedPost = post;
+    source.href = post.querySelector('.post-head a').href;
+    language.value = 'ja';
+    status.textContent = '';
+    updateExcerpts();
+    dialog.showModal();
+  };
+}
+
 function setupHome() {
   const dispatches = [
     ['同じ怪獣でも、再販で色や質感が変わるの。細部まで見比べるから面白いんじゃない。', 'Even the same kaiju can look and feel different in a reissue. Comparing the details is part of the fun.'],
@@ -394,6 +607,7 @@ function setupHome() {
   setupFeaturedLanguage();
   setupRadar(data.posts, data.postTitlesEn, data.issues[0].date);
   setupReel(data.issues);
+  setupCollection(data.issues);
 }
 
 function setupReport() {
@@ -406,6 +620,7 @@ function setupReport() {
   const starKey = 'nene-stars:' + location.pathname;
   const saved = readPreference(starKey, []);
   const stars = new Set(Array.isArray(saved) ? saved : []);
+  const openQuoteCard = setupQuoteCards();
   let hideStatus;
   const status = document.createElement('p');
   status.className = 'reader-status';
@@ -489,7 +704,9 @@ function setupReport() {
         window.prompt('投稿リンクをコピーしてください', url);
       }
     });
-    actions.append(star, copy);
+    const quote = addAction('ひと言カードを作る / Create a quote card', '▤');
+    quote.addEventListener('click', () => openQuoteCard(post));
+    actions.append(star, copy, quote);
     const row = document.createElement('div');
     row.className = 'post-title-row';
     heading.before(row);

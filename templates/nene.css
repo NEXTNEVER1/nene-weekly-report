@@ -384,3 +384,34 @@ body[data-palette="amber"],body.gold-mode{--hot:#ff9c44;--volt:#fff0a2;--aqua:#f
 
 .summary-en{color:var(--muted);font-size:.92em;margin-top:.25em}
 .card .summary-en,.issue-hero .summary-en,.issue-reel .summary-en{margin-top:-.55em}
+
+.collection-shelf{margin-top:14px;padding:0 14px;border:1px solid var(--edge);background:#211437d9}
+.collection-shelf summary{font-weight:800;color:var(--volt)}
+.collection-shelf summary [lang="en"],#collection-count{color:var(--muted);font-size:.85em}
+.collection-shelf p span{display:block;color:var(--muted)}
+#collection-posts{list-style:none;padding:0;margin:0 0 12px;max-height:19rem;overflow:auto}
+#collection-posts:empty{display:none}
+#collection-posts a{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px;padding:7px 0;border-top:1px solid var(--edge);text-decoration:none}
+#collection-posts a:hover{text-decoration:underline}
+#collection-posts time{grid-row:span 2;color:var(--muted);font:.8rem/1.8 ui-monospace,monospace}
+#collection-posts [lang="en"]{grid-column:2;font-size:.85em;color:var(--paper)}
+.quote-dialog{
+  max-width:min(92vw,680px);width:100%;max-height:87dvh;overflow:auto;
+  padding:16px;border:1px solid var(--hot);border-radius:9px;background:#1e1232;color:var(--paper)
+}
+.quote-dialog::backdrop{background:#0a0717b8}
+.quote-dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.quote-dialog-head h2{margin:4px 0 11px;color:var(--volt)}
+.quote-dialog-head h2 span{font-size:.72em;color:var(--aqua)}
+.quote-dialog label{display:grid;gap:2px;margin-bottom:8px;font-size:.9em}
+.quote-dialog input,.quote-dialog select,.quote-dialog button{
+  min-height:42px;border:1px solid var(--edge);border-radius:4px;background:#10091e;color:var(--paper);
+  font:inherit;padding:4px 8px;max-width:100%
+}
+.quote-dialog select,.quote-dialog input{width:100%;min-width:0}
+.quote-dialog button{cursor:pointer}
+.quote-dialog button:disabled{opacity:.55;cursor:default}
+.quote-dialog-head button{min-width:44px}
+#quote-status{margin:.25em 0}
+#quote-preview{display:block;width:min(100%,330px);height:auto;margin:12px auto;border:1px solid var(--edge)}
+.quote-dialog-actions{display:flex;justify-content:flex-end}

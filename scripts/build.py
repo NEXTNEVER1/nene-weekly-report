@@ -311,8 +311,10 @@ def build():
     home_data = {
         "posts": [html.unescape(title) for title in titles],
         "postTitlesEn": [html.unescape(title) for title in titles_en],
-        "issues": [{"date": day, "summary": html.unescape(ja), "summaryEn": html.unescape(en)}
-                   for day, _, _, ja, _, _, _, _, en in issues],
+        "issues": [{"date": day, "summary": html.unescape(ja), "summaryEn": html.unescape(en),
+                    "titles": [[html.unescape(name), html.unescape(name_en)]
+                               for name, name_en in zip(names, names_en)]}
+                   for day, _, _, ja, _, names, _, names_en, en in issues],
     }
     home = template(
         "home", date=day, summary=summary, highlights=highlight_section, meteors=meteors,
