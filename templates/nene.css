@@ -370,3 +370,14 @@ body[data-palette="amber"],body.gold-mode{--hot:#ff9c44;--volt:#fff0a2;--aqua:#f
 .home-page .label-en{margin-inline-start:.35em;color:var(--muted);font-size:.85em;font-weight:600;letter-spacing:normal}
 .home-page .motion-control .label-en{display:block;margin-inline-start:0;line-height:1.25}
 .home-page .featured-post .label-en{display:block;margin-inline-start:0}
+
+.featured-heading-row{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+.language-toggle{
+  display:inline-flex;align-items:center;justify-content:center;min-width:42px;min-height:42px;
+  border:1px solid var(--edge);border-radius:50%;background:#211437;color:var(--paper);
+  font:1rem system-ui;cursor:pointer;touch-action:manipulation
+}
+.language-toggle:hover,.language-toggle[aria-pressed="true"]{border-color:var(--aqua);background:#39245c}
+.radar-section{position:relative}
+.radar-section .language-toggle{position:absolute;z-index:1;right:9px;top:3px}
+.radar-section .radar summary{padding-inline-end:48px;min-height:48px}

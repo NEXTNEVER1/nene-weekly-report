@@ -230,12 +230,19 @@ def build():
         post = featured["post"]
         if type(post) is not int or not 1 <= post <= count:
             raise ValueError(f"Invalid featured post number: {post}")
+        summary_en = featured.get("summary_en", "")
+        language_button = (
+            '<button class="language-toggle" id="pick-language" type="button" aria-label="ピックアップを英語表示 / Show NENE’s Pick in English" aria-pressed="false" hidden><span aria-hidden="true">🌐</span></button>'
+            if summary_en else ""
+        )
         highlight_section = (
             '<section class="featured-post" aria-labelledby="featured-heading">'
+            '<div class="featured-heading-row">'
             '<h2 id="featured-heading">NENEのピックアップ <span class="label-en" lang="en">NENE’s Pick</span></h2>'
+            f'{language_button}</div>'
             '<div class="featured-copy">'
-            f'<a href="./reports/{day}.html#post-{post}">{titles[post - 1]}</a>'
-            f'<p>{html.escape(featured["summary"])}</p></div></section>'
+            f'<a lang="ja" data-en="{titles_en[post - 1]}" href="./reports/{day}.html#post-{post}">{titles[post - 1]}</a>'
+            f'<p lang="ja" data-en="{html.escape(summary_en)}">{html.escape(featured["summary"])}</p></div></section>'
         )
     home_data = {
         "posts": [html.unescape(title) for title in titles],

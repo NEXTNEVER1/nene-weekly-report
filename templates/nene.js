@@ -277,41 +277,86 @@ function setupReel(issues) {
   });
 }
 
-function setupRadar(posts, date) {
+function setupSectionLanguage(id, render) {
+  const toggle = get(id);
+  if (!toggle) return;
+  let language = 'ja';
+  toggle.hidden = false;
+  toggle.addEventListener('click', () => {
+    language = language === 'ja' ? 'en' : 'ja';
+    toggle.setAttribute('aria-pressed', String(language === 'en'));
+    render(language);
+  });
+}
+
+function setupFeaturedLanguage() {
+  const content = [...document.querySelectorAll('.featured-copy [data-en]')].map(element => ({
+    element, ja:element.textContent, en:element.dataset.en
+  }));
+  setupSectionLanguage('pick-language', language => {
+    for (const translation of content) {
+      translation.element.lang = language;
+      translation.element.textContent = translation[language];
+    }
+  });
+}
+
+function setupRadar(posts, titlesEn, date) {
   const patterns = [
-    ['ソフビ', /怪獣|ソフビ|マグラー|タッコング/],
-    ['カード', /カード|光辉共斗/],
-    ['映像', /映像|映画|劇場|レビュー|視聴|bilibili/i],
-    ['ホビー', /ぬいぐるみ|フィギュア|プラモデル|BLOKEES|ソファ|Nado/i]
+    [{ja:'ソフビ', en:'Soft Vinyl'}, /怪獣|ソフビ|マグラー|タッコング/],
+    [{ja:'カード', en:'Cards'}, /カード|光辉共斗/],
+    [{ja:'映像', en:'Film & Video'}, /映像|映画|劇場|レビュー|視聴|bilibili/i],
+    [{ja:'ホビー', en:'Hobbies'}, /ぬいぐるみ|フィギュア|プラモデル|BLOKEES|ソファ|Nado/i]
   ];
-  const entries = posts.map((title, index) => ({title, url:'./reports/' + date + '.html#post-' + (index + 1)}));
-  const groups = patterns.map(([label, pattern]) => [label, entries.filter(entry => pattern.test(entry.title))]);
-  const categories = [['すべて', entries], ...groups.filter(([, matches]) => matches.length)];
+  const entries = posts.map((title, index) => ({
+    ja:title, en:titlesEn[index], url:'./reports/' + date + '.html#post-' + (index + 1)
+  }));
+  const groups = patterns.map(([label, pattern]) => [label, entries.filter(entry => pattern.test(entry.ja))]);
+  const categories = [[{ja:'すべて', en:'All'}, entries], ...groups.filter(([, matches]) => matches.length)];
   const options = get('radar-controls');
   const results = get('radar-results');
-  const buttons = categories.map(([label, matches]) => {
+  let selected = 0;
+  let language = 'ja';
+
+  function render() {
+    for (const [index, button] of buttons.entries()) {
+      button.textContent = categories[index][0][language];
+      button.lang = language;
+      button.setAttribute('aria-pressed', String(index === selected));
+    }
+    const scroll = results.scrollTop;
+    results.lang = language;
+    results.replaceChildren(...categories[selected][1].map(entry => {
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = entry.url;
+      link.textContent = entry[language];
+      item.append(link);
+      return item;
+    }));
+    results.scrollTop = scroll;
+    animate(results, [{opacity:.4}, {opacity:1}], 300);
+  }
+
+  const buttons = categories.map((_, index) => {
     const button = document.createElement('button');
     button.type = 'button';
-    button.textContent = label;
     button.addEventListener('click', () => {
-      for (const option of buttons) option.setAttribute('aria-pressed', String(option === button));
-      results.replaceChildren(...matches.map(entry => {
-        const item = document.createElement('li');
-        const link = document.createElement('a');
-        link.href = entry.url;
-        link.textContent = entry.title;
-        item.append(link);
-        return item;
-      }));
+      selected = index;
       results.scrollTop = 0;
-      animate(results, [{opacity:.4}, {opacity:1}], 300);
+      render();
     });
     options.append(button);
     return button;
   });
-  buttons[0].click();
+  render();
+  setupSectionLanguage('radar-language', nextLanguage => {
+    language = nextLanguage;
+    render();
+  });
   get('topic-radar').hidden = false;
 }
+
 function setupHome() {
   const dispatches = [
     ['同じ怪獣でも、再販で色や質感が変わるの。細部まで見比べるから面白いんじゃない。', 'Even the same kaiju can look and feel different in a reissue. Comparing the details is part of the fun.'],
@@ -343,7 +388,8 @@ function setupHome() {
   setupPortrait();
   const data = JSON.parse(get('home-data').textContent);
   setupDraw(data.posts, data.postTitlesEn, data.issues[0].date);
-  setupRadar(data.posts, data.issues[0].date);
+  setupFeaturedLanguage();
+  setupRadar(data.posts, data.postTitlesEn, data.issues[0].date);
   setupReel(data.issues);
 }
 
