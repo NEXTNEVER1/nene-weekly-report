@@ -594,19 +594,6 @@ setupMeteorField();
 setupPageTrail();
 
 function setupMeteorField() {
-  const field = document.createElement('div');
-  field.className = 'meteor-field';
-  field.setAttribute('aria-hidden', 'true');
-  for (let index = 0; index < 22; index += 1) {
-    const meteor = document.createElement('i');
-    meteor.style.setProperty('--start-x', (-32 + (index * 41) % 116) + '%');
-    meteor.style.setProperty('--start-y', (-32 + (index * 29) % 120) + '%');
-    meteor.style.setProperty('--meteor-tail', (90 + (index * 47) % 190) + 'px');
-    meteor.style.setProperty('--meteor-duration', (2.1 + (index * 17 % 15) / 10) + 's');
-    meteor.style.setProperty('--meteor-delay', -(index * .43) + 's');
-    field.append(meteor);
-  }
-  document.body.prepend(field);
   const idleMotionButton = document.getElementById('idle-motion');
   idleMotionButton.addEventListener('click', () => {
     const paused = document.body.classList.toggle('idle-paused');

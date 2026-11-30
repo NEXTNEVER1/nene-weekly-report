@@ -139,7 +139,23 @@ def render_post(post, number, count):
     )
 
 
+def render_meteors():
+    streaks = []
+    for index in range(24):
+        x = -28 + (index * 17 % 45)
+        y = -22 + (index * 19 % 116)
+        tail = 100 + (index * 47 % 174)
+        duration = 1.8 + (index * 17 % 13) / 10
+        offset = -(index * 0.29)
+        streaks.append(
+            f'<i style="--start-x:{x}%;--start-y:{y}%;--meteor-tail:{tail}px;'
+            f'--meteor-duration:{duration:.1f}s;--meteor-delay:{offset:.2f}s"></i>'
+        )
+    return '<div class="meteor-field" aria-hidden="true">' + "".join(streaks) + '</div>'
+
+
 def build():
+    meteors = render_meteors()
     frozen = read_json(DATA / "frozen-001.json")
     issues = []
     seen_posts = set()
@@ -190,7 +206,7 @@ def build():
             for i, title in enumerate(bilingual_titles, 1)
         )
         page = template(
-            "report", date=day, issue=number, count=count, summary=summary,
+            "report", date=day, issue=number, count=count, summary=summary, meteors=meteors,
             posts="\n".join(articles), post_links=links,
             seo=seo(f"{day} 第{number}号 | NENE WEEKLY REPORT",
                     f"{count}件の日英分析。{issue['summary']}",
@@ -227,7 +243,7 @@ def build():
         "issues": [{"date": item[0], "summary": html.unescape(item[3])} for item in issues],
     }
     home = template(
-        "home", date=day, summary=summary, highlights=highlight_section,
+        "home", date=day, summary=summary, highlights=highlight_section, meteors=meteors,
         home_data=json.dumps(home_data, ensure_ascii=False).replace("<", r"\u003c"),
         seo=seo("NENE WEEKLY REPORT｜ウルトラマン・ソフビ・中国ホビー",
                 "NEXTNEVER1のウルトラマン、ソフビ、中国ホビー、動画制作に関する投稿をNENEが日本語と英語で毎週分析します。"),

@@ -343,9 +343,9 @@ body[data-palette="amber"],body.gold-mode{--hot:#ff9c44;--volt:#fff0a2;--aqua:#f
     color-mix(in srgb,var(--neon-hero-mid) 62%,transparent) 72%,color-mix(in srgb,var(--neon-hero-edge) 66%,transparent))
 }
 .issue-page .post{
-  background:linear-gradient(135deg,rgb(35 22 59 / .66),rgb(20 16 31 / .66))
+  background:linear-gradient(135deg,rgb(29 18 47 / .45),rgb(15 12 26 / .49))
 }
-.issue-page .post details{background:rgb(40 26 66 / .69)}
+.issue-page .post details{background:rgb(34 22 56 / .52)}
 .gacha-handle span,.draw-actions [lang="en"]{font-weight:650;font-size:.81em}
 .gacha-handle span{display:block}
 .draw-actions a{gap:4px}
@@ -355,7 +355,14 @@ body[data-palette="amber"],body.gold-mode{--hot:#ff9c44;--volt:#fff0a2;--aqua:#f
   @keyframes meteor-fall{
     0%{transform:translate3d(-200px,-112px,0) rotate(29deg);opacity:0}
     6%{opacity:.92}
-    44%{opacity:.85}
-    52%,100%{transform:translate3d(120vmax,66vmax,0) rotate(29deg);opacity:0}
+    60%{opacity:.9}
+    72%,100%{transform:translate3d(145vw,80vw,0) rotate(29deg);opacity:0}
   }
 }
+
+.issue-page .post :is(p,h3,h4,summary){text-shadow:0 1px 4px #080614,0 0 1px #080614}
+.official-links{margin:16px 0 0;padding:12px 14px;border:1px solid var(--edge);background:#211437d9}
+.official-links h2{margin:0 0 4px;font-size:.95rem;color:var(--volt)}
+.official-links h2 span{margin-inline-start:5px;color:var(--muted);font-size:.82em}
+.official-links ul{display:flex;flex-wrap:wrap;gap:0 12px;margin:0;padding:0;list-style:none}
+.official-links a{display:inline-flex;align-items:center;min-height:40px;font-size:.9rem;font-weight:700;text-underline-offset:3px}
