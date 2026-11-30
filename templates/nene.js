@@ -361,6 +361,44 @@ function setupRadar(posts, titlesEn, date) {
 }
 
 
+function mergeCollectionBackup(backup, issues, reportURL) {
+  if (backup?.format !== 'nene-starred-collection' || backup.version !== 1
+      || !Array.isArray(backup.items)
+      || backup.items.some(item => !item || typeof item.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(item.date)
+        || !Number.isSafeInteger(item.post) || item.post < 1)) {
+    throw new Error('Invalid collection backup');
+  }
+  const counts = new Map(issues.map(issue => [issue.date, issue.titles.length]));
+  const grouped = new Map();
+  let unavailable = 0;
+  for (const {date, post} of backup.items) {
+    if (!counts.has(date) || post > counts.get(date)) {
+      unavailable += 1;
+      continue;
+    }
+    if (!grouped.has(date)) grouped.set(date, new Set());
+    grouped.get(date).add('post-' + post);
+  }
+  let added = 0;
+  let failed = 0;
+  for (const [date, ids] of grouped) {
+    const key = 'nene-stars:' + reportURL(date).pathname;
+    const saved = readPreference(key, []);
+    const merged = new Set(Array.isArray(saved) ? saved : []);
+    const previousCount = merged.size;
+    for (const id of ids) merged.add(id);
+    const changes = merged.size - previousCount;
+    if (!changes) continue;
+    try {
+      localStorage.setItem(key, JSON.stringify([...merged]));
+      added += changes;
+    } catch {
+      failed += changes;
+    }
+  }
+  return {added, unavailable, failed};
+}
+
 function setupCollection(issues) {
   const shelf = get('collection-shelf');
   const scroller = get('collection-scroll');
@@ -369,6 +407,10 @@ function setupCollection(issues) {
   const count = get('collection-count');
   const copy = get('collection-copy');
   const status = get('collection-status');
+  const backupButton = get('collection-export');
+  const importButton = get('collection-import');
+  const backupFile = get('collection-backup-file');
+  const reportURL = date => new URL('./reports/' + date + '.html', location.href);
   let language = 'ja';
   let entries = [];
 
@@ -376,18 +418,19 @@ function setupCollection(issues) {
     const scroll = scroller.scrollTop;
     entries = [];
     for (const issue of issues) {
-      const url = new URL('./reports/' + issue.date + '.html', location.href);
+      const url = reportURL(issue.date);
       const saved = readPreference('nene-stars:' + url.pathname, []);
       if (!Array.isArray(saved)) continue;
       for (const [index, [ja, en]] of issue.titles.entries()) {
         const id = 'post-' + (index + 1);
-        if (saved.includes(id)) entries.push({ja, en, date:issue.date, url:url.href + '#' + id});
+        if (saved.includes(id)) entries.push({ja, en, date:issue.date, post:index + 1, url:url.href + '#' + id});
       }
     }
     count.textContent = entries.length ? String(entries.length) : '';
     empty.hidden = entries.length > 0;
     scroller.hidden = entries.length === 0;
     copy.disabled = entries.length === 0;
+    backupButton.disabled = entries.length === 0;
     list.lang = language;
     list.replaceChildren(...entries.map(entry => {
       const item = document.createElement('li');
@@ -411,6 +454,40 @@ function setupCollection(issues) {
       status.textContent = language === 'en' ? 'Copied all links' : 'すべてコピーしました';
     } catch {
       window.prompt(language === 'en' ? 'Copy the titles and links below' : 'タイトルとURLをコピーしてください', text);
+    }
+  });
+  backupButton.addEventListener('click', () => {
+    if (!entries.length) return;
+    const backup = {
+      format:'nene-starred-collection', version:1,
+      items:entries.map(({date, post}) => ({date, post}))
+    };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], {type:'application/json'}));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'nene-collection-backup.json';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  importButton.addEventListener('click', () => backupFile.click());
+  backupFile.addEventListener('change', async () => {
+    const file = backupFile.files[0];
+    if (!file) return;
+    importButton.disabled = true;
+    try {
+      const backup = JSON.parse(await file.text());
+      const {added, unavailable, failed} = mergeCollectionBackup(backup, issues, reportURL);
+      render();
+      const extra = language === 'en'
+        ? [unavailable && unavailable + ' unavailable', failed && failed + ' could not be saved']
+        : [unavailable && '未掲載 ' + unavailable + '件', failed && '保存できなかった記事 ' + failed + '件'];
+      const message = language === 'en' ? 'Imported ' + added + ' new stars' : 'スターを ' + added + '件追加しました';
+      status.textContent = [message, ...extra.filter(Boolean)].join(' · ');
+    } catch {
+      status.textContent = language === 'en' ? 'Invalid collection backup file' : 'コレクション棚のバックアップを読み込めませんでした';
+    } finally {
+      backupFile.value = '';
+      importButton.disabled = false;
     }
   });
   setupSectionLanguage('collection-language', nextLanguage => {

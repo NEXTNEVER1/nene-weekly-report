@@ -427,3 +427,12 @@ body[data-palette="amber"],body.gold-mode{--hot:#ff9c44;--volt:#fff0a2;--aqua:#f
 }
 .collection-scroll:focus-visible{outline:2px solid var(--aqua);outline-offset:2px}
 #collection-posts li:first-child a{border-top:0}
+
+.collection-tools{flex-wrap:wrap}
+.collection-transfer{
+  min-height:42px;border:1px solid var(--edge);border-radius:5px;padding:4px 8px;
+  background:#1b1230;color:var(--paper);font:750 .79rem system-ui;cursor:pointer
+}
+.collection-transfer span{color:var(--muted);font-weight:550}
+.collection-transfer:hover{border-color:var(--aqua)}
+.collection-transfer:disabled{opacity:.45;cursor:default}
