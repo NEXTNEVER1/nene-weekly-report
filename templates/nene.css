@@ -436,3 +436,15 @@ body[data-palette="amber"],body.gold-mode{--hot:#ff9c44;--volt:#fff0a2;--aqua:#f
 .collection-transfer span{color:var(--muted);font-weight:550}
 .collection-transfer:hover{border-color:var(--aqua)}
 .collection-transfer:disabled{opacity:.45;cursor:default}
+
+.latest-issue-link{gap:7px}
+.latest-issue-link [lang="en"]{font-size:.78em;font-weight:650}
+@media(max-width:760px){
+  .hero-copy .actions .latest-issue-link{
+    display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px;
+    min-height:44px;padding:6px 11px;font-size:.9rem;line-height:1.2;
+    color:var(--volt);background:#20102b;border-color:var(--volt);box-shadow:none
+  }
+  .hero-copy .actions .latest-issue-link:hover{color:#160d23;background:var(--volt)}
+  .latest-issue-link [lang="en"]{font-size:.74rem}
+}
