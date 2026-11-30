@@ -177,8 +177,11 @@ function setupPortrait() {
       "既然来了，就从这周的内容里挑一个你喜欢的吧。"
     ]
   ];
-  const lines = [...message.querySelectorAll('span[lang]')];
-  let taps = 0;
+  const languages = ['ja', 'en', 'zh-Hans'];
+  const variants = messages.flatMap(dialogue => dialogue.map((text, index) => ({
+    text, language: languages[index]
+  })));
+  let previous = -1;
   let dismiss;
   button.hidden = false;
 
@@ -199,9 +202,12 @@ function setupPortrait() {
 
   button.addEventListener('click', event => {
     ripple(event);
-    const dialogue = messages[taps % messages.length];
-    taps += 1;
-    for (const [index, line] of lines.entries()) line.textContent = dialogue[index];
+    let pick = Math.floor(Math.random() * (variants.length - Number(previous >= 0)));
+    if (previous >= 0 && pick >= previous) pick += 1;
+    previous = pick;
+    const { text, language } = variants[pick];
+    message.lang = language;
+    message.textContent = text;
     message.hidden = false;
     clearTimeout(dismiss);
     dismiss = setTimeout(() => { message.hidden = true; }, 6500);
@@ -351,7 +357,6 @@ function setupReport() {
   const list = document.querySelector('.post-list');
   const posts = [...list.querySelectorAll('article.post')];
   const links = [...contents.querySelectorAll('.post-jump a')];
-  const titles = posts.map(post => post.querySelector('.post-title').textContent);
   const starKey = 'nene-stars:' + location.pathname;
   const saved = readPreference(starKey, []);
   const stars = new Set(Array.isArray(saved) ? saved : []);
@@ -398,12 +403,9 @@ function setupReport() {
     const copy = addAction('この投稿のリンクをコピー', '⧉');
     const indicator = document.createElement('span');
     indicator.className = 'star-indicator';
-    indicator.setAttribute('aria-hidden', 'true');
+    indicator.setAttribute('role', 'img');
+    indicator.setAttribute('aria-label', 'スター付き');
     indicator.textContent = '★';
-    const label = document.createElement('span');
-    label.className = 'toc-title';
-    label.textContent = titles[index];
-    links[index].lastChild.replaceWith(label);
     links[index].append(indicator);
 
     function syncStar() {
@@ -412,7 +414,6 @@ function setupReport() {
       star.setAttribute('aria-pressed', String(selected));
       links[index].classList.toggle('has-star', selected);
       indicator.hidden = !selected;
-      links[index].setAttribute('aria-label', (index + 1) + ' ' + titles[index] + (selected ? ' スター付き' : ''));
     }
     star.addEventListener('click', () => {
       if (stars.has(post.id)) stars.delete(post.id);
@@ -531,29 +532,62 @@ function setupPageTrail() {
   layer.className = 'page-trail';
   layer.setAttribute('aria-hidden', 'true');
   document.body.append(layer);
-  let last = -Infinity;
+  const samples = [];
+  let previous;
+  let frame = 0;
   let hue = 0;
 
   function dot(x, y) {
-    const now = performance.now();
-    if (!motionAllowed() || now - last < 26) return;
-    last = now;
-    hue = (hue + 1) % 3;
+    if (layer.childElementCount >= 96) layer.firstElementChild.remove();
     const point = document.createElement('i');
     point.style.left = x + 'px';
     point.style.top = y + 'px';
     point.dataset.color = String(hue);
+    hue = (hue + 1) % 3;
     layer.append(point);
     point.addEventListener('animationend', () => point.remove(), {once:true});
   }
 
+  function render() {
+    frame = 0;
+    if (!motionAllowed()) {
+      samples.length = 0;
+      previous = undefined;
+      return;
+    }
+    for (const sample of samples.splice(0)) {
+      if (sample.start || !previous || sample.time - previous.time > 100) {
+        dot(sample.x, sample.y);
+        previous = sample;
+        continue;
+      }
+      const dx = sample.x - previous.x;
+      const dy = sample.y - previous.y;
+      const distance = Math.hypot(dx, dy);
+      if (distance < 5) continue;
+      const steps = Math.min(12, Math.ceil(distance / 8));
+      for (let step = 1; step <= steps; step += 1) {
+        dot(previous.x + dx * step / steps, previous.y + dy * step / steps);
+      }
+      previous = sample;
+    }
+  }
+
+  function queue(point, start = false) {
+    if (!motionAllowed()) return;
+    if (start) samples.length = 0;
+    if (samples.length >= 8) samples.splice(1, 1);
+    samples.push({x:point.clientX, y:point.clientY, time:performance.now(), start});
+    if (!frame) frame = requestAnimationFrame(render);
+  }
+
   document.addEventListener('pointermove', event => {
-    if (event.pointerType !== 'touch') dot(event.clientX, event.clientY);
+    if (event.pointerType !== 'touch') queue(event);
   }, {passive:true});
   for (const type of ['touchstart', 'touchmove']) {
     document.addEventListener(type, event => {
       const touch = event.touches[0];
-      if (touch) dot(touch.clientX, touch.clientY);
+      if (touch) queue(touch, type === 'touchstart');
     }, {passive:true});
   }
 }

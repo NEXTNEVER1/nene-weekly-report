@@ -167,8 +167,18 @@ def build():
         titles = issue.get("post_titles", [f"投稿 {i}" for i in range(1, count + 1)])
         if len(titles) != count or any(not isinstance(title, str) or not title.strip() for title in titles):
             raise ValueError(f"Invalid post titles: {path.name}")
+        titles_en = issue.get("post_titles_en", [f"Post {i}" for i in range(1, count + 1)])
+        if len(titles_en) != count or any(
+            not isinstance(title, str) or not title.strip() for title in titles_en
+        ):
+            raise ValueError(f"Invalid English post titles: {path.name}")
         titles = [html.escape(title) for title in titles]
-        for index, title in enumerate(titles, 1):
+        titles_en = [html.escape(title) for title in titles_en]
+        bilingual_titles = [
+            f'<span lang="ja">{ja}</span><span lang="en">{en}</span>'
+            for ja, en in zip(titles, titles_en)
+        ]
+        for index, title in enumerate(bilingual_titles, 1):
             opening = f'<article class="post" id="post-{index}">'
             articles[index - 1] = articles[index - 1].replace(
                 opening, f'{opening}\n<h3 class="post-title">{title}</h3>', 1
@@ -176,8 +186,8 @@ def build():
                       '<h4 class="signature">NENEの分析</h4>', 1)
         summary = html.escape(issue["summary"])
         links = "\n".join(
-            f'<a href="#post-{i}"><span>{i:02d}</span>{title}</a>'
-            for i, title in enumerate(titles, 1)
+            f'<a href="#post-{i}"><span>{i:02d}</span><span class="toc-title">{title}</span></a>'
+            for i, title in enumerate(bilingual_titles, 1)
         )
         page = template(
             "report", date=day, issue=number, count=count, summary=summary,

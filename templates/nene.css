@@ -354,3 +354,11 @@ body[data-palette="amber"],body.gold-mode{--hot:#ff9c44;--volt:#fff0a2;--aqua:#f
   @keyframes radar-sweep{to{transform:rotate(1turn)}}
   @keyframes radar-ping{0%,100%{box-shadow:0 0 0 0 #72fff400}35%{box-shadow:0 0 0 4px #72fff466}}
 }
+
+.post-title span,.issue-page .post-jump .toc-title span{display:block}
+.post-title [lang="en"]{
+  margin-top:5px;color:var(--paper);font-size:.64em;font-weight:650;line-height:1.35
+}
+.issue-page .post-jump .toc-title [lang="en"]{
+  margin-top:2px;color:var(--muted);font:500 .78rem/1.3 system-ui,sans-serif
+}
