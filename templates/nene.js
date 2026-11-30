@@ -50,12 +50,11 @@ function setupPalette() {
     }
   });
 
-  const logo = document.querySelector('.site-nav .brand');
-  logo.addEventListener('contextmenu', event => event.preventDefault());
+  const logos = document.querySelectorAll('.home-logo, .hero-logo');
   let taps = 0;
   let previousTap = 0;
   let restore;
-  logo.addEventListener('click', () => {
+  function tapLogo() {
     const now = performance.now();
     taps = now - previousTap < 750 ? taps + 1 : 1;
     previousTap = now;
@@ -64,7 +63,12 @@ function setupPalette() {
     clearTimeout(restore);
     document.body.classList.add('gold-mode');
     restore = setTimeout(() => document.body.classList.remove('gold-mode'), 1200);
-  });
+  }
+  for (const logo of logos) {
+    logo.addEventListener('selectstart', event => event.preventDefault());
+    logo.addEventListener('contextmenu', event => event.preventDefault());
+    logo.addEventListener('click', tapLogo);
+  }
 }
 
 function setupDraw(posts, date) {

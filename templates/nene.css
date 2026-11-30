@@ -327,3 +327,14 @@ body[data-palette="amber"],body.gold-mode{--hot:#ff9c44;--volt:#fff0a2;--aqua:#f
   @keyframes page-trail-fade{from{opacity:.72;transform:translate(-50%,-50%) scale(1)}to{opacity:0;transform:translate(-50%,-85%) scale(.32)}}
 }
 @media(prefers-reduced-motion:reduce){.page-trail,.gacha-effects{display:none}}
+
+.home-page .hero h1,.hero-logo,.hero-logo *{
+  touch-action:manipulation;
+  user-select:none;
+  -webkit-user-select:none;
+  -webkit-touch-callout:none;
+}
+.hero-logo{
+  display:block;max-width:100%;padding:0;border:0;background:none;color:inherit;
+  font:inherit;letter-spacing:inherit;text-align:start;text-shadow:inherit;cursor:pointer
+}
