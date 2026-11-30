@@ -472,7 +472,7 @@ function setupReport() {
   function updateMeter() {
     scheduled = false;
     const bounds = list.getBoundingClientRect();
-    const readingLine = Math.min(180, window.innerHeight / 4);
+    const readingLine = Math.min(450, window.innerHeight / 2);
     const fraction = Math.min(1, Math.max(0, (readingLine - bounds.top) / Math.max(1, bounds.height - window.innerHeight + readingLine)));
     meter.style.setProperty('--read-progress', String(fraction));
     let index = 0;
