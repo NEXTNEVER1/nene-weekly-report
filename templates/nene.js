@@ -31,3 +31,11 @@ randomButton.addEventListener('click', () => {
   window.location.assign(randomButton.dataset.issue + '#post-' + post);
 });
 randomButton.hidden = false;
+
+const idleMotionButton = document.getElementById('idle-motion');
+idleMotionButton.addEventListener('click', () => {
+  const paused = document.body.classList.toggle('idle-paused');
+  idleMotionButton.setAttribute('aria-pressed', String(paused));
+  idleMotionButton.textContent = paused ? '常時演出を再開' : '常時演出を停止';
+});
+idleMotionButton.hidden = false;
