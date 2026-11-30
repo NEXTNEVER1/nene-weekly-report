@@ -71,13 +71,15 @@ function setupPalette() {
   }
 }
 
-function setupDraw(posts, date) {
+function setupDraw(posts, titlesEn, date) {
   const machine = get('gacha-machine');
   const first = get('random-post');
   const again = get('draw-again');
   const read = get('draw-read');
   const panel = get('draw-result');
   const title = get('draw-title');
+  const titleJa = title.querySelector('[lang="ja"]');
+  const titleEn = title.querySelector('[lang="en"]');
   const dispatchLink = get('draw-dispatch');
   const featured = document.querySelector('.featured-copy a');
   const issue = './reports/' + date + '.html';
@@ -103,9 +105,10 @@ function setupDraw(posts, date) {
     again.setAttribute('aria-disabled', 'true');
     const available = posts.map((_, index) => index).filter(index => posts.length === 1 || index !== previous);
     const pick = available[Math.floor(Math.random() * available.length)];
-    title.textContent = '';
+    titleJa.textContent = '';
+    titleEn.textContent = '';
     if (motionAllowed() && posts.length > 1) {
-      title.textContent = '抽選中';
+      titleJa.textContent = '抽選中';
       title.classList.add('draw-status');
       picks.hidden = false;
       for (let frame = 0; frame < 5 && motionAllowed(); frame += 1) {
@@ -115,7 +118,8 @@ function setupDraw(posts, date) {
     }
     picks.hidden = true;
     title.classList.remove('draw-status');
-    title.textContent = posts[pick];
+    titleJa.textContent = posts[pick];
+    titleEn.textContent = titlesEn[pick];
     read.href = issue + '#post-' + (pick + 1);
     read.hidden = false;
     again.hidden = false;
@@ -345,7 +349,7 @@ function setupHome() {
   setupPalette();
   setupPortrait();
   const data = JSON.parse(get('home-data').textContent);
-  setupDraw(data.posts, data.issues[0].date);
+  setupDraw(data.posts, data.postTitlesEn, data.issues[0].date);
   setupRadar(data.posts, data.issues[0].date);
   setupReel(data.issues);
 }

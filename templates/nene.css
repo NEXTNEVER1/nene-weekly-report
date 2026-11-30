@@ -362,3 +362,9 @@ body[data-palette="amber"],body.gold-mode{--hot:#ff9c44;--volt:#fff0a2;--aqua:#f
 .issue-page .post-jump .toc-title [lang="en"]{
   margin-top:2px;color:var(--muted);font:500 .78rem/1.3 system-ui,sans-serif
 }
+
+#draw-title span{display:block}
+#draw-title [lang="en"]{
+  margin-top:3px;color:var(--paper);font-size:.86em;font-weight:650;line-height:1.4
+}
+#draw-title [lang="en"]:empty{display:none}

@@ -196,7 +196,7 @@ def build():
                     f"{count}件の日英分析。{issue['summary']}",
                     f"reports/{day}.html", article=True),
         )
-        issues.append((day, number, count, summary, page, titles, issue.get("highlights", [])))
+        issues.append((day, number, count, summary, page, titles, issue.get("highlights", []), titles_en))
     if not issues:
         raise ValueError("No weekly report data found")
     issues.sort(reverse=True)
@@ -204,10 +204,10 @@ def build():
         f'<a class="card" href="./{day}.html"><div class="eyebrow">FILE {number:03d} / '
         f'{count} POSTS</div><h2>{day}</h2><p>日本語分析・英語版・X公式埋め込み</p>'
         'レポートを読む / Read report</a>'
-        for day, number, count, _, _, _, _ in issues
+        for day, number, count, _, _, _, _, _ in issues
     )
     total = sum(issue[2] for issue in issues)
-    day, _, count, summary, _, titles, highlights = issues[0]
+    day, _, count, summary, _, titles, highlights, titles_en = issues[0]
     highlight_section = ""
     if highlights:
         featured = highlights[0]
@@ -223,6 +223,7 @@ def build():
         )
     home_data = {
         "posts": [html.unescape(title) for title in titles],
+        "postTitlesEn": [html.unescape(title) for title in titles_en],
         "issues": [{"date": item[0], "summary": html.unescape(item[3])} for item in issues],
     }
     home = template(
@@ -242,7 +243,7 @@ def build():
         shutil.rmtree(OUTPUT)
     reports = OUTPUT / "reports"
     reports.mkdir(parents=True)
-    for day, _, _, _, page, _, _ in issues:
+    for day, _, _, _, page, _, _, _ in issues:
         write(reports, f"{day}.html", page)
     write(OUTPUT, "index.html", home)
     write(reports, "index.html", archive)
