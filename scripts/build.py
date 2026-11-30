@@ -1,4 +1,5 @@
 import html
+from html.parser import HTMLParser
 import json
 import re
 import shutil
@@ -197,6 +198,37 @@ def render_post(post, number, count):
     )
 
 
+class SearchText(HTMLParser):
+    """Read analysis paragraphs from both rendered and preserved reports."""
+
+    def __init__(self):
+        super().__init__()
+        self.paragraphs = {"ja": [], "en": []}
+        self.details_depth = 0
+        self.parts = None
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "details":
+            self.details_depth += 1
+        if tag in ("p", "h4"):
+            self.parts = []
+        if tag == "br" and self.parts is not None:
+            self.parts.append(" ")
+
+    def handle_data(self, data):
+        if self.parts is not None:
+            self.parts.append(data)
+
+    def handle_endtag(self, tag):
+        if tag in ("p", "h4") and self.parts is not None:
+            text = " ".join("".join(self.parts).split())
+            if text and not text.startswith(("出典 ·", "Source ·")):
+                self.paragraphs["en" if self.details_depth else "ja"].append(text)
+            self.parts = None
+        if tag == "details":
+            self.details_depth -= 1
+
+
 def render_meteors():
     streaks = []
     for index in range(24):
@@ -216,6 +248,7 @@ def build():
     meteors = render_meteors()
     frozen = read_json(DATA / "frozen-001.json")
     issues = []
+    search_entries = []
     seen_posts = set()
     seen_issues = set()
     for path in sorted(DATA.glob("[0-9]*.json")):
@@ -253,6 +286,15 @@ def build():
             for ja, en in zip(titles, titles_en)
         ]
         for index, title in enumerate(bilingual_titles, 1):
+            analysis = SearchText()
+            analysis.feed(articles[index - 1])
+            analysis.close()
+            search_entries.append({
+                "date": day, "post": index,
+                "titleJa": html.unescape(titles[index - 1]),
+                "titleEn": html.unescape(titles_en[index - 1]),
+                **analysis.paragraphs,
+            })
             opening = f'<article class="post" id="post-{index}">'
             articles[index - 1] = articles[index - 1].replace(
                 opening, f'{opening}\n<h3 class="post-title">{title}</h3>', 1
@@ -348,13 +390,14 @@ def build():
             image.save(qr_directory / f"{day}-{post}.svg")
     write(OUTPUT, "index.html", home)
     write(reports, "index.html", archive)
+    write(OUTPUT, "report-search.json", json.dumps(search_entries, ensure_ascii=False, separators=(",", ":")))
     sitemap_paths = ["", "reports/"] + [f"reports/{issue[0]}.html" for issue in issues]
     urls = "".join(f"  <url><loc>{SITE_URL}{path}</loc></url>\n" for path in sitemap_paths)
     write(OUTPUT, "sitemap.xml",
           '<?xml version="1.0" encoding="UTF-8"?>\n'
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
           + urls + '</urlset>\n')
-    for asset in ("nene.css", "nene.js"):
+    for asset in ("nene.css", "nene.js", "report-search.js"):
         shutil.copyfile(ROOT / "templates" / asset, OUTPUT / asset)
     for image in ("nene-avatar.webp", "nene-full.webp"):
         shutil.copyfile(ROOT / image, OUTPUT / image)

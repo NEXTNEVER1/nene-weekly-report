@@ -783,6 +783,11 @@ function setupReport() {
   const list = document.querySelector('.post-list');
   const posts = [...list.querySelectorAll('article.post')];
   const links = [...contents.querySelectorAll('.post-jump a')];
+  if (new URLSearchParams(location.search).get('analysis') === 'en') {
+    const post = posts.find(item => '#' + item.id === location.hash);
+    const translation = post?.querySelector('details');
+    if (translation) translation.open = true;
+  }
   const starKey = 'nene-stars:' + location.pathname;
   const saved = readPreference(starKey, []);
   const stars = new Set(Array.isArray(saved) ? saved : []);

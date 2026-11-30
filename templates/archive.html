@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   [[seo]]
-  <link rel="stylesheet" href="../nene.css?v=issue-seo-1">
-  
+  <link rel="stylesheet" href="../nene.css?v=full-text-search-1">
+  <script src="../report-search.js?v=1" defer></script>
 </head>
 <body>
 <main>
@@ -15,6 +15,19 @@
   <a href="https://x.com/NEXTNEVER1">NEXTNEVER1 / X</a>
 </nav>
 <header><h1>週報アーカイブ</h1><p><span lang="en">Weekly Report Archive</span> · 公開号 [[issues]] · 投稿 [[total]] 件</p></header>
+<section class="report-search" id="site-search" aria-labelledby="search-heading">
+  <h2 id="search-heading">記事検索 <span lang="en">Search reports</span></h2>
+  <form action="#site-search" role="search" id="archive-search">
+    <label for="archive-query">タイトル・日英の本文 <span lang="en">Titles and full text</span></label>
+    <div class="search-controls">
+      <input id="archive-query" type="search" name="q" placeholder="例：タッコング / Takkong" required maxlength="120">
+      <button type="submit">検索 / Search</button>
+    </div>
+  </form>
+  <p id="search-status" role="status" hidden></p>
+  <ol id="search-results"></ol>
+  <button type="button" id="search-more" hidden>もっと表示 / Show more</button>
+</section>
 [[cards]]
 </main>
 </body>

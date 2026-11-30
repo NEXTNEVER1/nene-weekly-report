@@ -448,3 +448,23 @@ body[data-palette="amber"],body.gold-mode{--hot:#ff9c44;--volt:#fff0a2;--aqua:#f
   .hero-copy .actions .latest-issue-link:hover{color:#160d23;background:var(--volt)}
   .latest-issue-link [lang="en"]{font-size:.74rem}
 }
+
+.report-search{padding:11px 14px;margin:14px 0;border:1px solid var(--edge);background:#211437d9}
+.report-search h2{margin:0 0 8px}
+.report-search label{display:block;color:var(--paper);font-size:.9rem;font-weight:750}
+.report-search [lang="en"]{font-size:.85em;color:var(--muted)}
+.search-controls{display:flex;gap:8px;margin-top:5px}
+.search-controls input{
+  min-width:0;flex:1;min-height:44px;padding:6px 10px;background:#10091e;color:var(--paper);
+  border:1px solid var(--edge);font:inherit
+}
+.report-search button{padding:6px 10px;min-height:44px;border:1px solid var(--edge);background:#2b1c46;color:var(--aqua);font:inherit;cursor:pointer}
+.report-search button:hover{border-color:var(--aqua)}
+#search-status{margin:10px 0 4px}
+#search-results{list-style:none;padding:0;margin:0}
+#search-results li{padding:8px 0;border-top:1px solid var(--edge)}
+#search-results time{font-size:.78em;color:var(--muted)}
+#search-results a,#search-results a span{display:block}
+#search-results a{font-weight:750;text-underline-offset:3px}
+#search-results p{margin:.25em 0;font-size:.9rem}
+#search-results mark{background:var(--volt);color:#190d24}
