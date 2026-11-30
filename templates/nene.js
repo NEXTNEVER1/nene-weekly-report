@@ -226,6 +226,7 @@ function setupReel(issues) {
   const link = get('reel-issue');
   const date = link.querySelector('time');
   const summary = get('reel-summary');
+  const summaryEn = get('reel-summary-en');
   const position = get('reel-position');
   const newer = get('reel-newer');
   const older = get('reel-older');
@@ -239,6 +240,8 @@ function setupReel(issues) {
     link.href = './reports/' + issue.date + '.html';
     date.dateTime = date.textContent = issue.date;
     summary.textContent = issue.summary;
+    summaryEn.textContent = issue.summaryEn;
+    summaryEn.hidden = !issue.summaryEn;
     label.querySelector('[lang="ja"]').textContent = index ? '過去号' : '最新号';
     label.querySelector('[lang="en"]').textContent = index ? 'Past Issue' : 'Latest Issue';
     position.textContent = (index + 1) + ' / ' + issues.length;

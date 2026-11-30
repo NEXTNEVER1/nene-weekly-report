@@ -381,3 +381,6 @@ body[data-palette="amber"],body.gold-mode{--hot:#ff9c44;--volt:#fff0a2;--aqua:#f
 .radar-section{position:relative}
 .radar-section .language-toggle{position:absolute;z-index:1;right:9px;top:3px}
 .radar-section .radar summary{padding-inline-end:48px;min-height:48px}
+
+.summary-en{color:var(--muted);font-size:.92em;margin-top:.25em}
+.card .summary-en,.issue-hero .summary-en,.issue-reel .summary-en{margin-top:-.55em}

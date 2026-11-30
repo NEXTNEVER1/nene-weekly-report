@@ -25,14 +25,27 @@ def write(directory, name, body):
     (directory / name).write_text(body, encoding="utf-8")
 
 
-def seo(title, description, path="", *, article=False):
+def breadcrumb(items):
+    return {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": i, "name": name, "item": SITE_URL + path}
+            for i, (name, path) in enumerate(items, 1)
+        ],
+    }
+
+
+def seo(title, description, path="", *, article=False, description_en="", items=()):
     url = SITE_URL + path
     image = SITE_URL + "nene-full.webp"
     site_name = "NENE WEEKLY REPORT"
+    site_id = SITE_URL + "#website"
+    image_alt = "NEXTNEVER1のキャラクタービジュアル"
     escape = html.escape
     metadata = [
         f"<title>{escape(title)}</title>",
         f'<meta name="description" content="{escape(description)}">',
+        '<meta name="robots" content="max-image-preview:large">',
         f'<link rel="canonical" href="{url}">',
     ]
     open_graph = {
@@ -43,25 +56,67 @@ def seo(title, description, path="", *, article=False):
         "url": url,
         "locale": "ja_JP",
         "image": image,
-        "image:alt": "NEXTNEVER1のキャラクタービジュアル",
+        "image:alt": image_alt,
+        "image:type": "image/webp",
+        "image:width": "1152",
+        "image:height": "1536",
     }
     metadata.extend(
         f'<meta property="og:{key}" content="{escape(value)}">'
         for key, value in open_graph.items()
     )
-    metadata.append('<meta name="twitter:card" content="summary">')
+    twitter = {"card": "summary", "title": title, "description": description,
+               "image": image, "image:alt": image_alt}
+    metadata.extend(
+        f'<meta name="twitter:{key}" content="{escape(value)}">'
+        for key, value in twitter.items()
+    )
+    archive_crumb = ("週報アーカイブ", "reports/")
+    home_crumb = (site_name, "")
+    site = {"@type": "WebSite", "@id": site_id, "name": site_name,
+            "url": SITE_URL, "inLanguage": ["ja", "en"]}
+    graph = [site]
     if article:
-        structured = {
-            "@context": "https://schema.org",
-            "@type": "Article",
-            "headline": title,
-            "description": description,
-            "mainEntityOfPage": url,
-            "image": image,
-            "inLanguage": ["ja", "en"],
-        }
-        data = json.dumps(structured, ensure_ascii=False).replace("<", r"\u003c")
-        metadata.append(f'<script type="application/ld+json">{data}</script>')
+        graph.extend([
+            {
+                "@type": "Article",
+                "@id": url + "#article",
+                "headline": title,
+                "description": [
+                    {"@value": description, "@language": "ja"},
+                    {"@value": description_en, "@language": "en"},
+                ] if description_en else description,
+                "mainEntityOfPage": url,
+                "url": url,
+                "image": image,
+                "author": {"@type": "Person", "name": "NENE", "url": SITE_URL},
+                "isPartOf": {"@id": site_id},
+                "inLanguage": ["ja", "en"],
+            },
+            breadcrumb([home_crumb, archive_crumb, (title, path)]),
+        ])
+    elif items:
+        graph.extend([
+            {
+                "@type": "CollectionPage",
+                "name": title,
+                "url": url,
+                "description": description,
+                "isPartOf": {"@id": site_id},
+                "inLanguage": ["ja", "en"],
+                "mainEntity": {
+                    "@type": "ItemList",
+                    "itemListElement": [
+                        {"@type": "ListItem", "position": i, "url": SITE_URL + item_path}
+                        for i, item_path in enumerate(items, 1)
+                    ],
+                },
+            },
+            breadcrumb([home_crumb, archive_crumb]),
+        ])
+    data = json.dumps({"@context": "https://schema.org", "@graph": graph},
+                      ensure_ascii=False).replace("<", r"\u003c")
+    metadata.append(f'<script type="application/ld+json">{data}</script>')
     return "\n  ".join(metadata)
 
 
@@ -201,29 +256,38 @@ def build():
             ).replace('<h3 class="signature">NENEの分析</h3>',
                       '<h4 class="signature">NENEの分析</h4>', 1)
         summary = html.escape(issue["summary"])
+        issue_summary_en = html.escape(issue.get("summary_en", ""))
+        issue_title = f"{day} 第{number}号"
+        if issue.get("seo_topic"):
+            issue_title = f"{issue['seo_topic']}｜{issue_title}"
+        issue_description = f"NENE WEEKLY REPORT 第{number}号。{issue['summary']}"
+        if issue.get("seo_topic"):
+            issue_description += f" 今号の見どころは{issue['seo_topic']}。"
         links = "\n".join(
             f'<a href="#post-{i}"><span>{i:02d}</span><span class="toc-title">{title}</span></a>'
             for i, title in enumerate(bilingual_titles, 1)
         )
         page = template(
             "report", date=day, issue=number, count=count, summary=summary, meteors=meteors,
+            summary_en=issue_summary_en, summary_en_hidden="" if issue_summary_en else " hidden",
             posts="\n".join(articles), post_links=links,
-            seo=seo(f"{day} 第{number}号 | NENE WEEKLY REPORT",
-                    f"{count}件の日英分析。{issue['summary']}",
-                    f"reports/{day}.html", article=True),
+            seo=seo(f"{issue_title} | NENE WEEKLY REPORT", issue_description,
+                    f"reports/{day}.html", article=True, description_en=issue.get("summary_en", "")),
         )
-        issues.append((day, number, count, summary, page, titles, issue.get("highlights", []), titles_en))
+        issues.append((day, number, count, summary, page, titles, issue.get("highlights", []), titles_en, issue_summary_en))
     if not issues:
         raise ValueError("No weekly report data found")
     issues.sort(reverse=True)
     cards = "\n".join(
         f'<a class="card" href="./{day}.html"><div class="eyebrow">FILE {number:03d} / '
-        f'{count} POSTS</div><h2>{day}</h2><p>日本語分析・英語版・X公式埋め込み</p>'
-        'レポートを読む / Read report</a>'
-        for day, number, count, _, _, _, _, _ in issues
+        f'{count} POSTS</div><h2><time datetime="{day}">{day}</time></h2>'
+        f'<p lang="ja">{summary}</p>'
+        + (f'<p class="summary-en" lang="en">{summary_en}</p>' if summary_en else "")
+        + 'レポートを読む / Read report</a>'
+        for day, number, count, summary, _, _, _, _, summary_en in issues
     )
     total = sum(issue[2] for issue in issues)
-    day, _, count, summary, _, titles, highlights, titles_en = issues[0]
+    day, _, count, summary, _, titles, highlights, titles_en, issue_summary_en = issues[0]
     highlight_section = ""
     if highlights:
         featured = highlights[0]
@@ -247,10 +311,12 @@ def build():
     home_data = {
         "posts": [html.unescape(title) for title in titles],
         "postTitlesEn": [html.unescape(title) for title in titles_en],
-        "issues": [{"date": item[0], "summary": html.unescape(item[3])} for item in issues],
+        "issues": [{"date": day, "summary": html.unescape(ja), "summaryEn": html.unescape(en)}
+                   for day, _, _, ja, _, _, _, _, en in issues],
     }
     home = template(
         "home", date=day, summary=summary, highlights=highlight_section, meteors=meteors,
+        summary_en=issue_summary_en, summary_en_hidden="" if issue_summary_en else " hidden",
         home_data=json.dumps(home_data, ensure_ascii=False).replace("<", r"\u003c"),
         seo=seo("NENE WEEKLY REPORT｜ウルトラマン・ソフビ・中国ホビー",
                 "NEXTNEVER1のウルトラマン、ソフビ、中国ホビー、動画制作に関する投稿をNENEが日本語と英語で毎週分析します。"),
@@ -259,14 +325,14 @@ def build():
         "archive", cards=cards, issues=len(issues), total=total,
         seo=seo("週報アーカイブ | NENE WEEKLY REPORT",
                 "NENEの週刊レポートを日付順に掲載。NEXTNEVER1の投稿と日本語・英語の分析を号ごとに読めます。",
-                "reports/"),
+                "reports/", items=[f"reports/{issue[0]}.html" for issue in issues]),
     )
 
     if OUTPUT.exists():
         shutil.rmtree(OUTPUT)
     reports = OUTPUT / "reports"
     reports.mkdir(parents=True)
-    for day, _, _, _, page, _, _, _ in issues:
+    for day, _, _, _, page, _, _, _, _ in issues:
         write(reports, f"{day}.html", page)
     write(OUTPUT, "index.html", home)
     write(reports, "index.html", archive)
