@@ -9,6 +9,7 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "_site"
 DATA = ROOT / "data"
+SITE_URL = "https://nextnever1.github.io/nene-weekly-report/"
 
 
 def read_json(path):
@@ -22,6 +23,46 @@ def template(name, **values):
 
 def write(directory, name, body):
     (directory / name).write_text(body, encoding="utf-8")
+
+
+def seo(title, description, path="", *, article=False):
+    url = SITE_URL + path
+    image = SITE_URL + "nene-full.webp"
+    site_name = "NENE WEEKLY REPORT"
+    escape = html.escape
+    metadata = [
+        f"<title>{escape(title)}</title>",
+        f'<meta name="description" content="{escape(description)}">',
+        f'<link rel="canonical" href="{url}">',
+    ]
+    open_graph = {
+        "type": "article" if article else "website",
+        "site_name": site_name,
+        "title": title,
+        "description": description,
+        "url": url,
+        "locale": "ja_JP",
+        "image": image,
+        "image:alt": "NEXTNEVER1のキャラクタービジュアル",
+    }
+    metadata.extend(
+        f'<meta property="og:{key}" content="{escape(value)}">'
+        for key, value in open_graph.items()
+    )
+    metadata.append('<meta name="twitter:card" content="summary">')
+    if article:
+        structured = {
+            "@context": "https://schema.org",
+            "@type": "Article",
+            "headline": title,
+            "description": description,
+            "mainEntityOfPage": url,
+            "image": image,
+            "inLanguage": ["ja", "en"],
+        }
+        data = json.dumps(structured, ensure_ascii=False).replace("<", r"\u003c")
+        metadata.append(f'<script type="application/ld+json">{data}</script>')
+    return "\n  ".join(metadata)
 
 
 def validate_post(post, seen, *, attached_copy=False):
@@ -124,8 +165,17 @@ def build():
             for index, post in enumerate(posts, len(preserved) + 1)
         ]
         summary = html.escape(issue["summary"])
-        page = template("report", date=day, issue=f"{number:03d}",
-                        count=count, posts="\n".join(articles))
+        links = "\n".join(
+            f'<a href="#post-{i}" aria-label="投稿 {i}">{i:02d}</a>'
+            for i in range(1, count + 1)
+        )
+        page = template(
+            "report", date=day, issue=number, count=count, summary=summary,
+            posts="\n".join(articles), post_links=links,
+            seo=seo(f"{day} 第{number}号 | NENE WEEKLY REPORT",
+                    f"{count}件の日英分析。{issue['summary']}",
+                    f"reports/{day}.html", article=True),
+        )
         issues.append((day, number, count, summary, page))
     if not issues:
         raise ValueError("No weekly report data found")
@@ -133,14 +183,22 @@ def build():
     cards = "\n".join(
         f'<a class="card" href="./{day}.html"><div class="eyebrow">FILE {number:03d} / '
         f'{count} POSTS</div><h2>{day}</h2><p>日本語分析・英語版・X公式埋め込み</p>'
-        'OPEN REPORT →</a>'
+        'レポートを読む / Read report</a>'
         for day, number, count, _, _ in issues
     )
     total = sum(issue[2] for issue in issues)
-    day, number, _, summary, _ = issues[0]
-    home = template("home", date=day, number=number, issue=f"{number:03d}",
-                    summary=summary, issues=f"{len(issues):02d}", total=total)
-    archive = template("archive", cards=cards, issues=f"{len(issues):02d}", total=total)
+    day, _, count, summary, _ = issues[0]
+    home = template(
+        "home", date=day, count=count, summary=summary,
+        seo=seo("NENE WEEKLY REPORT｜ウルトラマン・ソフビ・中国ホビー",
+                "NEXTNEVER1のウルトラマン、ソフビ、中国ホビー、動画制作に関する投稿をNENEが日本語と英語で毎週分析します。"),
+    )
+    archive = template(
+        "archive", cards=cards, issues=len(issues), total=total,
+        seo=seo("週報アーカイブ | NENE WEEKLY REPORT",
+                "NENEの週刊レポートを日付順に掲載。NEXTNEVER1の投稿と日本語・英語の分析を号ごとに読めます。",
+                "reports/"),
+    )
 
     if OUTPUT.exists():
         shutil.rmtree(OUTPUT)
@@ -150,6 +208,14 @@ def build():
         write(reports, f"{day}.html", page)
     write(OUTPUT, "index.html", home)
     write(reports, "index.html", archive)
+    sitemap_paths = ["", "reports/"] + [f"reports/{issue[0]}.html" for issue in issues]
+    urls = "".join(f"  <url><loc>{SITE_URL}{path}</loc></url>\n" for path in sitemap_paths)
+    write(OUTPUT, "sitemap.xml",
+          '<?xml version="1.0" encoding="UTF-8"?>\n'
+          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+          + urls + '</urlset>\n')
+    for asset in ("nene.css", "nene.js"):
+        shutil.copyfile(ROOT / "templates" / asset, OUTPUT / asset)
     for image in ("nene-avatar.webp", "nene-full.webp"):
         shutil.copyfile(ROOT / image, OUTPUT / image)
 
