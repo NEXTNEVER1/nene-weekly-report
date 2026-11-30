@@ -440,68 +440,75 @@ function wrapQuote(context, text, width, language) {
 
 function drawQuoteCard(context, screenshot, qr, quote, language, title, issueDate) {
   const {width, height} = context.canvas;
-  const margin = 46;
-  const qrSize = 186;
-  const footerHeight = qrSize + 28;
+  const margin = 38;
+  const gap = 24;
+  const qrSize = 182;
+  const imageWidth = Math.round(width * .46);
+  const imageHeight = height - margin * 2;
+  const panelX = margin + imageWidth + gap;
+  const panelWidth = width - margin - panelX;
+  const textX = panelX + 34;
+  const footerTop = height - margin - qrSize - 20;
+  const qrX = width - margin - 22 - qrSize;
+  const qrY = height - margin - 22 - qrSize;
+
   context.fillStyle = '#10091e';
   context.fillRect(0, 0, width, height);
-
-  const font = language === 'ja'
-    ? '"Noto Serif CJK JP", "Yu Mincho", "Hiragino Mincho ProN", serif' : 'Georgia, "Times New Roman", serif';
-  let size = language === 'ja' ? 54 : 58;
-  let lines;
-  do {
-    context.font = '700 ' + size + 'px ' + font;
-    lines = wrapQuote(context, quote, width - 184, language);
-    if (lines.length <= 7 || size <= 36) break;
-    size -= 4;
-  } while (true);
-  const lineHeight = Math.ceil(size * 1.27);
-  const panelHeight = lines.length * lineHeight + 124;
-  const footerTop = height - margin - footerHeight;
-  const panelTop = footerTop - 18 - panelHeight;
-  const screenshotTop = margin;
-  const screenshotHeight = panelTop - screenshotTop - 22;
-
   context.fillStyle = '#190f2a';
-  context.fillRect(margin, screenshotTop, width - margin * 2, screenshotHeight);
+  context.fillRect(margin, margin, imageWidth, imageHeight);
   if (screenshot) {
-    const scale = Math.min((width - margin * 2) / screenshot.width, screenshotHeight / screenshot.height);
-    const imageWidth = screenshot.width * scale;
-    const imageHeight = screenshot.height * scale;
-    context.drawImage(screenshot, (width - imageWidth) / 2,
-      screenshotTop + (screenshotHeight - imageHeight) / 2, imageWidth, imageHeight);
+    const scale = Math.min(imageWidth / screenshot.width, imageHeight / screenshot.height);
+    const w = screenshot.width * scale;
+    const h = screenshot.height * scale;
+    context.drawImage(screenshot, margin + (imageWidth - w) / 2, margin + (imageHeight - h) / 2, w, h);
   } else {
     context.fillStyle = '#c8b5d9';
     context.font = '32px system-ui, sans-serif';
     context.fillText(language === 'ja' ? 'X投稿のスクリーンショット' : 'Original X post screenshot',
-      92, screenshotTop + screenshotHeight / 2);
+      margin + 30, height / 2, imageWidth - 60);
   }
 
-  const gradient = context.createLinearGradient(0, panelTop, width, footerTop);
+  const gradient = context.createLinearGradient(panelX, margin, width, height);
   gradient.addColorStop(0, '#34154d');
   gradient.addColorStop(1, '#19102d');
   context.fillStyle = gradient;
-  context.fillRect(margin, panelTop, width - margin * 2, panelHeight);
+  context.fillRect(panelX, margin, panelWidth, imageHeight);
   context.strokeStyle = '#ff75d2';
   context.lineWidth = 3;
-  context.strokeRect(margin, panelTop, width - margin * 2, panelHeight);
+  context.strokeRect(panelX, margin, panelWidth, imageHeight);
   context.fillStyle = '#d8ff78';
-  context.font = '700 26px monospace';
-  context.fillText('NENE WEEKLY REPORT  /  ' + issueDate, 92, panelTop + 46);
+  context.font = '700 25px monospace';
+  context.fillText('NENE WEEKLY REPORT  /  ' + issueDate, textX, margin + 50, panelWidth - 68);
+
+  const font = language === 'ja'
+    ? '"Noto Serif CJK JP", "Yu Mincho", "Hiragino Mincho ProN", serif' : 'Georgia, "Times New Roman", serif';
+  const quoteY = margin + 111;
+  const quoteWidth = panelWidth - 68;
+  let size = language === 'ja' ? 50 : 54;
+  let lines;
+  let lineHeight;
+  do {
+    context.font = '700 ' + size + 'px ' + font;
+    lines = wrapQuote(context, quote, quoteWidth, language);
+    lineHeight = Math.ceil(size * 1.28);
+    if (quoteY + (lines.length - 1) * lineHeight <= footerTop - 15 || size <= 24) break;
+    size -= 2;
+  } while (true);
   context.fillStyle = '#fff8ed';
-  context.font = '700 ' + size + 'px ' + font;
   for (const [index, line] of lines.entries()) {
-    context.fillText(line, 92, panelTop + 99 + index * lineHeight, width - 184);
+    context.fillText(line, textX, quoteY + index * lineHeight, quoteWidth);
   }
 
-  const qrX = width - margin - qrSize;
-  const qrY = height - margin - qrSize;
   context.fillStyle = '#9af9ed';
-  context.font = '600 26px system-ui, sans-serif';
-  context.fillText(title, margin, qrY + 64, qrX - margin - 25);
-  context.font = '500 24px system-ui, sans-serif';
-  context.fillText('X / @NEXTNEVER1', margin, qrY + 109, qrX - margin - 25);
+  context.font = '600 25px system-ui, sans-serif';
+  const footerWidth = qrX - textX - 24;
+  const titleLanguage = /[\u3040-\u30ff\u3400-\u9fff]/.test(title) ? 'ja' : language;
+  const titleLines = wrapQuote(context, title, footerWidth, titleLanguage);
+  for (const [index, line] of titleLines.slice(0, 3).entries()) {
+    context.fillText(line, textX, qrY + 35 + index * 32, footerWidth);
+  }
+  context.font = '500 23px system-ui, sans-serif';
+  context.fillText('X / @NEXTNEVER1', textX, qrY + 145, footerWidth);
   if (qr) {
     context.fillStyle = '#fff';
     context.fillRect(qrX, qrY, qrSize, qrSize);

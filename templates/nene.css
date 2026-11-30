@@ -413,5 +413,5 @@ body[data-palette="amber"],body.gold-mode{--hot:#ff9c44;--volt:#fff0a2;--aqua:#f
 .quote-dialog button:disabled{opacity:.55;cursor:default}
 .quote-dialog-head button{min-width:44px}
 #quote-status{margin:.25em 0}
-#quote-preview{display:block;width:min(100%,330px);height:auto;margin:12px auto;border:1px solid var(--edge)}
+#quote-preview{display:block;width:100%;height:auto;margin:12px auto;border:1px solid var(--edge)}
 .quote-dialog-actions{display:flex;justify-content:flex-end}
