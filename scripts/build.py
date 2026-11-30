@@ -174,6 +174,14 @@ def build():
                 opening, f'{opening}\n<h3 class="post-title">{title}</h3>', 1
             ).replace('<h3 class="signature">NENEの分析</h3>',
                       '<h4 class="signature">NENEの分析</h4>', 1)
+            if index < count:
+                next_link = (
+                    f'<a class="next-post" href="#post-{index + 1}">'
+                    f'<span>次の投稿</span> {titles[index]}</a>'
+                )
+                articles[index - 1] = articles[index - 1].replace(
+                    '</article>', next_link + '</article>', 1
+                )
         summary = html.escape(issue["summary"])
         links = "\n".join(
             f'<a href="#post-{i}"><span>{i:02d}</span>{title}</a>'
@@ -211,8 +219,13 @@ def build():
             f'<a href="./reports/{day}.html#post-{post}">{titles[post - 1]}</a>'
             f'<p>{html.escape(featured["summary"])}</p></div></section>'
         )
+    home_data = {
+        "posts": [html.unescape(title) for title in titles],
+        "issues": [{"date": item[0], "summary": html.unescape(item[3])} for item in issues],
+    }
     home = template(
-        "home", date=day, count=count, summary=summary, highlights=highlight_section,
+        "home", date=day, summary=summary, highlights=highlight_section,
+        home_data=json.dumps(home_data, ensure_ascii=False).replace("<", r"\u003c"),
         seo=seo("NENE WEEKLY REPORT｜ウルトラマン・ソフビ・中国ホビー",
                 "NEXTNEVER1のウルトラマン、ソフビ、中国ホビー、動画制作に関する投稿をNENEが日本語と英語で毎週分析します。"),
     )

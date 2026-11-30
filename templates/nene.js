@@ -1,41 +1,503 @@
-const dispatches = [
-  ['同じ怪獣でも、再販で色や質感が変わるの。細部まで見比べるから面白いんじゃない。', 'Even the same kaiju can look and feel different in a reissue. Comparing the details is part of the fun.'],
-  ['弟が何を見つけたかは投稿で、私がどこに注目したかは分析で確かめなさい。', 'Read the posts to see what my brother found, then read my analysis to see what caught my attention.'],
-  ['よく来たわね。弟が今週どこに目をつけたか、一緒に見ていきましょう。', 'Welcome. Let’s see what caught my brother’s eye this week.']
-];
-const dispatchButton = document.getElementById('next-dispatch');
-const japanese = document.getElementById('dispatch-ja');
-const english = document.getElementById('dispatch-en');
-const dispatchText = japanese.parentElement;
+
 const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
-let dispatchAnimation;
-let nextDispatch = 0;
-dispatchButton.addEventListener('click', () => {
-  const [ja, en] = dispatches[nextDispatch];
-  japanese.textContent = ja;
-  english.textContent = en;
-  dispatchAnimation?.cancel();
-  if (!motionPreference.matches) {
-    dispatchAnimation = dispatchText.animate(
-      [{ opacity: 0.45, transform: 'translateY(4px)' }, { opacity: 1, transform: 'translateY(0)' }],
-      { duration: 240, easing: 'ease-out' }
-    );
+const motionAllowed = () => !motionPreference.matches && !document.body.classList.contains('idle-paused');
+const get = id => document.getElementById(id);
+
+function animate(element, frames, duration) {
+  if (motionAllowed()) element.animate(frames, { duration, easing: 'ease-out' });
+}
+
+function readPreference(key, fallback) {
+  try {
+    return JSON.parse(localStorage.getItem(key)) ?? fallback;
+  } catch {
+    return fallback;
   }
-  nextDispatch = (nextDispatch + 1) % dispatches.length;
-});
-dispatchButton.hidden = false;
+}
 
-const randomButton = document.getElementById('random-post');
-randomButton.addEventListener('click', () => {
-  const post = Math.floor(Math.random() * Number(randomButton.dataset.count)) + 1;
-  window.location.assign(randomButton.dataset.issue + '#post-' + post);
-});
-randomButton.hidden = false;
+function savePreference(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // The controls still work for this page when storage is unavailable.
+  }
+}
 
-const idleMotionButton = document.getElementById('idle-motion');
-idleMotionButton.addEventListener('click', () => {
-  const paused = document.body.classList.toggle('idle-paused');
-  idleMotionButton.setAttribute('aria-pressed', String(paused));
-  idleMotionButton.textContent = paused ? '常時演出を再開' : '常時演出を停止';
-});
-idleMotionButton.hidden = false;
+const palettes = [
+  ['magenta', 'マゼンタ'], ['cyan', 'シアン'], ['amber', 'アンバー']
+];
+let paletteIndex = Math.max(0, palettes.findIndex(([key]) => key === readPreference('nene-palette', 'magenta')));
+document.body.dataset.palette = palettes[paletteIndex][0];
+
+function setupPalette() {
+  const button = get('neon-theme');
+  const updateLabel = () => { button.textContent = 'ネオン色 · ' + palettes[paletteIndex][1]; };
+  updateLabel();
+  button.hidden = false;
+  button.addEventListener('click', () => {
+    paletteIndex = (paletteIndex + 1) % palettes.length;
+    const [key] = palettes[paletteIndex];
+    document.body.dataset.palette = key;
+    savePreference('nene-palette', key);
+    updateLabel();
+    if (motionAllowed()) {
+      const sweep = document.createElement('div');
+      sweep.className = 'palette-sweep';
+      sweep.setAttribute('aria-hidden', 'true');
+      document.body.append(sweep);
+      sweep.animate([{transform:'translateX(-110%)'}, {transform:'translateX(110%)'}],
+        {duration:580, easing:'ease-out'}).finished.then(() => sweep.remove());
+    }
+  });
+
+  const logo = document.querySelector('.site-nav .brand');
+  let taps = 0;
+  let previousTap = 0;
+  let restore;
+  logo.addEventListener('click', () => {
+    const now = performance.now();
+    taps = now - previousTap < 550 ? taps + 1 : 1;
+    previousTap = now;
+    if (taps !== 3) return;
+    taps = 0;
+    clearTimeout(restore);
+    document.body.classList.add('gold-mode');
+    restore = setTimeout(() => document.body.classList.remove('gold-mode'), 1200);
+  });
+}
+
+function setupDraw(posts, date) {
+  const first = get('random-post');
+  const again = get('draw-again');
+  const read = get('draw-read');
+  const panel = get('draw-result');
+  const title = get('draw-title');
+  const dispatchLink = get('draw-dispatch');
+  const featured = document.querySelector('.featured-copy a');
+  const issue = './reports/' + date + '.html';
+  const picks = document.createElement('span');
+  picks.className = 'draw-preview';
+  picks.setAttribute('aria-hidden', 'true');
+  title.before(picks);
+  let previous = -1;
+  let drawCount = 0;
+  let drawing = false;
+  const wait = delay => new Promise(resolve => setTimeout(resolve, delay));
+
+  async function draw() {
+    if (drawing) return;
+    drawing = true;
+    panel.hidden = false;
+    panel.classList.remove('draw-hit');
+    read.hidden = true;
+    dispatchLink.hidden = true;
+    first.setAttribute('aria-disabled', 'true');
+    again.setAttribute('aria-disabled', 'true');
+    const available = posts.map((_, index) => index).filter(index => posts.length === 1 || index !== previous);
+    const pick = available[Math.floor(Math.random() * available.length)];
+    title.textContent = '';
+    if (motionAllowed() && posts.length > 1) {
+      title.textContent = '抽選中';
+      title.classList.add('draw-status');
+      picks.hidden = false;
+      for (let frame = 0; frame < 5 && motionAllowed(); frame += 1) {
+        picks.textContent = posts[(pick + frame + 1) % posts.length];
+        await wait(65 + frame * 23);
+      }
+    }
+    picks.hidden = true;
+    title.classList.remove('draw-status');
+    title.textContent = posts[pick];
+    read.href = issue + '#post-' + (pick + 1);
+    read.hidden = false;
+    again.hidden = false;
+    drawCount += 1;
+    if (featured && drawCount % 3 === 0) {
+      dispatchLink.href = featured.href;
+      dispatchLink.hidden = false;
+      animate(dispatchLink, [{opacity:0, transform:'translateX(12px)'}, {opacity:1, transform:'translateX(0)'}], 340);
+    }
+    previous = pick;
+    panel.classList.add('draw-hit');
+    first.removeAttribute('aria-disabled');
+    again.removeAttribute('aria-disabled');
+    drawing = false;
+    animate(title, [{opacity:.5, transform:'scale(.96)'}, {opacity:1, transform:'scale(1)'}], 280);
+  }
+
+  first.hidden = false;
+  first.addEventListener('click', draw);
+  again.addEventListener('click', draw);
+}
+
+function setupPortrait() {
+  const button = document.querySelector('.portrait-interact');
+  const portrait = button.parentElement;
+  const message = portrait.querySelector('.portrait-message');
+  const messages = ['ちょっと、弟を何回つつくのよ。', 'そんなに気になるなら、分析も読んでいきなさい。'];
+  let taps = 0;
+  let previousDot = 0;
+  let dismiss;
+  button.hidden = false;
+
+  function light(event, type) {
+    if (!motionAllowed()) return;
+    const bounds = portrait.getBoundingClientRect();
+    const point = document.createElement('span');
+    point.className = 'portrait-effect ' + type;
+    point.setAttribute('aria-hidden', 'true');
+    point.style.left = (event.detail === 0 && type === 'ripple' ? bounds.width / 2 : event.clientX - bounds.left) + 'px';
+    point.style.top = (event.detail === 0 && type === 'ripple' ? bounds.height / 2 : event.clientY - bounds.top) + 'px';
+    portrait.append(point);
+    point.animate([
+      {opacity:.8, transform:'translate(-50%,-50%) scale(.4)'},
+      {opacity:0, transform:'translate(-50%,-50%) scale(' + (type === 'ripple' ? 4 : 1.8) + ')'}
+    ], {duration:type === 'ripple' ? 570 : 380, easing:'ease-out'}).finished.then(() => point.remove());
+  }
+
+  button.addEventListener('pointermove', event => {
+    const now = performance.now();
+    if (now - previousDot < 32) return;
+    previousDot = now;
+    light(event, 'trail');
+  });
+  button.addEventListener('click', event => {
+    light(event, 'ripple');
+    taps += 1;
+    if (taps % 4 !== 0) return;
+    message.textContent = messages[(taps / 4 - 1) % messages.length];
+    message.hidden = false;
+    clearTimeout(dismiss);
+    dismiss = setTimeout(() => { message.hidden = true; }, 4200);
+  });
+}
+
+function setupReel(issues) {
+  if (issues.length < 2) return;
+  const controls = get('reel-controls');
+  const frame = get('reel-frame');
+  const label = get('reel-label');
+  const link = get('reel-issue');
+  const date = link.querySelector('time');
+  const summary = get('reel-summary');
+  const position = get('reel-position');
+  const newer = get('reel-newer');
+  const older = get('reel-older');
+  let index = 0;
+  let start;
+  let suppressClickUntil = 0;
+  controls.hidden = false;
+
+  function render(direction) {
+    const issue = issues[index];
+    link.href = './reports/' + issue.date + '.html';
+    date.dateTime = date.textContent = issue.date;
+    summary.textContent = issue.summary;
+    label.textContent = index ? '過去号 / Past issue' : '最新号 / Latest issue';
+    position.textContent = (index + 1) + ' / ' + issues.length;
+    newer.disabled = index === 0;
+    older.disabled = index === issues.length - 1;
+    if (direction) {
+      animate(frame, [{opacity:.3,transform:'translateX(' + (direction * 26) + 'px)'}, {opacity:1,transform:'translateX(0)'}], 260);
+    }
+  }
+
+  function move(direction) {
+    const next = index + direction;
+    if (next < 0 || next >= issues.length) return;
+    index = next;
+    render(direction);
+  }
+
+  render(0);
+  newer.addEventListener('click', () => move(-1));
+  older.addEventListener('click', () => move(1));
+  frame.addEventListener('pointerdown', event => {
+    start = event.pointerType === 'touch' ? {x:event.clientX,y:event.clientY} : null;
+  });
+  frame.addEventListener('pointercancel', () => { start = null; });
+  frame.addEventListener('pointerup', event => {
+    if (!start) return;
+    const x = event.clientX - start.x;
+    const y = event.clientY - start.y;
+    start = null;
+    if (Math.abs(x) < 38 || Math.abs(x) < Math.abs(y)) return;
+    suppressClickUntil = performance.now() + 350;
+    move(x < 0 ? 1 : -1);
+  });
+  link.addEventListener('click', event => {
+    if (suppressClickUntil && performance.now() < suppressClickUntil) event.preventDefault();
+  });
+}
+
+function setupRadar(posts, date) {
+  const patterns = [
+    ['ソフビ', /怪獣|ソフビ|マグラー|タッコング/],
+    ['カード', /カード|光辉共斗/],
+    ['映像', /映像|映画|劇場|レビュー|視聴|bilibili/i],
+    ['ホビー', /ぬいぐるみ|フィギュア|プラモデル|BLOKEES|ソファ|Nado/i]
+  ];
+  const entries = posts.map((title, index) => ({title, url:'./reports/' + date + '.html#post-' + (index + 1)}));
+  const groups = patterns.map(([label, pattern]) => [label, entries.filter(entry => pattern.test(entry.title))]);
+  const categories = [['すべて', entries], ...groups.filter(([, matches]) => matches.length)];
+  const options = get('radar-controls');
+  const results = get('radar-results');
+  const buttons = categories.map(([label, matches]) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = label;
+    button.addEventListener('click', () => {
+      for (const option of buttons) option.setAttribute('aria-pressed', String(option === button));
+      results.replaceChildren(...matches.map(entry => {
+        const item = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = entry.url;
+        link.textContent = entry.title;
+        item.append(link);
+        return item;
+      }));
+      results.scrollTop = 0;
+      animate(results, [{opacity:.4}, {opacity:1}], 300);
+    });
+    options.append(button);
+    return button;
+  });
+  buttons[0].click();
+  get('topic-radar').hidden = false;
+}
+function setupHome() {
+  const dispatches = [
+    ['同じ怪獣でも、再販で色や質感が変わるの。細部まで見比べるから面白いんじゃない。', 'Even the same kaiju can look and feel different in a reissue. Comparing the details is part of the fun.'],
+    ['弟が何を見つけたかは投稿で、私がどこに注目したかは分析で確かめなさい。', 'Read the posts to see what my brother found, then read my analysis to see what caught my attention.'],
+    ['よく来たわね。弟が今週どこに目をつけたか、一緒に見ていきましょう。', 'Welcome. Let’s see what caught my brother’s eye this week.']
+  ];
+  const dispatchButton = document.getElementById('next-dispatch');
+  const japanese = document.getElementById('dispatch-ja');
+  const english = document.getElementById('dispatch-en');
+  const dispatchText = japanese.parentElement;
+  let dispatchAnimation;
+  let nextDispatch = 0;
+  dispatchButton.addEventListener('click', () => {
+    const [ja, en] = dispatches[nextDispatch];
+    japanese.textContent = ja;
+    english.textContent = en;
+    dispatchAnimation?.cancel();
+    if (motionAllowed()) {
+      dispatchAnimation = dispatchText.animate(
+        [{ opacity: 0.45, transform: 'translateY(4px)' }, { opacity: 1, transform: 'translateY(0)' }],
+        { duration: 240, easing: 'ease-out' }
+      );
+    }
+    nextDispatch = (nextDispatch + 1) % dispatches.length;
+  });
+  dispatchButton.hidden = false;
+
+  const idleMotionButton = document.getElementById('idle-motion');
+  idleMotionButton.addEventListener('click', () => {
+    const paused = document.body.classList.toggle('idle-paused');
+    idleMotionButton.setAttribute('aria-pressed', String(paused));
+    idleMotionButton.textContent = paused ? '常時演出を再開' : '常時演出を停止';
+  });
+  idleMotionButton.hidden = false;
+
+  setupPalette();
+  setupPortrait();
+  const data = JSON.parse(get('home-data').textContent);
+  setupDraw(data.posts, data.issues[0].date);
+  setupRadar(data.posts, data.issues[0].date);
+  setupReel(data.issues);
+}
+
+function setupReport() {
+  const contents = get('contents');
+  const meter = get('reading-meter');
+  const position = get('reading-position');
+  const list = document.querySelector('.post-list');
+  const posts = [...list.querySelectorAll('article.post')];
+  const links = [...contents.querySelectorAll('.post-jump a')];
+  const input = get('contents-search');
+  const results = get('contents-results');
+  const titles = posts.map(post => post.querySelector('.post-title').textContent);
+  const starKey = 'nene-stars:' + location.pathname;
+  const saved = readPreference(starKey, []);
+  const stars = new Set(Array.isArray(saved) ? saved : []);
+  let hideStatus;
+  const status = document.createElement('p');
+  status.className = 'reader-status';
+  status.setAttribute('role', 'status');
+  list.before(status);
+
+  function showContents(event) {
+    event.preventDefault();
+    contents.open = true;
+    contents.scrollIntoView({behavior: motionAllowed() ? 'smooth' : 'instant'});
+    contents.querySelector('summary').focus({preventScroll:true});
+  }
+  meter.addEventListener('click', showContents);
+  document.querySelector('.contents-link').addEventListener('click', showContents);
+  meter.hidden = false;
+
+  function addAction(label, symbol) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'post-action';
+    button.setAttribute('aria-label', label);
+    button.title = label;
+    button.textContent = symbol;
+    return button;
+  }
+
+  function flash(element, className) {
+    if (!motionAllowed()) return;
+    element.classList.remove(className);
+    requestAnimationFrame(() => {
+      element.classList.add(className);
+      setTimeout(() => element.classList.remove(className), 700);
+    });
+  }
+
+  for (const [index, post] of posts.entries()) {
+    const heading = post.querySelector('.post-title');
+    const actions = document.createElement('div');
+    actions.className = 'post-actions';
+    const star = addAction('この投稿にスター', '☆');
+    const copy = addAction('この投稿のリンクをコピー', '⧉');
+    const indicator = document.createElement('span');
+    indicator.className = 'star-indicator';
+    indicator.setAttribute('aria-hidden', 'true');
+    indicator.textContent = '★';
+    const label = document.createElement('span');
+    label.className = 'toc-title';
+    label.textContent = titles[index];
+    links[index].lastChild.replaceWith(label);
+    links[index].append(indicator);
+
+    function syncStar() {
+      const selected = stars.has(post.id);
+      star.textContent = selected ? '★' : '☆';
+      star.setAttribute('aria-pressed', String(selected));
+      links[index].classList.toggle('has-star', selected);
+      indicator.hidden = !selected;
+      links[index].setAttribute('aria-label', (index + 1) + ' ' + titles[index] + (selected ? ' スター付き' : ''));
+    }
+    star.addEventListener('click', () => {
+      if (stars.has(post.id)) stars.delete(post.id);
+      else {
+        stars.add(post.id);
+        flash(star, 'star-flash');
+      }
+      syncStar();
+      savePreference(starKey, [...stars]);
+    });
+    syncStar();
+
+    let resetCopy;
+    copy.addEventListener('click', async () => {
+      const url = new URL(location.pathname + '#' + post.id, location.origin).href;
+      try {
+        await navigator.clipboard.writeText(url);
+        status.textContent = 'コピー済み';
+        status.classList.add('is-visible');
+        clearTimeout(hideStatus);
+        hideStatus = setTimeout(() => status.classList.remove('is-visible'), 1600);
+        copy.textContent = '✓';
+        flash(copy, 'copy-spark');
+        clearTimeout(resetCopy);
+        resetCopy = setTimeout(() => { copy.textContent = '⧉'; }, 1600);
+      } catch {
+        window.prompt('投稿リンクをコピーしてください', url);
+      }
+    });
+    actions.append(star, copy);
+    const row = document.createElement('div');
+    row.className = 'post-title-row';
+    heading.before(row);
+    row.append(heading, actions);
+
+    const english = post.querySelector('details');
+    english?.addEventListener('toggle', () => {
+      if (english.open) flash(english, 'english-scan');
+    });
+    const next = post.querySelector('.next-post');
+    next?.addEventListener('click', () => flash(posts[index + 1].querySelector('.post-title'), 'heading-scan'));
+  }
+
+  input.closest('label').hidden = false;
+  input.addEventListener('input', () => {
+    const query = input.value.trim().toLocaleLowerCase('ja');
+    let visible = 0;
+    for (const [index, title] of titles.entries()) {
+      const offset = title.toLocaleLowerCase('ja').indexOf(query);
+      const visibleLink = offset >= 0;
+      const label = links[index].querySelector('.toc-title');
+      links[index].hidden = !visibleLink;
+      label.textContent = title;
+      if (!visibleLink) continue;
+      visible += 1;
+      if (query) {
+        const mark = document.createElement('mark');
+        mark.textContent = title.slice(offset, offset + query.length);
+        label.replaceChildren(title.slice(0, offset), mark, title.slice(offset + query.length));
+      }
+    }
+    results.textContent = query ? visible + '件' : '';
+  });
+
+  const finish = get('report-end');
+  const headings = list.querySelectorAll('h4');
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        observer.unobserve(entry.target);
+        if (entry.target === finish) {
+          const message = finish.querySelector('.report-finale');
+          message.hidden = false;
+          flash(message, 'heading-scan');
+        } else {
+          flash(entry.target, 'heading-scan');
+        }
+      }
+    }, {rootMargin:'0px 0px -12% 0px'});
+    for (const heading of headings) {
+      if (heading.textContent.trimStart().startsWith('◆')) observer.observe(heading);
+    }
+    observer.observe(finish);
+  } else {
+    finish.querySelector('.report-finale').hidden = false;
+  }
+
+  let current = -1;
+  let scheduled = false;
+  function updateMeter() {
+    scheduled = false;
+    const bounds = list.getBoundingClientRect();
+    const readingLine = Math.min(180, window.innerHeight / 4);
+    const fraction = Math.min(1, Math.max(0, (readingLine - bounds.top) / Math.max(1, bounds.height - window.innerHeight + readingLine)));
+    meter.style.setProperty('--read-progress', String(fraction));
+    let index = 0;
+    for (let i = 0; i < posts.length; i += 1) {
+      if (posts[i].getBoundingClientRect().top > readingLine) break;
+      index = i;
+    }
+    if (index === current) return;
+    if (current >= 0) links[current].removeAttribute('aria-current');
+    current = index;
+    links[current].setAttribute('aria-current', 'location');
+    position.textContent = String(index + 1).padStart(2, '0') + ' / ' + posts.length;
+    animate(position, [{color:'var(--volt)'}, {color:'var(--paper)'}], 350);
+  }
+  function queueMeter() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(updateMeter);
+  }
+  addEventListener('scroll', queueMeter, {passive:true});
+  addEventListener('resize', queueMeter);
+  addEventListener('hashchange', queueMeter);
+  if ('ResizeObserver' in window) new ResizeObserver(queueMeter).observe(list);
+  updateMeter();
+}
+
+if (document.body.classList.contains('home-page')) setupHome();
+if (document.body.classList.contains('issue-page')) setupReport();
