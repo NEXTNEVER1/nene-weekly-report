@@ -415,3 +415,5 @@ body[data-palette="amber"],body.gold-mode{--hot:#ff9c44;--volt:#fff0a2;--aqua:#f
 #quote-status{margin:.25em 0}
 #quote-preview{display:block;width:100%;height:auto;margin:12px auto;border:1px solid var(--edge)}
 .quote-dialog-actions{display:flex;justify-content:flex-end}
+
+.quote-card-action{width:auto;min-width:50px;padding-inline:6px;color:var(--volt);font-size:.68rem;font-weight:900;letter-spacing:.03em}

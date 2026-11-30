@@ -452,10 +452,21 @@ function drawQuoteCard(context, screenshot, qr, quote, language, title, issueDat
   const qrX = width - margin - 22 - qrSize;
   const qrY = height - margin - 22 - qrSize;
 
-  context.fillStyle = '#10091e';
+  const backdrop = context.createLinearGradient(0, height, width, 0);
+  backdrop.addColorStop(0, '#12b8da');
+  backdrop.addColorStop(.42, '#6325af');
+  backdrop.addColorStop(1, '#ee279e');
+  context.fillStyle = backdrop;
   context.fillRect(0, 0, width, height);
-  context.fillStyle = '#190f2a';
+  const pictureFrame = context.createLinearGradient(margin, margin, margin + imageWidth, height - margin);
+  pictureFrame.addColorStop(0, '#225ac5');
+  pictureFrame.addColorStop(.52, '#5725a6');
+  pictureFrame.addColorStop(1, '#ab267f');
+  context.fillStyle = pictureFrame;
   context.fillRect(margin, margin, imageWidth, imageHeight);
+  context.strokeStyle = '#66fce8';
+  context.lineWidth = 3;
+  context.strokeRect(margin, margin, imageWidth, imageHeight);
   if (screenshot) {
     const scale = Math.min(imageWidth / screenshot.width, imageHeight / screenshot.height);
     const w = screenshot.width * scale;
@@ -477,12 +488,15 @@ function drawQuoteCard(context, screenshot, qr, quote, language, title, issueDat
   context.lineWidth = 3;
   context.strokeRect(panelX, margin, panelWidth, imageHeight);
   context.fillStyle = '#d8ff78';
-  context.font = '700 25px monospace';
-  context.fillText('NENE WEEKLY REPORT  /  ' + issueDate, textX, margin + 50, panelWidth - 68);
+  context.font = '800 41px system-ui, sans-serif';
+  context.fillText(language === 'ja' ? 'NENEのひと言' : 'NENE’S QUOTE', textX, margin + 65, panelWidth - 68);
+  context.fillStyle = '#d7c3f1';
+  context.font = '600 22px monospace';
+  context.fillText('NENE WEEKLY REPORT  /  ' + issueDate, textX, margin + 102, panelWidth - 68);
 
   const font = language === 'ja'
     ? '"Noto Serif CJK JP", "Yu Mincho", "Hiragino Mincho ProN", serif' : 'Georgia, "Times New Roman", serif';
-  const quoteY = margin + 111;
+  const quoteY = margin + 163;
   const quoteWidth = panelWidth - 68;
   let size = language === 'ja' ? 50 : 54;
   let lines;
@@ -754,7 +768,8 @@ function setupReport() {
         window.prompt('投稿リンクをコピーしてください', url);
       }
     });
-    const quote = addAction('ひと言カードを作る / Create a quote card', '▤');
+    const quote = addAction('NENEのひと言カードを作る / Create NENE’s quote card', 'NENE');
+    quote.classList.add('quote-card-action');
     quote.addEventListener('click', () => openQuoteCard(post));
     actions.append(star, copy, quote);
     const row = document.createElement('div');
