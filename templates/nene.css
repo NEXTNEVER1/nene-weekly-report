@@ -56,11 +56,6 @@ footer{margin-top:28px;font-size:.875rem}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important}}
 
 
-.highlights{display:flex;align-items:center;flex-wrap:wrap;gap:4px 16px;margin:14px 0 0;padding:9px 14px;border:1px solid var(--edge);background:#211437}
-.highlights h2{margin:0;color:var(--volt);font-size:.875rem;white-space:nowrap}
-.highlight-grid{display:flex;align-items:center;flex-wrap:wrap;gap:0 14px}
-.highlight-card{display:inline-flex;align-items:center;min-height:40px;color:var(--paper);font-weight:700;font-size:.9rem;text-underline-offset:3px}
-.highlight-card:hover{color:var(--aqua)}
 .issue-hero{padding:clamp(24px,5vw,65px);background:repeating-linear-gradient(132deg,transparent 0 44px,#ff8cec18 45px 46px,transparent 47px 75px),linear-gradient(118deg,#2b0a59,#7a176b);border:2px solid var(--hot);border-left:6px solid var(--volt)}
 .issue-hero h1{text-shadow:3px 3px #321044}
 #contents{scroll-margin-top:16px;margin:14px 0;padding:0 14px;border:1px solid var(--edge);background:#211437}
@@ -79,4 +74,9 @@ footer{margin-top:28px;font-size:.875rem}
 .issue-page details{margin-top:22px;padding:8px 15px;background:#281a42;border:1px solid var(--edge)}
 .issue-page summary{font-weight:750}
 .contents-link{position:sticky;bottom:12px;display:table;margin:12px 0 12px auto;padding:7px 13px;min-height:44px;border:1px solid var(--aqua);background:#170e28;color:var(--aqua);z-index:2;text-decoration:none}
-@media(max-width:760px){.highlights{display:block}.highlight-grid{column-gap:12px}.highlight-card{min-height:36px}}
+
+.featured-post{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:5px 18px;margin:14px 0 0;padding:11px 14px;border:1px solid var(--edge);border-left:3px solid var(--volt);background:#211437}
+.featured-post h2{margin:0;color:var(--volt);font-size:.875rem;line-height:1.5}
+.featured-copy a{font-weight:800;text-underline-offset:3px}
+.featured-copy p{margin:2px 0 0;color:#ecdff4;font-size:.875rem;line-height:1.55}
+@media(max-width:600px){.featured-post{grid-template-columns:1fr}}

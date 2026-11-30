@@ -198,21 +198,18 @@ def build():
     )
     total = sum(issue[2] for issue in issues)
     day, _, count, summary, _, titles, highlights = issues[0]
-    highlight_cards = []
-    for highlight in highlights:
-        post = highlight["post"]
-        if type(post) is not int or not 1 <= post <= count:
-            raise ValueError(f"Invalid highlight post number: {post}")
-        highlight_cards.append(
-            f'<a class="highlight-card" href="./reports/{day}.html#post-{post}">'
-            f'{titles[post - 1]}</a>'
-        )
     highlight_section = ""
-    if highlight_cards:
+    if highlights:
+        featured = highlights[0]
+        post = featured["post"]
+        if type(post) is not int or not 1 <= post <= count:
+            raise ValueError(f"Invalid featured post number: {post}")
         highlight_section = (
-            '<section class="highlights" aria-labelledby="highlights-heading">'
-            '<h2 id="highlights-heading">最新号の見どころ</h2>'
-            '<div class="highlight-grid">' + "\n".join(highlight_cards) + '</div></section>'
+            '<section class="featured-post" aria-labelledby="featured-heading">'
+            '<h2 id="featured-heading">NENEのピックアップ</h2>'
+            '<div class="featured-copy">'
+            f'<a href="./reports/{day}.html#post-{post}">{titles[post - 1]}</a>'
+            f'<p>{html.escape(featured["summary"])}</p></div></section>'
         )
     home = template(
         "home", date=day, count=count, summary=summary, highlights=highlight_section,
