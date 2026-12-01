@@ -485,7 +485,7 @@ body[data-palette="amber"],body.gold-mode{--hot:#ff9c44;--volt:#fff0a2;--aqua:#f
   left:12px;right:12px;bottom:48px;margin:0;max-width:46ch;
   padding:9px 12px 12px;border:1px solid color-mix(in srgb,var(--aqua) 75%,transparent);
   border-left:3px solid var(--aqua);border-right:2px solid var(--hot);
-  background:linear-gradient(110deg,rgb(15 8 30 / .34),rgb(35 12 55 / .19));
+  background:linear-gradient(110deg,rgb(15 8 30 / .12),rgb(35 12 55 / .05));
   box-shadow:0 0 15px color-mix(in srgb,var(--aqua) 24%,transparent),inset 0 0 12px #72fff419;
   text-shadow:0 1px 3px #080614,0 0 5px #080614,0 0 2px #080614;
   font-size:clamp(.83rem,2.7vw,1rem);line-height:1.5;font-weight:700;
