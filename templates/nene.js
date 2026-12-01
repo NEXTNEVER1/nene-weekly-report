@@ -213,6 +213,12 @@ function setupPortrait() {
     message.lang = language;
     message.textContent = text;
     message.hidden = false;
+    if (motionAllowed()) {
+      message.getAnimations().forEach(animation => animation.cancel());
+      message.animate([{opacity:0,transform:"translateY(8px) scale(.97)",clipPath:"inset(0 100% 0 0)"},{opacity:1,transform:"translateY(0) scale(1)",clipPath:"inset(0 0 0 0)"}],{duration:280,easing:"cubic-bezier(.2,.8,.2,1)"});
+      const timer = message.getAnimations({subtree:true}).find(animation => animation.animationName === "portrait-signal-life");
+      if (timer) timer.currentTime = 0;
+    }
     clearTimeout(dismiss);
     dismiss = setTimeout(() => { message.hidden = true; }, 6500);
   });

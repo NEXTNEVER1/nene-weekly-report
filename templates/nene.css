@@ -479,3 +479,28 @@ body[data-palette="amber"],body.gold-mode{--hot:#ff9c44;--volt:#fff0a2;--aqua:#f
 .search-scroll:focus-visible{outline:2px solid var(--aqua);outline-offset:3px}
 .search-scroll #search-more{display:block;margin:8px auto}
 .search-scroll #search-more[hidden]{display:none}
+
+/* Compact translucent NENE transmission HUD over the portrait. */
+.portrait-message{
+  left:12px;right:12px;bottom:48px;margin:0;max-width:46ch;
+  padding:9px 12px 12px;border:1px solid color-mix(in srgb,var(--aqua) 75%,transparent);
+  border-left:3px solid var(--aqua);border-right:2px solid var(--hot);
+  background:linear-gradient(110deg,rgb(15 8 30 / .34),rgb(35 12 55 / .19));
+  box-shadow:0 0 15px color-mix(in srgb,var(--aqua) 24%,transparent),inset 0 0 12px #72fff419;
+  text-shadow:0 1px 3px #080614,0 0 5px #080614,0 0 2px #080614;
+  font-size:clamp(.83rem,2.7vw,1rem);line-height:1.5;font-weight:700;
+  isolation:isolate;overflow:hidden;
+}
+.portrait-message::before{
+  content:"◈ NENE // INCOMING SIGNAL";display:block;margin-bottom:4px;
+  color:var(--aqua);font:750 .65rem/1.4 ui-monospace,monospace;letter-spacing:.09em;
+}
+.portrait-message::after{
+  content:"";position:absolute;bottom:0;left:0;width:100%;height:2px;
+  background:linear-gradient(90deg,var(--aqua),var(--hot),var(--volt));
+  transform-origin:left;
+}
+@media(prefers-reduced-motion:no-preference){
+  .portrait-message:not([hidden])::after{animation:portrait-signal-life 6.5s linear both}
+  @keyframes portrait-signal-life{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+}
