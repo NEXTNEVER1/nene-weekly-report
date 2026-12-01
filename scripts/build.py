@@ -369,7 +369,7 @@ def build():
                 "NEXTNEVER1のウルトラマン、ソフビ、中国ホビー、動画制作に関する投稿をNENEが日本語と英語で毎週分析します。"),
     )
     archive = template(
-        "archive", cards=cards, issues=len(issues), total=total,
+        "archive", cards=cards, issues=len(issues), total=total, meteors=meteors,
         seo=seo("週報アーカイブ | NENE WEEKLY REPORT",
                 "NENEの週刊レポートを日付順に掲載。NEXTNEVER1の投稿と日本語・英語の分析を号ごとに読めます。",
                 "reports/", items=[f"reports/{issue[0]}.html" for issue in issues]),

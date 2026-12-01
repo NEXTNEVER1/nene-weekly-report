@@ -112,17 +112,17 @@ footer{margin-top:28px;font-size:.875rem}
   .home-page .actions :is(a,button):hover:not(:active){transform:translateY(-2px)}
 }
 
-:is(.home-page,.issue-page) .motion-control{
+:is(.home-page,.issue-page,.archive-page) .motion-control{
   min-height:40px;padding:6px 10px;border:1px solid var(--edge);border-radius:4px;
   background:#211437;color:var(--paper);font:inherit;font-size:.8rem;cursor:pointer;
 }
-:is(.home-page,.issue-page) .motion-control:hover{border-color:var(--aqua)}
+:is(.home-page,.issue-page,.archive-page) .motion-control:hover{border-color:var(--aqua)}
 
 @media (prefers-reduced-motion: reduce){
-  :is(.home-page,.issue-page) .motion-control{display:none}
+  :is(.home-page,.issue-page,.archive-page) .motion-control{display:none}
 }
 
-:where(.home-page,.issue-page) [hidden]{display:none!important}
+:where(.home-page,.issue-page,.archive-page) [hidden]{display:none!important}
 .home-page,.issue-page{
   --neon-field:#49166a;
   --neon-hero-dark:#210c52;
@@ -323,7 +323,7 @@ body[data-palette="amber"],body.gold-mode{--hot:#ff9c44;--volt:#fff0a2;--aqua:#f
 }
 #draw-title [lang="en"]:empty{display:none}
 
-:is(.home-page,.issue-page) main{position:relative;z-index:1}
+:is(.home-page,.issue-page,.archive-page) main{position:relative;z-index:1}
 .meteor-field{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 .meteor-field i{
   --meteor-color:var(--aqua);
@@ -468,3 +468,7 @@ body[data-palette="amber"],body.gold-mode{--hot:#ff9c44;--volt:#fff0a2;--aqua:#f
 #search-results a{font-weight:750;text-underline-offset:3px}
 #search-results p{margin:.25em 0;font-size:.9rem}
 #search-results mark{background:var(--volt);color:#190d24}
+
+/* Archive: shared meteor field and translucent reading surfaces. */
+.archive-page main > :is(header,.card,.report-search){background:linear-gradient(135deg,rgb(29 18 47 / .45),rgb(15 12 26 / .49));text-shadow:0 1px 4px #080614,0 0 1px #080614}
+.archive-page main > .card:hover{background:rgb(54 32 90 / .65)}
