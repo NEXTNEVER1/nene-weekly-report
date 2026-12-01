@@ -663,7 +663,6 @@ function setupQuoteCards() {
   const background = get('quote-background');
   const thumbnails = get('quote-thumbnails');
   const galleryStatus = get('quote-gallery-status');
-  const source = get('quote-source');
   const status = get('quote-status');
   const save = get('quote-download');
   const issueDate = document.querySelector('.issue-hero time').dateTime;
@@ -794,14 +793,14 @@ function setupQuoteCards() {
     const request = ++qrRequest;
     selectedPost = post;
     qr = undefined;
-    source.href = post.querySelector('.post-head a').href;
+    const postUrl = post.querySelector('.post-head a').href;
     language.value = 'ja';
     status.textContent = '';
     updateExcerpts();
     thumbnails.replaceChildren();
     galleryStatus.textContent = '投稿画像を読み込み中 / Loading post images';
     dialog.showModal();
-    showThumbnails(source.href, request, imageRequest);
+    showThumbnails(postUrl, request, imageRequest);
     const asset = new Image();
     asset.src = './qr/' + issueDate + '-' + post.id + '.svg';
     try {
