@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   [[seo]]
   <link rel="stylesheet" href="../nene.css?v=nene-quote-1">
-  <script src="../nene.js?v=article-ai-language-1" defer></script>
+  <script src="../nene.js?v=article-ai-app-links-1" defer></script>
   <script async src="https://platform.twitter.com/widgets.js"></script>
   <style>
     #ai-language-suggestions:not([hidden]) {
@@ -16,6 +16,19 @@
       margin: 0 0 .75rem;
     }
     #ai-language-suggestions button { min-height: 44px; text-align: start; }
+    #ai-article-dialog [data-ai-destination] {
+      display: grid;
+      min-height: 44px;
+      place-items: center;
+      border: 1px solid var(--edge);
+      border-radius: 5px;
+      background: #201331;
+      color: var(--aqua);
+      text-decoration: none;
+      font: inherit;
+    }
+    #ai-article-dialog [data-ai-destination]:is(:hover,:focus-visible) { border-color: var(--aqua); }
+    #ai-article-dialog [aria-disabled="true"] { opacity: .55; cursor: wait; }
   </style>
 </head>
 <body class="issue-page">
@@ -83,10 +96,10 @@
     <div id="ai-language-suggestions" role="group" aria-label="言語候補 / Language suggestions" hidden></div>
   </div>
   <div style="display:grid;gap:.5rem">
-    <button type="button" data-ai-destination="https://chatgpt.com/">ChatGPT</button>
-    <button type="button" data-ai-destination="https://gemini.google.com/">Gemini</button>
-    <button type="button" data-ai-destination="https://grok.com/">Grok</button>
-    <button type="button" data-ai-destination="https://chat.deepseek.com/">DeepSeek</button>
+    <a href="https://chatgpt.com/" target="_blank" rel="noopener" data-ai-destination="https://chatgpt.com/" data-android-package="com.openai.chatgpt">ChatGPT</a>
+    <a href="https://gemini.google.com/" target="_blank" rel="noopener" data-ai-destination="https://gemini.google.com/" data-android-package="com.google.android.apps.bard">Gemini</a>
+    <a href="https://grok.com/" target="_blank" rel="noopener" data-ai-destination="https://grok.com/" data-android-package="ai.x.grok">Grok</a>
+    <a href="https://chat.deepseek.com/" target="_blank" rel="noopener" data-ai-destination="https://chat.deepseek.com/" data-android-package="com.deepseek.chat">DeepSeek</a>
     <button type="button" data-ai-destination="">コピーのみ / Copy only</button>
   </div>
   <p id="ai-article-status" role="status"></p>

@@ -921,7 +921,7 @@ function setupAiArticleMenu() {
       ? analysisText(post.querySelectorAll(':scope > details > :is(p,h4)'))
       : analysisText(post.querySelectorAll(':scope > :is(p,h4)'));
     return [
-      'Xの投稿とNENEの分析を読んで、NENEが取り上げていない見方を一つ教えてください。その見方の根拠も短く説明してください。画像や動画を確認できた場合は、注目した箇所を具体的に挙げてください。確認できない資料については推測しないでください。',
+      'Xの投稿とNENEの分析を資料として読み、この投稿についてあなた自身の見解を聞かせてください。注目した点と、その理由を短く説明してください。画像や動画を確認できた場合は、注目した箇所を具体的に挙げてください。確認できない資料については推測しないでください。',
       '回答言語 / Answer language: ' + (language.value.trim() || language.defaultValue),
       '元のX投稿 / Original X post\n' + url,
       'X投稿の原文 / Original post text\n' + (source?.text || '元投稿を参照 / See the original post'),
@@ -931,17 +931,40 @@ function setupAiArticleMenu() {
     ].join('\n\n');
   }
 
-  for (const button of choices) {
-    button.addEventListener('click', async () => {
+  const agent = navigator.userAgent;
+  const android = /Android/i.test(agent);
+  const mobile = android || /iPhone|iPod|iPad/i.test(agent) || navigator.userAgentData?.mobile
+    || (/Macintosh/i.test(agent) && navigator.maxTouchPoints > 1);
+  // Browsers that support Android intent links handle the fallback URL themselves.
+  const androidIntents = android && /Chrome\/|SamsungBrowser\//i.test(agent)
+    && !/; wv\)|Version\/4\.0/i.test(agent);
+
+  for (const choice of choices) {
+    const destination = choice.dataset.aiDestination;
+    if (destination && mobile) {
+      const url = new URL(destination);
+      choice.target = '_self';
+      if (androidIntents) {
+        choice.href = 'intent://' + url.host + url.pathname
+          + '#Intent;scheme=https;package=' + choice.dataset.androidPackage
+          + ';S.browser_fallback_url=' + encodeURIComponent(destination) + ';end';
+      }
+    }
+
+    choice.addEventListener('click', async event => {
+      if (!current || choice.getAttribute('aria-disabled') === 'true') {
+        event.preventDefault();
+        return;
+      }
       const selection = current;
-      const destination = button.dataset.aiDestination;
       const text = payload(selection);
+      if (!navigator.clipboard?.writeText) event.preventDefault();
       try {
+        // Start copying in the same tap that follows the app link.
         if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
         await navigator.clipboard.writeText(text);
         if (current !== selection || !dialog.open) return;
         manual.hidden = true;
-        fallback.hidden = true;
         status.textContent = selection.source?.text
           ? '資料をコピーしました / Materials copied'
           : '取得できた資料と元投稿リンクをコピーしました / Available materials and original post link copied';
@@ -953,15 +976,9 @@ function setupAiArticleMenu() {
         field.value = text;
         field.focus();
         field.select();
-        fallback.hidden = !destination;
-        if (destination) fallback.href = destination;
-        return;
       }
-      if (destination) {
-        window.open(destination, '_blank', 'noopener');
-        fallback.href = destination;
-        fallback.hidden = false;
-      }
+      fallback.hidden = !destination;
+      if (destination) fallback.href = destination;
     });
   }
 
@@ -975,7 +992,7 @@ function setupAiArticleMenu() {
     hideLanguages();
     manual.hidden = true;
     fallback.hidden = true;
-    choices.forEach(button => { button.disabled = true; });
+    choices.forEach(choice => choice.setAttribute('aria-disabled', 'true'));
     status.textContent = 'X投稿の資料を読み込み中 / Loading X post materials';
     dialog.showModal();
 
@@ -983,7 +1000,7 @@ function setupAiArticleMenu() {
     if (current !== selection || !dialog.open) return;
     selection.source = source;
     status.textContent = source?.text ? '' : '取得できないX資料は元投稿リンクを添えます / The original post link is included for unavailable material';
-    choices.forEach(button => { button.disabled = false; });
+    choices.forEach(choice => choice.removeAttribute('aria-disabled'));
   };
 }
 
