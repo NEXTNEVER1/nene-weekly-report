@@ -253,7 +253,7 @@ def collect_x_sources(post_ids, supplied):
         try:
             result = subprocess.run(
                 ["node", str(ROOT / "scripts" / "collect-x-sources.mjs")],
-                input=json.dumps({"ids": missing, "supplied": supplied, "output": str(OUTPUT)}),
+                input=json.dumps({"ids": missing, "supplied": supplied}),
                 text=True, stdout=subprocess.PIPE,
                 timeout=max(25, ((len(post_ids) + 7) // 8) * 20 + 10), check=True,
             )

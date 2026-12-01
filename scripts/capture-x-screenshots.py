@@ -1,4 +1,4 @@
-"""Capture the official X embeds for the quote-card image picker."""
+"""Capture the official X embeds for quote cards."""
 
 import asyncio
 import json

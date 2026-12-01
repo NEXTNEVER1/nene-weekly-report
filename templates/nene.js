@@ -583,7 +583,7 @@ function drawQuoteCard(context, screenshot, qr, quote, language, title, issueDat
   } else {
     context.fillStyle = '#c8b5d9';
     context.font = '32px system-ui, sans-serif';
-    context.fillText(language === 'ja' ? 'X投稿の画像' : 'Original X post image',
+    context.fillText(language === 'ja' ? '元投稿のスクリーンショット' : 'Original post screenshot',
       margin + 30, height / 2, imageWidth - 60);
   }
 
@@ -642,7 +642,7 @@ let xSourceIndex;
 async function loadXPostSource(url) {
   const id = url.match(/\/status\/(\d+)/)?.[1];
   if (!id) return null;
-  xSourceIndex ??= fetch('../x-sources.json?v=quote-x-screenshot-1')
+  xSourceIndex ??= fetch('../x-sources.json?v=quote-screenshot-only-1')
     .then(response => {
       if (!response.ok) throw new Error('X source index unavailable');
       return response.json();
@@ -660,17 +660,14 @@ function setupQuoteCards() {
   const context = preview.getContext('2d');
   const language = get('quote-language');
   const excerpt = get('quote-excerpt');
-  const background = get('quote-background');
-  const thumbnails = get('quote-thumbnails');
-  const galleryStatus = get('quote-gallery-status');
+  const screenshotStatus = get('quote-screenshot-status');
   const status = get('quote-status');
   const save = get('quote-download');
   const issueDate = document.querySelector('.issue-hero time').dateTime;
   let selectedPost;
-  let image;
+  let screenshot;
   let qr;
-  let imageRequest = 0;
-  let qrRequest = 0;
+  let cardRequest = 0;
 
   function titleForLanguage() {
     return selectedPost.querySelector('.post-title [lang="' + language.value + '"]')?.textContent
@@ -678,8 +675,8 @@ function setupQuoteCards() {
   }
 
   function render() {
-    drawQuoteCard(context, image, qr, excerpt.value, language.value, titleForLanguage(), issueDate);
-    save.disabled = !image || !qr || !excerpt.value;
+    drawQuoteCard(context, screenshot, qr, excerpt.value, language.value, titleForLanguage(), issueDate);
+    save.disabled = !screenshot || !qr || !excerpt.value;
   }
 
   function updateExcerpts() {
@@ -696,76 +693,28 @@ function setupQuoteCards() {
 
   language.addEventListener('change', updateExcerpts);
   excerpt.addEventListener('change', render);
-  async function useImage(url, remote, selectedButton) {
-    const request = ++imageRequest;
-    image = undefined;
-    for (const button of thumbnails.children) {
-      button.setAttribute('aria-pressed', String(button === selectedButton));
+  async function loadScreenshot(postUrl, request) {
+    const data = await loadXPostSource(postUrl);
+    if (request !== cardRequest) return;
+    if (!data?.screenshot) {
+      screenshotStatus.textContent = '元投稿のスクリーンショットがありません / Original post screenshot unavailable';
+      return;
     }
-    status.textContent = '';
-    render();
-    if (!url) return;
     try {
       const candidate = new Image();
-      if (remote) candidate.crossOrigin = 'anonymous';
-      candidate.src = url;
+      candidate.src = '../' + data.screenshot;
       await candidate.decode();
-      if (request !== imageRequest) return;
-      image = candidate;
+      if (request !== cardRequest) return;
+      screenshot = candidate;
+      screenshotStatus.textContent = '';
       render();
     } catch {
-      if (request === imageRequest) {
-        selectedButton?.setAttribute('aria-pressed', 'false');
-        status.textContent = '画像をカードに使えませんでした / This image could not be used in the card.';
+      if (request === cardRequest) {
+        screenshotStatus.textContent = '元投稿のスクリーンショットを読み込めませんでした / Could not load the original post screenshot';
       }
     }
   }
 
-  async function showThumbnails(postUrl, request, initialImageRequest) {
-    const data = await loadXPostSource(postUrl);
-    if (request !== qrRequest) return;
-    const images = (data?.images ?? []).map((url, index) => ({
-      url, local: data.cardImages?.[index],
-      label: (index + 1) + '枚目の投稿画像 / Post image ' + (index + 1),
-    }));
-    if (data?.screenshot) {
-      images.unshift({local: data.screenshot, label: '元投稿のスクリーンショット / Original post screenshot'});
-    }
-    galleryStatus.textContent = images.length ? '' : '使える投稿画像が見つかりませんでした / No post images found.';
-    const buttons = images.map(({url, local, label}) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.setAttribute('aria-label', label);
-      button.title = label;
-      button.setAttribute('aria-pressed', 'false');
-      const thumbnail = document.createElement('img');
-      thumbnail.alt = '';
-      thumbnail.src = local ? '../' + local : url;
-      thumbnail.addEventListener('error', () => {
-        thumbnail.hidden = true;
-        button.textContent = label;
-      });
-      button.append(thumbnail);
-      button.addEventListener('click', () => {
-        background.value = '';
-        useImage(thumbnail.src, !local, button);
-      });
-      return button;
-    });
-    thumbnails.replaceChildren(...buttons);
-    if (buttons.length && imageRequest === initialImageRequest) buttons[0].click();
-  }
-
-  background.addEventListener('change', async () => {
-    const file = background.files[0];
-    if (!file) return;
-    const url = URL.createObjectURL(file);
-    try {
-      await useImage(url, false);
-    } finally {
-      URL.revokeObjectURL(url);
-    }
-  });
   save.addEventListener('click', () => {
     if (save.disabled) return;
     const filename = 'nene-' + issueDate + '-' + selectedPost.id + '-' + language.value + '.png';
@@ -783,33 +732,29 @@ function setupQuoteCards() {
     }, 'image/png');
   });
   dialog.addEventListener('close', () => {
-    imageRequest += 1;
-    qrRequest += 1;
-    image = undefined;
-    qr = undefined;
-    background.value = '';
+    cardRequest += 1;
   });
   return async post => {
-    const request = ++qrRequest;
+    const request = ++cardRequest;
     selectedPost = post;
+    screenshot = undefined;
     qr = undefined;
     const postUrl = post.querySelector('.post-head a').href;
     language.value = 'ja';
     status.textContent = '';
     updateExcerpts();
-    thumbnails.replaceChildren();
-    galleryStatus.textContent = '投稿画像を読み込み中 / Loading post images';
+    screenshotStatus.textContent = '元投稿のスクリーンショットを読み込み中 / Loading the original post screenshot';
     dialog.showModal();
-    showThumbnails(postUrl, request, imageRequest);
+    loadScreenshot(postUrl, request);
     const asset = new Image();
     asset.src = './qr/' + issueDate + '-' + post.id + '.svg';
     try {
       await asset.decode();
-      if (request !== qrRequest) return;
+      if (request !== cardRequest) return;
       qr = asset;
       render();
     } catch {
-      if (request === qrRequest) status.textContent = '記事のQRコードを読み込めませんでした / Could not load the article QR code.';
+      if (request === cardRequest) status.textContent = '記事のQRコードを読み込めませんでした / Could not load the article QR code.';
     }
   };
 }
