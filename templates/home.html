@@ -5,8 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="google-site-verification" content="ybH24GDCAzSO7V07KLxG2mjwBr2S5BIkP7GwFjFUHRE" />
   [[seo]]
-  <link rel="stylesheet" href="./nene.css?v=full-text-search-1">
+  <link rel="stylesheet" href="./nene.css?v=scroll-search-1">
   <script src="./nene.js?v=homepage-dialogue-1" defer></script>
+  <script src="./report-search.js?v=scroll-search-1" defer></script>
 </head>
 <body class="home-page">
 [[meteors]]
@@ -55,13 +56,17 @@
   </figure>
 </header>
 [[highlights]]
-<form class="report-search" action="./reports/#site-search" role="search">
-  <label for="home-search">記事検索 <span lang="en">Search reports</span></label>
+<section class="report-search" id="site-search" aria-label="記事検索 / Search reports">
+<form id="archive-search" action="./reports/#site-search" role="search">
+  <label for="archive-query">記事検索 <span lang="en">Search reports</span></label>
   <div class="search-controls">
-    <input id="home-search" type="search" name="q" placeholder="例：タッコング / Takkong" required maxlength="120">
+    <input id="archive-query" type="search" name="q" placeholder="例：タッコング / Takkong" required maxlength="120">
     <button type="submit">検索 / Search</button>
   </div>
 </form>
+<p id="search-status" role="status" hidden></p>
+<div class="search-scroll" id="search-scroll" role="region" aria-label="検索結果 / Search results" tabindex="0" hidden><ol id="search-results"></ol><button type="button" id="search-more" hidden>もっと表示 / Show more</button></div>
+</section>
 <div class="radar-section">
 <button class="language-toggle" id="radar-language" type="button" aria-label="話題レーダーを英語表示 / Show radar in English" aria-pressed="false" hidden><span aria-hidden="true">🌐</span></button>
 <details class="radar" id="topic-radar" hidden>

@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   [[seo]]
-  <link rel="stylesheet" href="../nene.css?v=archive-motion-1">
+  <link rel="stylesheet" href="../nene.css?v=scroll-search-1">
   <script src="../nene.js?v=full-text-search-1" defer></script>
-  <script src="../report-search.js?v=1" defer></script>
+  <script src="../report-search.js?v=scroll-search-1" defer></script>
 </head>
 <body class="archive-page">
 [[meteors]]
@@ -28,8 +28,10 @@
     </div>
   </form>
   <p id="search-status" role="status" hidden></p>
-  <ol id="search-results"></ol>
-  <button type="button" id="search-more" hidden>もっと表示 / Show more</button>
+  <div class="search-scroll" id="search-scroll" role="region" aria-label="検索結果 / Search results" tabindex="0" hidden>
+    <ol id="search-results"></ol>
+    <button type="button" id="search-more" hidden>もっと表示 / Show more</button>
+  </div>
 </section>
 [[cards]]
 </main>

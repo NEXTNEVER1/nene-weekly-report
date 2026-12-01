@@ -4,6 +4,7 @@ const input = document.getElementById('archive-query');
 const status = document.getElementById('search-status');
 const list = document.getElementById('search-results');
 const more = document.getElementById('search-more');
+const scrollBox = document.getElementById('search-scroll');
 const root = new URL('.', document.currentScript.src);
 const pageSize = 20;
 let indexPromise;
@@ -135,6 +136,8 @@ function appendResults() {
 async function run(query) {
   const request = ++searchSequence;
   list.replaceChildren();
+  scrollBox.hidden = true;
+  scrollBox.scrollTop = 0;
   more.hidden = true;
   status.hidden = false;
   status.textContent = '検索中 / Searching…';
@@ -146,6 +149,7 @@ async function run(query) {
     status.textContent = matches.length
       ? matches.length + '件 / ' + matches.length + ' results'
       : '一致する記事はありません / No results';
+    scrollBox.hidden = matches.length === 0;
     appendResults();
   } catch {
     if (request === searchSequence) status.textContent = '検索を読み込めませんでした / Could not load search';
