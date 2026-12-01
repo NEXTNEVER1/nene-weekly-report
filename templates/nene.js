@@ -151,34 +151,34 @@ function setupPortrait() {
   const message = portrait.querySelector('.portrait-message');
   const messages = [
     [
-      "ちょっと、弟を何回つつくのよ。",
-      "Hey, how many times are you going to poke my brother?",
-      "喂，你要戳我弟多少次啊？"
+      "弟のこと、気になったかな？",
+      "Curious about my brother?",
+      "对我弟有点好奇了？"
     ],
     [
-      "そんなに気になるなら、分析も読んでいきなさい。",
-      "If you’re that curious, go read my analysis too.",
-      "这么好奇的话，也去看看我的分析吧。"
+      "投稿の続きが気になったら、私の分析にも目を通してみて。",
+      "If a post leaves you curious, you can take a look at my analysis too.",
+      "要是看完帖子还觉得好奇，也可以看看我的分析。"
     ],
     [
-      "その指、いいところに目をつけたわね。",
-      "You’ve got a good eye. Your finger knew where to go.",
-      "眼光不错嘛，一下就点到重点了。"
+      "こういうところまで気になるんだね。そういうこだわり、嫌いじゃないよ。",
+      "You notice the little things, huh? I like that.",
+      "连这种细节你也会留意啊。我倒挺喜欢这种讲究的。"
     ],
     [
-      "弟のことなら、姉の私に聞きなさい。",
-      "If it’s about my brother, ask his big sister.",
-      "想了解我弟，就来问我这个姐姐。"
+      "弟の投稿を追ってると、何をじっくり見比べる人なのか、だんだんわかってくるよ。",
+      "Follow my brother’s posts for a while and you’ll start to see what he likes to compare closely.",
+      "多看几篇我弟的帖子，你就会慢慢发现他喜欢仔细比较哪些东西。"
     ],
     [
-      "ふふ、次はどの話題を見つけるつもり？",
-      "Heh. What are you going to discover next?",
-      "呵呵，接下来你打算发现什么有趣的话题？"
+      "次は何を読もうか。ソフビの比較も、動画づくりの話もあるよ。",
+      "What shall we read next? There are soft vinyl figure comparisons and posts about making videos.",
+      "接下来看什么呢？有软胶玩偶的对比，也有聊视频制作的帖子。"
     ],
     [
-      "せっかくだから、今週のお気に入りを一つ見つけていきなさい。",
-      "While you’re here, find yourself a favorite from this week.",
-      "既然来了，就从这周的内容里挑一个你喜欢的吧。"
+      "今週は話題がいろいろあるから、気になった記事を一つ開いてみるのもいいね。",
+      "There’s a mix of topics this week. You could start with whichever article catches your eye.",
+      "这周的话题挺多，可以先点开一篇你感兴趣的。"
     ]
   ];
   const languages = ['ja', 'en', 'zh-Hans'];
@@ -741,9 +741,9 @@ function setupQuoteCards() {
 
 function setupHome() {
   const dispatches = [
-    ['同じ怪獣でも、再販で色や質感が変わるの。細部まで見比べるから面白いんじゃない。', 'Even the same kaiju can look and feel different in a reissue. Comparing the details is part of the fun.'],
-    ['弟が何を見つけたかは投稿で、私がどこに注目したかは分析で確かめなさい。', 'Read the posts to see what my brother found, then read my analysis to see what caught my attention.'],
-    ['よく来たわね。弟が今週どこに目をつけたか、一緒に見ていきましょう。', 'Welcome. Let’s see what caught my brother’s eye this week.']
+    ['同じ怪獣のソフビでも、再販で色や質感が変わることがあるよ。並べてみると、写真を一枚ずつ見たときには気づかなかった違いもあるんだよね。', 'A soft vinyl figure of the same kaiju can have different colors or textures in a reissue. Put them side by side and you’ll spot things you might miss looking at the photos one at a time.'],
+    ['弟が面白がったところと、私が気になったところが違うこともあるよ。元の投稿と分析を読み比べると、その違いも面白いと思う。', 'My brother and I don’t always find the same things interesting. Read the original post alongside my analysis and you might enjoy seeing where our interests differ.'],
+    ['今週も来てくれたんだね。弟がどこに目をつけたか、見ていこうか。', 'Good to see you again. Let’s see what caught my brother’s eye this week.']
   ];
   const dispatchButton = document.getElementById('next-dispatch');
   const japanese = document.getElementById('dispatch-ja');
