@@ -939,6 +939,40 @@ function setupAiArticleMenu() {
   const androidIntents = android && /Chrome\/|SamsungBrowser\//i.test(agent)
     && !/; wv\)|Version\/4\.0/i.test(agent);
 
+  let cancelAppFallback;
+  dialog.addEventListener('close', () => cancelAppFallback?.());
+
+  function fallbackIfAppStaysClosed(destination) {
+    let timer;
+
+    function stop() {
+      clearTimeout(timer);
+      window.removeEventListener('focus', schedule);
+      window.removeEventListener('pagehide', stop);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      cancelAppFallback = undefined;
+    }
+
+    function schedule() {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (document.visibilityState !== 'visible' || !document.hasFocus()) return;
+        stop();
+        window.location.assign(destination);
+      }, 1600);
+    }
+
+    function onVisibilityChange() {
+      if (document.visibilityState === 'hidden') stop();
+    }
+
+    cancelAppFallback = stop;
+    window.addEventListener('focus', schedule);
+    window.addEventListener('pagehide', stop);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    schedule();
+  }
+
   for (const choice of choices) {
     const destination = choice.dataset.aiDestination;
     if (destination && mobile) {
@@ -958,7 +992,13 @@ function setupAiArticleMenu() {
       }
       const selection = current;
       const text = payload(selection);
-      if (!navigator.clipboard?.writeText) event.preventDefault();
+      cancelAppFallback?.();
+      if (!navigator.clipboard?.writeText) {
+        event.preventDefault();
+      } else if (destination && mobile && !event.defaultPrevented
+          && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+        fallbackIfAppStaysClosed(destination);
+      }
       try {
         // Start copying in the same tap that follows the app link.
         if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
