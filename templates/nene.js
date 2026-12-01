@@ -642,7 +642,7 @@ let xSourceIndex;
 async function loadXPostSource(url) {
   const id = url.match(/\/status\/(\d+)/)?.[1];
   if (!id) return null;
-  xSourceIndex ??= fetch('../x-sources.json?v=quote-x-images-1')
+  xSourceIndex ??= fetch('../x-sources.json?v=quote-x-screenshot-1')
     .then(response => {
       if (!response.ok) throw new Error('X source index unavailable');
       return response.json();
@@ -725,20 +725,26 @@ function setupQuoteCards() {
   async function showThumbnails(postUrl, request, initialImageRequest) {
     const data = await loadXPostSource(postUrl);
     if (request !== qrRequest) return;
-    const images = data?.images ?? [];
+    const images = (data?.images ?? []).map((url, index) => ({
+      url, local: data.cardImages?.[index],
+      label: (index + 1) + '枚目の投稿画像 / Post image ' + (index + 1),
+    }));
+    if (data?.screenshot) {
+      images.unshift({local: data.screenshot, label: '元投稿のスクリーンショット / Original post screenshot'});
+    }
     galleryStatus.textContent = images.length ? '' : '使える投稿画像が見つかりませんでした / No post images found.';
-    const buttons = images.map((url, index) => {
-      const local = data.cardImages?.[index];
+    const buttons = images.map(({url, local, label}) => {
       const button = document.createElement('button');
       button.type = 'button';
-      button.setAttribute('aria-label', (index + 1) + '枚目の投稿画像 / Post image ' + (index + 1));
+      button.setAttribute('aria-label', label);
+      button.title = label;
       button.setAttribute('aria-pressed', 'false');
       const thumbnail = document.createElement('img');
       thumbnail.alt = '';
       thumbnail.src = local ? '../' + local : url;
       thumbnail.addEventListener('error', () => {
         thumbnail.hidden = true;
-        button.textContent = String(index + 1);
+        button.textContent = label;
       });
       button.append(thumbnail);
       button.addEventListener('click', () => {
