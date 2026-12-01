@@ -783,9 +783,110 @@ function setupHome() {
 }
 
 
+
+function setupLanguageSuggestions(input, suggestions) {
+  const codes = (
+    'ja en ko zh-Hans zh-Hant zh-HK zh-TW es fr de pt pt-BR it ar hi id vi th ru uk ' +
+    'sq eu bn bg my km ca hr cs da nl et fi gl el he hu kk lo lv lt mk mn nb pl ro sr sk sl sv tr ur uz ' +
+    'af am hy az bs ka gu is ga kn ky ml mr ms ne fa pa si sw ta te fil zu'
+  ).split(' ');
+  const aliases = {
+    'zh-Hans': '简体中文 简体 中文 中国語 中国语 Chinese Mandarin',
+    'zh-Hant': '繁體中文 繁体 中文 中国語 中國語 Traditional Chinese',
+    'zh-HK': '繁體中文 廣東話 粤语 香港 中国語 Cantonese',
+    'zh-TW': '繁體中文 台灣 臺灣 中国語 Taiwan',
+    ko: '한국어 조선말 韓国語 朝鮮語 Korean',
+    es: 'Español スペイン語 Spanish',
+    pt: 'Português ポルトガル語 Portuguese',
+    'pt-BR': 'Português Brasil ブラジル Portuguese',
+    ja: '日本語 にほんご Japanese',
+    en: 'English 英語 えいご',
+    nb: 'Norsk ノルウェー語 Norwegian',
+    fil: 'Tagalog タガログ語 Filipino',
+  };
+  const normalize = value => value.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().trim();
+  try {
+    const english = new Intl.DisplayNames('en', {type: 'language'});
+    const japanese = new Intl.DisplayNames('ja', {type: 'language'});
+    const options = codes.map(code => {
+      const native = new Intl.DisplayNames(code, {type: 'language'}).of(code);
+      const translated = english.of(code);
+      const label = native === translated ? native : native + ' · ' + translated;
+      const names = [native, translated, japanese.of(code), code, ...(aliases[code] || '').split(' ')];
+      return {code, native, label, names: names.filter(Boolean).map(normalize)};
+    });
+
+    function hide() {
+      suggestions.hidden = true;
+      input.setAttribute('aria-expanded', 'false');
+    }
+
+    function show(query) {
+      const search = normalize(query);
+      const matching = options.filter(option => option.names.some(name => name.includes(search)));
+      matching.sort((a, b) => Number(b.names.some(name => name.startsWith(search)))
+        - Number(a.names.some(name => name.startsWith(search))));
+      const buttons = matching.map(option => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.dir = 'auto';
+        button.textContent = option.label;
+        button.addEventListener('click', () => {
+          input.value = option.native;
+          input.focus();
+          hide();
+        });
+        return button;
+      });
+      suggestions.replaceChildren(...buttons);
+      suggestions.hidden = !buttons.length;
+      input.setAttribute('aria-expanded', String(Boolean(buttons.length)));
+    }
+
+    input.addEventListener('input', () => show(input.value));
+    input.addEventListener('focus', () => show(input.value === input.defaultValue ? '' : input.value));
+    input.addEventListener('keydown', event => {
+      if (event.isComposing) return;
+      if (event.key === 'ArrowDown') {
+        if (suggestions.hidden) show(input.value === input.defaultValue ? '' : input.value);
+        const first = suggestions.querySelector('button');
+        if (first) {
+          event.preventDefault();
+          first.focus();
+        }
+      } else if (event.key === 'Escape' && !suggestions.hidden) {
+        event.preventDefault();
+        event.stopPropagation();
+        hide();
+      }
+    });
+    suggestions.addEventListener('keydown', event => {
+      const button = event.target;
+      const next = event.key === 'ArrowDown' ? button.nextElementSibling
+        : event.key === 'ArrowUp' ? button.previousElementSibling || input : null;
+      if (next) {
+        event.preventDefault();
+        next.focus();
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        input.focus();
+        hide();
+      }
+    });
+    input.closest('.ai-language-field').addEventListener('focusout', event => {
+      if (!event.currentTarget.contains(event.relatedTarget)) hide();
+    });
+    return hide;
+  } catch {
+    return () => {};
+  }
+}
+
 function setupAiArticleMenu() {
   const dialog = get('ai-article-dialog');
   const language = get('ai-answer-language');
+  const hideLanguages = setupLanguageSuggestions(language, get('ai-language-suggestions'));
   const status = get('ai-article-status');
   const manual = get('ai-article-manual');
   const fallback = get('ai-article-fallback');
@@ -871,6 +972,7 @@ function setupAiArticleMenu() {
     current = selection;
     language.defaultValue = english ? 'English' : '日本語';
     language.value = language.defaultValue;
+    hideLanguages();
     manual.hidden = true;
     fallback.hidden = true;
     choices.forEach(button => { button.disabled = true; });
