@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   [[seo]]
   <link rel="stylesheet" href="../nene.css?v=nene-quote-1">
-  <script src="../nene.js?v=full-text-search-1" defer></script>
+  <script src="../nene.js?v=article-ai-1" defer></script>
   <script async src="https://platform.twitter.com/widgets.js"></script>
 </head>
 <body class="issue-page">
@@ -58,6 +58,28 @@
   </div>
   <canvas id="quote-preview" width="1600" height="900" role="img" aria-label="NENEのひと言カードのプレビュー / NENE’s quote card preview"></canvas>
   <div class="quote-dialog-actions"><button type="button" id="quote-download" disabled>PNGを保存 / Save PNG</button></div>
+</dialog>
+
+<dialog class="quote-dialog" id="ai-article-dialog" aria-labelledby="ai-article-heading">
+  <div class="quote-dialog-head">
+    <h2 id="ai-article-heading">自分のAIに別の見方を聞く <span lang="en">Ask your AI for another perspective</span></h2>
+    <form method="dialog"><button type="submit" aria-label="閉じる / Close">×</button></form>
+  </div>
+  <label>回答言語 / Answer language
+    <input id="ai-answer-language" type="text" maxlength="80" autocomplete="off">
+  </label>
+  <div style="display:grid;gap:.5rem">
+    <button type="button" data-ai-destination="https://chatgpt.com/">ChatGPT</button>
+    <button type="button" data-ai-destination="https://gemini.google.com/">Gemini</button>
+    <button type="button" data-ai-destination="https://grok.com/">Grok</button>
+    <button type="button" data-ai-destination="https://chat.deepseek.com/">DeepSeek</button>
+    <button type="button" data-ai-destination="">コピーのみ / Copy only</button>
+  </div>
+  <p id="ai-article-status" role="status"></p>
+  <div id="ai-article-manual" hidden><label>資料一式 / Full materials
+    <textarea rows="6" readonly></textarea>
+  </label></div>
+  <a id="ai-article-fallback" target="_blank" rel="noopener" hidden>選んだAIを開く / Open the selected AI</a>
 </dialog>
 </body>
 </html>

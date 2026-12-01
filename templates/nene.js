@@ -782,6 +782,145 @@ function setupHome() {
   setupCollection(data.issues);
 }
 
+
+function setupAiArticleMenu() {
+  const dialog = get('ai-article-dialog');
+  const language = get('ai-answer-language');
+  const status = get('ai-article-status');
+  const manual = get('ai-article-manual');
+  const fallback = get('ai-article-fallback');
+  const choices = [...dialog.querySelectorAll('[data-ai-destination]')];
+  const sources = new WeakMap();
+  let current;
+
+  function mediaUrl(value, hostname) {
+    try {
+      const url = new URL(value);
+      return url.protocol === 'https:' && url.hostname === hostname ? url.href : '';
+    } catch {
+      return '';
+    }
+  }
+
+  async function loadSource(url) {
+    const id = url.match(/\/status\/(\d+)/)?.[1];
+    if (!id) return null;
+
+    // X's public embed uses an ID-derived token for its syndication request.
+    const token = ((Number(id) / 1e15) * Math.PI).toString(36).replace(/(0+|\.)/g, '');
+    const endpoint = new URL('https://cdn.syndication.twimg.com/tweet-result');
+    endpoint.search = new URLSearchParams({id, token, lang: 'ja'});
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 4500);
+    try {
+      const response = await fetch(endpoint, {signal: controller.signal, credentials: 'omit'});
+      if (!response.ok) return null;
+      const post = await response.json();
+      if (post.id_str !== id || typeof post.text !== 'string') return null;
+      const images = new Set();
+      const videos = new Set();
+      for (const photo of post.photos ?? []) {
+        const image = mediaUrl(photo.url, 'pbs.twimg.com');
+        if (image) images.add(image);
+      }
+      for (const media of post.mediaDetails ?? []) {
+        if (media.type === 'photo') {
+          const image = mediaUrl(media.media_url_https, 'pbs.twimg.com');
+          if (image) images.add(image);
+        }
+        for (const variant of media.video_info?.variants ?? []) {
+          const video = mediaUrl(variant.url, 'video.twimg.com');
+          if (video) videos.add(video);
+        }
+      }
+      for (const variant of post.video?.variants ?? []) {
+        const video = mediaUrl(variant.src, 'video.twimg.com');
+        if (video) videos.add(video);
+      }
+      return {text: post.text, images: [...images], videos: [...videos]};
+    } catch {
+      return null;
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  function analysisText(nodes) {
+    return [...nodes]
+      .map(node => node.textContent.trim())
+      .filter(text => text && !text.startsWith('出典 ·') && !text.startsWith('Source ·'))
+      .join('\n\n');
+  }
+
+  function payload({post, url, source, english}) {
+    const analysis = english
+      ? analysisText(post.querySelectorAll(':scope > details > :is(p,h4)'))
+      : analysisText(post.querySelectorAll(':scope > :is(p,h4)'));
+    return [
+      'Xの投稿とNENEの分析を読んで、NENEが取り上げていない見方を一つ教えてください。その見方の根拠も短く説明してください。画像や動画を確認できた場合は、注目した箇所を具体的に挙げてください。確認できない資料については推測しないでください。',
+      '回答言語 / Answer language: ' + (language.value.trim() || language.defaultValue),
+      '元のX投稿 / Original X post\n' + url,
+      'X投稿の原文 / Original post text\n' + (source?.text || '元投稿を参照 / See the original post'),
+      '画像URL / Image URLs\n' + (source?.images.join('\n') || '元投稿を参照 / See the original post'),
+      '動画URL / Video URLs\n' + (source?.videos.join('\n') || '元投稿を参照 / See the original post'),
+      'NENEの分析全文 / Full analysis\n' + analysis,
+    ].join('\n\n');
+  }
+
+  for (const button of choices) {
+    button.addEventListener('click', async () => {
+      const selection = current;
+      const destination = button.dataset.aiDestination;
+      const text = payload(selection);
+      try {
+        if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
+        await navigator.clipboard.writeText(text);
+        if (current !== selection || !dialog.open) return;
+        manual.hidden = true;
+        fallback.hidden = true;
+        status.textContent = '資料一式をコピーしました / Copied the full materials';
+      } catch {
+        if (current !== selection || !dialog.open) return;
+        status.textContent = '下の欄からコピーしてください / Copy from the field below';
+        manual.hidden = false;
+        const field = manual.querySelector('textarea');
+        field.value = text;
+        field.focus();
+        field.select();
+        fallback.hidden = !destination;
+        if (destination) fallback.href = destination;
+        return;
+      }
+      if (destination) {
+        window.open(destination, '_blank', 'noopener');
+        fallback.href = destination;
+        fallback.hidden = false;
+      }
+    });
+  }
+
+  return async post => {
+    const url = post.querySelector('.post-head a').href;
+    const english = Boolean(post.querySelector(':scope > details[open]'));
+    const selection = {post, url, english, source: null};
+    current = selection;
+    language.defaultValue = english ? 'English' : '日本語';
+    language.value = language.defaultValue;
+    manual.hidden = true;
+    fallback.hidden = true;
+    choices.forEach(button => { button.disabled = true; });
+    status.textContent = 'X投稿の資料を読み込み中 / Loading X post materials';
+    dialog.showModal();
+
+    const source = sources.get(post) ?? await loadSource(url);
+    if (source) sources.set(post, source);
+    if (current !== selection || !dialog.open) return;
+    selection.source = source;
+    status.textContent = source ? '' : '取得できないX資料は元投稿リンクを添えます / The original post link is included for unavailable material';
+    choices.forEach(button => { button.disabled = false; });
+  };
+}
+
 function setupReport() {
   const contents = get('contents');
   const meter = get('reading-meter');
@@ -798,6 +937,7 @@ function setupReport() {
   const saved = readPreference(starKey, []);
   const stars = new Set(Array.isArray(saved) ? saved : []);
   const openQuoteCard = setupQuoteCards();
+  const openAiMenu = setupAiArticleMenu();
   let hideStatus;
   const status = document.createElement('p');
   status.className = 'reader-status';
@@ -884,7 +1024,10 @@ function setupReport() {
     const quote = addAction('NENEのひと言カードを作る / Create NENE’s quote card', 'NENE');
     quote.classList.add('quote-card-action');
     quote.addEventListener('click', () => openQuoteCard(post));
-    actions.append(star, copy, quote);
+    const askAi = addAction('自分のAIに別の見方を聞く / Ask your AI for another perspective', 'AI');
+    askAi.classList.add('quote-card-action');
+    askAi.addEventListener('click', () => openAiMenu(post));
+    actions.append(star, copy, quote, askAi);
     const row = document.createElement('div');
     row.className = 'post-title-row';
     heading.before(row);
