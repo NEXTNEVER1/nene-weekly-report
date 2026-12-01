@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   [[seo]]
   <link rel="stylesheet" href="../nene.css?v=nene-quote-1">
-  <script src="../nene.js?v=article-ai-app-links-2" defer></script>
+  <script src="../nene.js?v=quote-x-images-1" defer></script>
   <script async src="https://platform.twitter.com/widgets.js"></script>
   <style>
     #ai-language-suggestions:not([hidden]) {
@@ -29,6 +29,11 @@
     }
     #ai-article-dialog [data-ai-destination]:is(:hover,:focus-visible) { border-color: var(--aqua); }
     #ai-article-dialog [aria-disabled="true"] { opacity: .55; cursor: wait; }
+    #quote-thumbnails { display: flex; flex-wrap: wrap; gap: .5rem; }
+    #quote-thumbnails button { width: 76px; height: 62px; overflow: hidden; padding: 2px; }
+    #quote-thumbnails button[aria-pressed="true"] { border: 2px solid var(--aqua); }
+    #quote-thumbnails img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    #quote-thumbnails img[hidden], #quote-gallery-status:empty { display: none; }
   </style>
 </head>
 <body class="issue-page">
@@ -73,9 +78,17 @@
     <label>NENEの言葉 / Quote from NENE
       <select id="quote-excerpt"></select>
     </label>
-    <label>X投稿のスクリーンショット / X post screenshot
-      <input id="quote-background" type="file" accept="image/*">
-    </label>
+    <div role="group" aria-labelledby="quote-gallery-heading">
+      <p id="quote-gallery-heading">元投稿の画像 / Images from the original post</p>
+      <div id="quote-thumbnails"></div>
+      <p id="quote-gallery-status" role="status"></p>
+    </div>
+    <details>
+      <summary>自分の画像を使う / Use your own image</summary>
+      <label>画像ファイル / Image file
+        <input id="quote-background" type="file" accept="image/*">
+      </label>
+    </details>
     <a id="quote-source" target="_blank" rel="noopener">元のX投稿を開く / Open original X post</a>
     <p id="quote-status" role="status"></p>
   </div>

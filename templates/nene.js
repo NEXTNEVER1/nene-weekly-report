@@ -583,7 +583,7 @@ function drawQuoteCard(context, screenshot, qr, quote, language, title, issueDat
   } else {
     context.fillStyle = '#c8b5d9';
     context.font = '32px system-ui, sans-serif';
-    context.fillText(language === 'ja' ? 'X投稿のスクリーンショット' : 'Original X post screenshot',
+    context.fillText(language === 'ja' ? 'X投稿の画像' : 'Original X post image',
       margin + 30, height / 2, imageWidth - 60);
   }
 
@@ -638,6 +638,22 @@ function drawQuoteCard(context, screenshot, qr, quote, language, title, issueDat
   }
 }
 
+let xSourceIndex;
+async function loadXPostSource(url) {
+  const id = url.match(/\/status\/(\d+)/)?.[1];
+  if (!id) return null;
+  xSourceIndex ??= fetch('../x-sources.json?v=quote-x-images-1')
+    .then(response => {
+      if (!response.ok) throw new Error('X source index unavailable');
+      return response.json();
+    })
+    .catch(() => {
+      xSourceIndex = undefined;
+      return {};
+    });
+  return (await xSourceIndex)[id] ?? null;
+}
+
 function setupQuoteCards() {
   const dialog = get('quote-dialog');
   const preview = get('quote-preview');
@@ -645,6 +661,8 @@ function setupQuoteCards() {
   const language = get('quote-language');
   const excerpt = get('quote-excerpt');
   const background = get('quote-background');
+  const thumbnails = get('quote-thumbnails');
+  const galleryStatus = get('quote-gallery-status');
   const source = get('quote-source');
   const status = get('quote-status');
   const save = get('quote-download');
@@ -679,23 +697,66 @@ function setupQuoteCards() {
 
   language.addEventListener('change', updateExcerpts);
   excerpt.addEventListener('change', render);
-  background.addEventListener('change', async () => {
-    const file = background.files[0];
+  async function useImage(url, remote, selectedButton) {
     const request = ++imageRequest;
     image = undefined;
+    for (const button of thumbnails.children) {
+      button.setAttribute('aria-pressed', String(button === selectedButton));
+    }
     status.textContent = '';
     render();
-    if (!file) return;
-    const url = URL.createObjectURL(file);
+    if (!url) return;
     try {
       const candidate = new Image();
+      if (remote) candidate.crossOrigin = 'anonymous';
       candidate.src = url;
       await candidate.decode();
       if (request !== imageRequest) return;
       image = candidate;
       render();
     } catch {
-      if (request === imageRequest) status.textContent = '画像を開けませんでした / Could not open the image.';
+      if (request === imageRequest) {
+        selectedButton?.setAttribute('aria-pressed', 'false');
+        status.textContent = '画像をカードに使えませんでした / This image could not be used in the card.';
+      }
+    }
+  }
+
+  async function showThumbnails(postUrl, request, initialImageRequest) {
+    const data = await loadXPostSource(postUrl);
+    if (request !== qrRequest) return;
+    const images = data?.images ?? [];
+    galleryStatus.textContent = images.length ? '' : '使える投稿画像が見つかりませんでした / No post images found.';
+    const buttons = images.map((url, index) => {
+      const local = data.cardImages?.[index];
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.setAttribute('aria-label', (index + 1) + '枚目の投稿画像 / Post image ' + (index + 1));
+      button.setAttribute('aria-pressed', 'false');
+      const thumbnail = document.createElement('img');
+      thumbnail.alt = '';
+      thumbnail.src = local ? '../' + local : url;
+      thumbnail.addEventListener('error', () => {
+        thumbnail.hidden = true;
+        button.textContent = String(index + 1);
+      });
+      button.append(thumbnail);
+      button.addEventListener('click', () => {
+        background.value = '';
+        useImage(thumbnail.src, !local, button);
+      });
+      return button;
+    });
+    thumbnails.replaceChildren(...buttons);
+    if (buttons.length && imageRequest === initialImageRequest) buttons[0].click();
+  }
+
+  background.addEventListener('change', async () => {
+    const file = background.files[0];
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    try {
+      await useImage(url, false);
     } finally {
       URL.revokeObjectURL(url);
     }
@@ -731,7 +792,10 @@ function setupQuoteCards() {
     language.value = 'ja';
     status.textContent = '';
     updateExcerpts();
+    thumbnails.replaceChildren();
+    galleryStatus.textContent = '投稿画像を読み込み中 / Loading post images';
     dialog.showModal();
+    showThumbnails(source.href, request, imageRequest);
     const asset = new Image();
     asset.src = './qr/' + issueDate + '-' + post.id + '.svg';
     try {
@@ -891,23 +955,7 @@ function setupAiArticleMenu() {
   const manual = get('ai-article-manual');
   const fallback = get('ai-article-fallback');
   const choices = [...dialog.querySelectorAll('[data-ai-destination]')];
-  let sourceIndex;
   let current;
-
-  async function loadSource(url) {
-    const id = url.match(/\/status\/(\d+)/)?.[1];
-    if (!id) return null;
-    sourceIndex ??= fetch('../x-sources.json?v=article-ai-2')
-      .then(response => {
-        if (!response.ok) throw new Error('X source index unavailable');
-        return response.json();
-      })
-      .catch(() => {
-        sourceIndex = undefined;
-        return {};
-      });
-    return (await sourceIndex)[id] ?? null;
-  }
 
   function analysisText(nodes) {
     return [...nodes]
@@ -1036,7 +1084,7 @@ function setupAiArticleMenu() {
     status.textContent = 'X投稿の資料を読み込み中 / Loading X post materials';
     dialog.showModal();
 
-    const source = await loadSource(url);
+    const source = await loadXPostSource(url);
     if (current !== selection || !dialog.open) return;
     selection.source = source;
     status.textContent = source?.text ? '' : '取得できないX資料は元投稿リンクを添えます / The original post link is included for unavailable material';

@@ -253,13 +253,14 @@ def collect_x_sources(post_ids, supplied):
         try:
             result = subprocess.run(
                 ["node", str(ROOT / "scripts" / "collect-x-sources.mjs")],
-                input=json.dumps(missing), text=True, stdout=subprocess.PIPE,
-                timeout=max(20, ((len(missing) + 7) // 8) * 13 + 8), check=True,
+                input=json.dumps({"ids": missing, "supplied": supplied, "output": str(OUTPUT)}),
+                text=True, stdout=subprocess.PIPE,
+                timeout=max(25, ((len(post_ids) + 7) // 8) * 20 + 10), check=True,
             )
             sources = json.loads(result.stdout)
         except (OSError, subprocess.SubprocessError, json.JSONDecodeError) as error:
             print(f"X source collection unavailable: {error}")
-    return {**sources, **supplied}
+    return {**supplied, **sources}
 
 
 def build():
