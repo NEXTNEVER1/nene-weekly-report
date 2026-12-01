@@ -33,6 +33,7 @@ NEXTNEVER1の活動を、姉のNENEが日本語と英語で分析する週刊レ
 | `posts[].url` | `https://x.com/NEXTNEVER1/status/投稿ID`。twitter.comでも可 |
 | `posts[].ja` | 日本語分析の段落配列。空白を除き、全段落で1,000～3,000字 |
 | `posts[].en` | 日本語と同じ順序、同じ段落数の全文英訳 |
+| `x_sources` | 任意。Xの投稿IDをキーに、投稿原文 `text` と確認済みの画像URL `images`、動画URL `videos` の配列を持つオブジェクト。登録した投稿は公開時の自動取得より優先します |
 | `posts[].sources` | 任意の出典配列。各項目に `url`、`ja`、`en` |
 
 入力例は `data/2026-11-23.json` にあります。この初号だけは、完成済みの先頭6投稿を `data/frozen-001.json` からHTMLのまま読み込み、同号のJSONにある17投稿と結合します。次号からはその号の全投稿を1つのJSONに入れます。公開リポジトリの `index.html` と `reports/` は既存の配信元を移行するため残しています。PagesをActions配信に切り替えたあとは、`templates/` と `data/` が公開版の生成元になります。

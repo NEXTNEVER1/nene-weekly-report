@@ -790,59 +790,22 @@ function setupAiArticleMenu() {
   const manual = get('ai-article-manual');
   const fallback = get('ai-article-fallback');
   const choices = [...dialog.querySelectorAll('[data-ai-destination]')];
-  const sources = new WeakMap();
+  let sourceIndex;
   let current;
-
-  function mediaUrl(value, hostname) {
-    try {
-      const url = new URL(value);
-      return url.protocol === 'https:' && url.hostname === hostname ? url.href : '';
-    } catch {
-      return '';
-    }
-  }
 
   async function loadSource(url) {
     const id = url.match(/\/status\/(\d+)/)?.[1];
     if (!id) return null;
-
-    // X's public embed uses an ID-derived token for its syndication request.
-    const token = ((Number(id) / 1e15) * Math.PI).toString(36).replace(/(0+|\.)/g, '');
-    const endpoint = new URL('https://cdn.syndication.twimg.com/tweet-result');
-    endpoint.search = new URLSearchParams({id, token, lang: 'ja'});
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 4500);
-    try {
-      const response = await fetch(endpoint, {signal: controller.signal, credentials: 'omit'});
-      if (!response.ok) return null;
-      const post = await response.json();
-      if (post.id_str !== id || typeof post.text !== 'string') return null;
-      const images = new Set();
-      const videos = new Set();
-      for (const photo of post.photos ?? []) {
-        const image = mediaUrl(photo.url, 'pbs.twimg.com');
-        if (image) images.add(image);
-      }
-      for (const media of post.mediaDetails ?? []) {
-        if (media.type === 'photo') {
-          const image = mediaUrl(media.media_url_https, 'pbs.twimg.com');
-          if (image) images.add(image);
-        }
-        for (const variant of media.video_info?.variants ?? []) {
-          const video = mediaUrl(variant.url, 'video.twimg.com');
-          if (video) videos.add(video);
-        }
-      }
-      for (const variant of post.video?.variants ?? []) {
-        const video = mediaUrl(variant.src, 'video.twimg.com');
-        if (video) videos.add(video);
-      }
-      return {text: post.text, images: [...images], videos: [...videos]};
-    } catch {
-      return null;
-    } finally {
-      clearTimeout(timeout);
-    }
+    sourceIndex ??= fetch('../x-sources.json?v=article-ai-2')
+      .then(response => {
+        if (!response.ok) throw new Error('X source index unavailable');
+        return response.json();
+      })
+      .catch(() => {
+        sourceIndex = undefined;
+        return {};
+      });
+    return (await sourceIndex)[id] ?? null;
   }
 
   function analysisText(nodes) {
@@ -861,8 +824,8 @@ function setupAiArticleMenu() {
       '回答言語 / Answer language: ' + (language.value.trim() || language.defaultValue),
       '元のX投稿 / Original X post\n' + url,
       'X投稿の原文 / Original post text\n' + (source?.text || '元投稿を参照 / See the original post'),
-      '画像URL / Image URLs\n' + (source?.images.join('\n') || '元投稿を参照 / See the original post'),
-      '動画URL / Video URLs\n' + (source?.videos.join('\n') || '元投稿を参照 / See the original post'),
+      '画像URL / Image URLs\n' + (source?.images?.join('\n') || '元投稿を参照 / See the original post'),
+      '動画URL / Video URLs\n' + (source?.videos?.join('\n') || '元投稿を参照 / See the original post'),
       'NENEの分析全文 / Full analysis\n' + analysis,
     ].join('\n\n');
   }
@@ -878,7 +841,9 @@ function setupAiArticleMenu() {
         if (current !== selection || !dialog.open) return;
         manual.hidden = true;
         fallback.hidden = true;
-        status.textContent = '資料一式をコピーしました / Copied the full materials';
+        status.textContent = selection.source?.text
+          ? '資料をコピーしました / Materials copied'
+          : '取得できた資料と元投稿リンクをコピーしました / Available materials and original post link copied';
       } catch {
         if (current !== selection || !dialog.open) return;
         status.textContent = '下の欄からコピーしてください / Copy from the field below';
@@ -912,11 +877,10 @@ function setupAiArticleMenu() {
     status.textContent = 'X投稿の資料を読み込み中 / Loading X post materials';
     dialog.showModal();
 
-    const source = sources.get(post) ?? await loadSource(url);
-    if (source) sources.set(post, source);
+    const source = await loadSource(url);
     if (current !== selection || !dialog.open) return;
     selection.source = source;
-    status.textContent = source ? '' : '取得できないX資料は元投稿リンクを添えます / The original post link is included for unavailable material';
+    status.textContent = source?.text ? '' : '取得できないX資料は元投稿リンクを添えます / The original post link is included for unavailable material';
     choices.forEach(button => { button.disabled = false; });
   };
 }

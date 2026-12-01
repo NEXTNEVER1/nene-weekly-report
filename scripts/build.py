@@ -1,8 +1,10 @@
 import html
 from html.parser import HTMLParser
 import json
+import os
 import re
 import shutil
+import subprocess
 from datetime import date
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -244,6 +246,22 @@ def render_meteors():
     return '<div class="meteor-field" aria-hidden="true">' + "".join(streaks) + '</div>'
 
 
+def collect_x_sources(post_ids, supplied):
+    sources = {}
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        missing = sorted(post_ids - supplied.keys())
+        try:
+            result = subprocess.run(
+                ["node", str(ROOT / "scripts" / "collect-x-sources.mjs")],
+                input=json.dumps(missing), text=True, stdout=subprocess.PIPE,
+                timeout=max(20, ((len(missing) + 7) // 8) * 13 + 8), check=True,
+            )
+            sources = json.loads(result.stdout)
+        except (OSError, subprocess.SubprocessError, json.JSONDecodeError) as error:
+            print(f"X source collection unavailable: {error}")
+    return {**sources, **supplied}
+
+
 def build():
     meteors = render_meteors()
     frozen = read_json(DATA / "frozen-001.json")
@@ -251,11 +269,13 @@ def build():
     search_entries = []
     seen_posts = set()
     seen_issues = set()
+    supplied_x_sources = {}
     for path in sorted(DATA.glob("[0-9]*.json")):
         issue = read_json(path)
         day = date.fromisoformat(issue["date"]).isoformat()
         number = issue["issue"]
         posts = issue["posts"]
+        supplied_x_sources.update(issue.get("x_sources", {}))
         preserved = frozen if day == "2026-11-23" and len(posts) == 17 else []
         if day != path.stem or type(number) is not int or number < 1 or number in seen_issues:
             raise ValueError(f"Invalid date or issue number: {path.name}")
@@ -390,6 +410,7 @@ def build():
             image.save(qr_directory / f"{day}-{post}.svg")
     write(OUTPUT, "index.html", home)
     write(reports, "index.html", archive)
+    write(OUTPUT, "x-sources.json", json.dumps(collect_x_sources(seen_posts, supplied_x_sources), ensure_ascii=False))
     write(OUTPUT, "report-search.json", json.dumps(search_entries, ensure_ascii=False, separators=(",", ":")))
     sitemap_paths = ["", "reports/"] + [f"reports/{issue[0]}.html" for issue in issues]
     urls = "".join(f"  <url><loc>{SITE_URL}{path}</loc></url>\n" for path in sitemap_paths)
