@@ -91,7 +91,7 @@ def seo(title, description, path="", *, article=False, description_en="", items=
     graph = [site]
     if video:
         graph.append(video)
-        graph.append(breadcrumb([home_crumb, ("YouTubeアーカイブ", "youtube/"), (video["name"], path)]))
+        graph.append(breadcrumb([home_crumb, ("YouTube Archive", "youtube/"), (video["name"], path)]))
     elif article:
         graph.extend([
             {
@@ -128,7 +128,7 @@ def seo(title, description, path="", *, article=False, description_en="", items=
                     ],
                 },
             },
-            breadcrumb([home_crumb, (("YouTubeアーカイブ", "youtube/") if path.startswith("youtube/") else archive_crumb)]),
+            breadcrumb([home_crumb, (("YouTube Archive", "youtube/") if path.startswith("youtube/") else archive_crumb)]),
         ])
     data = json.dumps({"@context": "https://schema.org", "@graph": graph},
                       ensure_ascii=False).replace("<", r"\u003c")
@@ -371,6 +371,15 @@ def video_article_navigation(videos, index, topics, frequencies):
                     related="".join(related_cards), archive=archive)
 
 
+def render_pick(entries, scope):
+    if not entries:
+        return ""
+    first = entries[0]
+    data = json.dumps(entries, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
+    return template("featured-pick", scope=scope, data=data, url=html.escape(first["url"]),
+                    title=html.escape(first["title"]), summary=html.escape(first["summary"]))
+
+
 def build_youtube(meteors, search_entries, x_sources, videos, article_tools):
     all_ids = {video["id"] for video in read_json(DATA / "youtube-videos.json")}
     reviews = read_json(DATA / "youtube-reviews.json")
@@ -384,6 +393,7 @@ def build_youtube(meteors, search_entries, x_sources, videos, article_tools):
             bilibili.setdefault(source["youtube"], []).extend(source["bilibili"])
 
     cards = []
+    picks = []
     paths = []
     video_urls = []
     qr_directory = OUTPUT / "youtube" / "qr"
@@ -423,6 +433,8 @@ def build_youtube(meteors, search_entries, x_sources, videos, article_tools):
             ):
                 raise ValueError(f"{video_id}: invalid analysis structure or length ({length})")
             description = sections[0]["ja"][0]
+            picks.append({"url": f"{video_id}.html", "title": title, "titleEn": title,
+                          "summary": description, "summaryEn": sections[0]["en"][0]})
             analysis = (
                 '<section class="post"><h2>NENEの分析 <span lang="en">/ NENE’s review</span></h2>'
                 f'<section lang="ja">{render_analysis(review, "ja", "h3")}</section>'
@@ -471,6 +483,7 @@ def build_youtube(meteors, search_entries, x_sources, videos, article_tools):
             seo=seo(f"{title} | NENE WEEKLY REPORT", description, path, image_data=image_data, video=video_object),
         ))
 
+    featured = render_pick(picks, "youtube")
     page_count = (len(cards) + 9) // 10
     gacha = template("gacha")
     radar = template("radar")
@@ -492,8 +505,8 @@ def build_youtube(meteors, search_entries, x_sources, videos, article_tools):
         )
         write(OUTPUT / "youtube", "index.html" if page == 1 else f"page-{page}.html", template(
             "youtube", videos=page_cards, total=len(videos), meteors=meteors,
-            page=page, pages=page_count, pagination=nav, gacha=gacha, radar=radar, discovery_data=discovery_data,
-            seo=seo(f"YouTubeアーカイブ {page}/{page_count} | NENE WEEKLY REPORT",
+            page=page, pages=page_count, pagination=nav, gacha=gacha, radar=radar, discovery_data=discovery_data, featured=featured,
+            seo=seo(f"YouTube Archive {page}/{page_count} | NENE WEEKLY REPORT",
                     f"NEXTNEVER1のYouTube動画とNENEの日英分析。{start + 1}〜{min(start + 10, len(videos))}件目。",
                     path, items=paths[start:start + 10]),
         ))
@@ -597,26 +610,25 @@ def build():
     )
     total = sum(issue[2] for issue in issues)
     day, _, count, summary, _, titles, highlights, titles_en, issue_summary_en = issues[0]
-    highlight_section = ""
-    if highlights:
-        featured = highlights[0]
-        post = featured["post"]
-        if type(post) is not int or not 1 <= post <= count:
-            raise ValueError(f"Invalid featured post number: {post}")
-        summary_en = featured.get("summary_en", "")
-        language_button = (
-            '<button class="language-toggle" id="pick-language" type="button" aria-label="ピックアップを英語表示 / Show NENE’s Pick in English" aria-pressed="false" hidden><span aria-hidden="true">🌐</span></button>'
-            if summary_en else ""
-        )
-        highlight_section = (
-            '<section class="featured-post" aria-labelledby="featured-heading">'
-            '<div class="featured-heading-row">'
-            '<h2 id="featured-heading">NENEのピックアップ <span class="label-en" lang="en">NENE’s Pick</span></h2>'
-            f'{language_button}</div>'
-            '<div class="featured-copy">'
-            f'<a lang="ja" data-en="{titles_en[post - 1]}" href="./reports/{day}.html#post-{post}">{titles[post - 1]}</a>'
-            f'<p lang="ja" data-en="{html.escape(summary_en)}">{html.escape(featured["summary"])}</p></div></section>'
-        )
+    curated = {}
+    for issue_day, _, issue_count, _, _, _, issue_highlights, _, _ in issues:
+        for item in issue_highlights:
+            post = item["post"]
+            if type(post) is not int or not 1 <= post <= issue_count:
+                raise ValueError(f"Invalid featured post number: {post}")
+            curated[issue_day, post] = item
+    report_picks = []
+    for entry in search_entries:
+        issue_day, post = entry["date"], entry["post"]
+        item = curated.get((issue_day, post), {})
+        summaries = {}
+        for lang, field in (("ja", "summary"), ("en", "summaryEn")):
+            key = "summary" if lang == "ja" else "summary_en"
+            summaries[field] = item.get(key) or next(
+                (line for line in entry[lang] if not line.startswith("◆")), ""
+            )
+        report_picks.append({"url": f"./reports/{issue_day}.html#post-{post}",
+                             "title": entry["titleJa"], "titleEn": entry["titleEn"], **summaries})
     home_data = {
         "posts": [html.unescape(title) for title in titles],
         "videos": {video["id"]: video["title"] for video in videos},
@@ -627,7 +639,7 @@ def build():
                    for day, _, _, ja, _, names, _, names_en, en in issues],
     }
     home = template(
-        "home", date=day, summary=summary, highlights=highlight_section, meteors=meteors,
+        "home", date=day, summary=summary, highlights=render_pick(report_picks, "weekly"), meteors=meteors,
         gacha=template("gacha"), radar=template("radar"),
         summary_en=issue_summary_en, summary_en_hidden="" if issue_summary_en else " hidden",
         home_data=json.dumps(home_data, ensure_ascii=False).replace("<", r"\u003c"),

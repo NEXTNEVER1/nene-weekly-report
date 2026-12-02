@@ -49,7 +49,7 @@ YouTube版は号のJSONに `"youtube_videos": {"X投稿ID": "YouTube動画ID"}` 
 
 リポジトリのルートで `python3 -m pip install -r requirements.txt` を実行してから、`python3 scripts/build.py` を実行し、`_site/index.html` を開きます。字数、日英の段落数、URL、日付、号数にエラーがある場合は、ビルドが公開前に停止します。
 
-## YouTubeアーカイブ
+## YouTube Archive
 
 `data/youtube-videos.json` に公開アップロードを新しい順で保存します。`id` はYouTubeの動画ID、`title` は公開タイトル、`duration` は秒数です。通常動画とShortsの両方を含みます。掲載順と公開範囲は [@nextneverのアップロード一覧](https://www.youtube.com/playlist?list=UULLMRG3sxeZyaufEsEw1ItA) を参照してください。
 

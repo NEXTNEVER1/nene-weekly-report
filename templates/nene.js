@@ -300,15 +300,38 @@ function setupSectionLanguage(id, render) {
   });
 }
 
-function setupFeaturedLanguage() {
-  const content = [...document.querySelectorAll('.featured-copy [data-en]')].map(element => ({
-    element, ja:element.textContent, en:element.dataset.en
-  }));
-  setupSectionLanguage('pick-language', language => {
-    for (const translation of content) {
-      translation.element.lang = language;
-      translation.element.textContent = translation[language];
-    }
+function setupFeaturedPick() {
+  const data = get('featured-pick-data');
+  if (!data) return;
+  const picks = JSON.parse(data.textContent);
+  const key = 'nene-previous-pick:' + data.dataset.scope;
+  const link = document.querySelector('.featured-copy a');
+  const summary = document.querySelector('.featured-copy p');
+  let language = 'ja';
+  let selected;
+
+  function render() {
+    link.href = selected.url;
+    link.lang = summary.lang = language;
+    link.textContent = language === 'en' ? selected.titleEn || selected.title : selected.title;
+    summary.textContent = language === 'en' ? selected.summaryEn || selected.summary : selected.summary;
+  }
+
+  function pick() {
+    const previous = readPreference(key, selected?.url);
+    const available = picks.length > 1 ? picks.filter(entry => entry.url !== previous) : picks;
+    selected = available[Math.floor(Math.random() * available.length)];
+    savePreference(key, selected.url);
+    render();
+  }
+
+  pick();
+  setupSectionLanguage('pick-language', nextLanguage => {
+    language = nextLanguage;
+    render();
+  });
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) pick();
   });
 }
 
@@ -882,7 +905,6 @@ function setupHome() {
     ja:title, en:data.postTitlesEn[index], url:'./reports/' + data.issues[0].date + '.html#post-' + (index + 1)
   }));
   setupDraw(entries);
-  setupFeaturedLanguage();
   setupRadar(entries, reportRadarPatterns);
   setupReel(data.issues);
   setupCollection(data.issues, data.videos);
@@ -1474,6 +1496,7 @@ function setupPageTrail() {
   }
 }
 
+setupFeaturedPick();
 if (document.body.classList.contains('home-page')) setupHome();
 if (document.body.classList.contains('issue-page')) setupReport();
 const videoDiscovery = get('video-discovery-data');
