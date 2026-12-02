@@ -53,4 +53,6 @@ YouTube版は号のJSONに `"youtube_videos": {"X投稿ID": "YouTube動画ID"}` 
 
 `data/youtube-videos.json` に公開アップロードを新しい順で保存します。`id` はYouTubeの動画ID、`title` は公開タイトル、`duration` は秒数です。通常動画とShortsの両方を含みます。掲載順と公開範囲は [@nextneverのアップロード一覧](https://www.youtube.com/playlist?list=UULLMRG3sxeZyaufEsEw1ItA) を参照してください。
 
-`data/youtube-reviews.json` は動画IDごとのNENEの分析です。各分析の `sections` に2項目を置き、それぞれに `ja_heading`、`en_heading`、段落配列の `ja` と `en` を入れます。ビルドは小見出し2つ、空白を除いた日本語本文600〜800字、日英の段落数の一致を確認します。分析がまだない動画も一覧に表示します。各動画は `youtube/#動画ID` で直接参照できます。
+`data/youtube-reviews.json` は動画IDごとのNENEの分析です。各分析の `sections` に2項目を置き、それぞれに `ja_heading`、`en_heading`、段落配列の `ja` と `en` を入れます。ビルドは小見出し2つ、空白を除いた日本語本文450〜800字、日英の段落数の一致を確認します。分析がまだない動画も一覧に表示します。各動画は `youtube/#動画ID` で直接参照できます。
+
+原稿を書くときは、対応する週報の投稿があれば先に読み、NEXTNEVER1本人が動画で示した比較や感想を確認します。NENEの本文では、確認できた造形、塗装、技のパーツ、発光、展示や舞台の演出を取り上げ、どこが面白いかを姉自身の言葉で掘り下げます。撮影や編集の講評は原則省き、気になる点は対象を理解するのに役立つ場合だけ短く添えます。

@@ -425,7 +425,7 @@ def build_youtube(meteors, search_entries, x_sources, videos, article_tools):
             sections = review["sections"]
             japanese = "".join(part for section in sections for part in section["ja"])
             length = len(re.sub(r"\s+", "", japanese))
-            if len(sections) != 2 or not 600 <= length <= 800 or any(
+            if len(sections) != 2 or not 450 <= length <= 800 or any(
                 not section["ja_heading"].strip() or not section["en_heading"].strip()
                 or not section["ja"] or len(section["ja"]) != len(section["en"])
                 or any(not part.strip() for part in section["ja"] + section["en"])
