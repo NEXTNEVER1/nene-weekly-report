@@ -471,6 +471,10 @@ body[data-palette="amber"],body.gold-mode{--hot:#ff9c44;--volt:#fff0a2;--aqua:#f
 
 /* Archive: shared meteor field and translucent reading surfaces. */
 .archive-page main > :is(header,.card,.report-search){background:linear-gradient(135deg,rgb(29 18 47 / .45),rgb(15 12 26 / .49));text-shadow:0 1px 4px #080614,0 0 1px #080614}
+.archive-header { padding: 12px 14px; }
+.archive-header h1 { margin: 0; font-size: clamp(1.1rem, 3vw, 1.45rem); line-height: 1.35; }
+.archive-header h1 span { display: inline-block; margin-inline-start: .35em; font-size: .76em; }
+.archive-header p { margin: .2em 0 0; font-size: .88rem; }
 .archive-page main > .card:hover{background:rgb(54 32 90 / .65)}
 
 /* Bounded, keyboard-accessible search results on home and archive. */

@@ -183,7 +183,8 @@ def render_analysis(post, language, heading="h4"):
             else f"<p>{html.escape(part)}</p>"
             for part in post[language]
         )
-    return "".join(
+    intro = "".join(f"<p>{html.escape(part)}</p>" for part in post.get("intro", {}).get(language, []))
+    return intro + "".join(
         f"<{heading}>◆ {html.escape(section[f'{language}_heading'])}</{heading}>"
         + "".join(f"<p>{html.escape(part)}</p>" for part in section[language])
         for section in post["sections"]
@@ -430,6 +431,11 @@ def build_youtube(meteors, search_entries, x_sources, videos, article_tools):
         description = f"{title}。NEXTNEVER1の動画とNENEの分析。"
         if review:
             sections = review["sections"]
+            intro = review.get("intro", {"ja": [], "en": []})
+            if len(intro["ja"]) != len(intro["en"]) or any(
+                not part.strip() for part in intro["ja"] + intro["en"]
+            ):
+                raise ValueError(f"{video_id}: invalid bilingual introduction")
             japanese = "".join(part for section in sections for part in section["ja"])
             length = len(re.sub(r"\s+", "", japanese))
             if len(sections) != 2 or not 450 <= length <= 800 or any(
@@ -450,7 +456,7 @@ def build_youtube(meteors, search_entries, x_sources, videos, article_tools):
             )
         search_entries.append({
             "url": path, "date": day, "post": len(cards), "titleJa": title, "titleEn": title_en,
-            **{lang: [part for section in review["sections"]
+            **{lang: review.get("intro", {}).get(lang, []) + [part for section in review["sections"]
                        for part in (section[f"{lang}_heading"], *section[lang])] if review else []
                for lang in ("ja", "en")},
         })
