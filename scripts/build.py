@@ -421,6 +421,12 @@ def build_youtube(meteors, search_entries, x_sources, videos, article_tools):
         ))
 
     page_count = (len(cards) + 9) // 10
+    gacha = template("gacha")
+    radar = template("radar")
+    discovery_data = json.dumps(
+        [{"ja": video["title"], "url": f'{video["id"]}.html'} for video in videos],
+        ensure_ascii=False, separators=(",", ":"),
+    ).replace("<", r"\u003c")
     page_paths = ["youtube/"] + [f"youtube/page-{page}.html" for page in range(2, page_count + 1)]
     for page, path in enumerate(page_paths, 1):
         start = (page - 1) * 10
@@ -435,7 +441,7 @@ def build_youtube(meteors, search_entries, x_sources, videos, article_tools):
         )
         write(OUTPUT / "youtube", "index.html" if page == 1 else f"page-{page}.html", template(
             "youtube", videos=page_cards, total=len(videos), meteors=meteors,
-            page=page, pages=page_count, pagination=nav,
+            page=page, pages=page_count, pagination=nav, gacha=gacha, radar=radar, discovery_data=discovery_data,
             seo=seo(f"YouTubeアーカイブ {page}/{page_count} | NENE WEEKLY REPORT",
                     f"NEXTNEVER1のYouTube動画とNENEの日英分析。{start + 1}〜{min(start + 10, len(videos))}件目。",
                     path, items=paths[start:start + 10]),
@@ -571,6 +577,7 @@ def build():
     }
     home = template(
         "home", date=day, summary=summary, highlights=highlight_section, meteors=meteors,
+        gacha=template("gacha"), radar=template("radar"),
         summary_en=issue_summary_en, summary_en_hidden="" if issue_summary_en else " hidden",
         home_data=json.dumps(home_data, ensure_ascii=False).replace("<", r"\u003c"),
         seo=seo("NENE WEEKLY REPORT｜ウルトラマン・ソフビ・中国ホビー",

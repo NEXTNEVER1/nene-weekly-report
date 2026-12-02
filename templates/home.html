@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="google-site-verification" content="ybH24GDCAzSO7V07KLxG2mjwBr2S5BIkP7GwFjFUHRE" />
   [[seo]]
-  <link rel="stylesheet" href="./nene.css?v=article-tools-3">
-  <script src="./nene.js?v=article-tools-3" defer></script>
+  <link rel="stylesheet" href="./nene.css?v=youtube-discovery-1">
+  <script src="./nene.js?v=youtube-discovery-1" defer></script>
   <script src="./report-search.js?v=youtube-archive-2" defer></script>
 </head>
 <body class="home-page">
@@ -28,26 +28,7 @@
     <div class="actions">
       <a class="cta latest-issue-link" href="./reports/[[date]].html"><span lang="ja">最新号を読む</span><span lang="en">Read latest issue</span></a>
     </div>
-    <section class="gacha-machine" id="gacha-machine" aria-labelledby="gacha-label" hidden>
-      <p class="gacha-label" id="gacha-label" lang="en">GACHA</p>
-      <div class="gacha-globe" aria-hidden="true">
-        <span class="gacha-capsule"></span><span class="gacha-capsule"></span><span class="gacha-capsule"></span>
-        <span class="gacha-capsule"></span><span class="gacha-capsule"></span><span class="gacha-capsule"></span>
-      </div>
-      <div class="gacha-base">
-        <button class="gacha-handle" type="button" id="random-post">回す <span lang="en">Spin</span></button>
-        <div class="gacha-chute" aria-hidden="true"><span class="prize-capsule"></span></div>
-      </div>
-      <div class="gacha-effects" aria-hidden="true"></div>
-    </section>
-    <div id="draw-result" class="draw-result" hidden>
-      <p id="draw-title" role="status" aria-atomic="true"><span lang="ja"></span><span lang="en"></span></p>
-      <div class="draw-actions">
-        <a id="draw-read" hidden>読む <span lang="en">Read</span></a>
-        <button id="draw-again" type="button" hidden>もう一回 <span lang="en">Try again</span></button>
-      </div>
-      <a id="draw-dispatch" hidden>迷ったら、私が選んだ記事から読んでみるといいよ。<span lang="en">If you’re still deciding, my pick is a good place to start.</span></a>
-    </div>
+[[gacha]]
   </div>
   <figure class="portrait">
     <img src="./nene-full.webp" alt="NEXTNEVER1のキャラクタービジュアル" width="1152" height="1536" fetchpriority="high">
@@ -68,16 +49,7 @@
 <p id="search-status" role="status" hidden></p>
 <div class="search-scroll" id="search-scroll" role="region" aria-label="検索結果 / Search results" tabindex="0" hidden><ol id="search-results"></ol><button type="button" id="search-more" hidden>もっと表示 / Show more</button></div>
 </section>
-<div class="radar-section">
-<button class="language-toggle" id="radar-language" type="button" aria-label="話題レーダーを英語表示 / Show radar in English" aria-pressed="false" hidden><span aria-hidden="true">🌐</span></button>
-<details class="radar" id="topic-radar" hidden>
-  <summary>話題レーダー <span class="label-en" lang="en">Topic Radar</span></summary>
-  <div class="radar-layout">
-    <div id="radar-controls" class="radar-controls" role="group" aria-label="話題を選ぶ"></div>
-    <ul id="radar-results" class="radar-results"></ul>
-  </div>
-</details>
-</div>
+[[radar]]
 <div class="home-grid">
   <section class="panel issue-reel">
     <p class="eyebrow" id="reel-label"><span lang="ja">最新号</span> <span class="label-en" lang="en">Latest Issue</span></p>

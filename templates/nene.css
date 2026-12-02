@@ -224,7 +224,7 @@ body[data-palette="amber"],body.gold-mode{--hot:#ff9c44;--volt:#fff0a2;--aqua:#f
   background:linear-gradient(130deg,#f85aa9,#97106b 60%,#391040);
   box-shadow:0 0 0 3px #290837,0 0 26px #ff4cb455,inset 0 0 0 2px #ffabe960
 }
-.hero .gacha-label{
+.gacha-machine .gacha-label{
   margin:0 3px 5px;text-align:center;color:#fff6f8;font-weight:900;font-size:.83rem;
   letter-spacing:.08em;text-shadow:0 1px 3px #2d0625
 }
@@ -270,9 +270,9 @@ body[data-palette="amber"],body.gold-mode{--hot:#ff9c44;--volt:#fff0a2;--aqua:#f
 .page-trail i[data-color="1"]{color:var(--hot)}
 .page-trail i[data-color="2"]{color:var(--volt)}
 @media(prefers-reduced-motion:no-preference){
-  .home-page:not(.idle-paused) .gacha-machine.is-drawing .gacha-capsule{animation:gacha-tumble 240ms ease-in-out infinite alternate}
+  body:not(.idle-paused) .gacha-machine.is-drawing .gacha-capsule{animation:gacha-tumble 240ms ease-in-out infinite alternate}
   .gacha-capsule:nth-child(even){animation-delay:-120ms!important}
-  .home-page:not(.idle-paused) .gacha-machine.has-prize .prize-capsule{animation:gacha-drop 480ms cubic-bezier(.2,.8,.4,1) both}
+  body:not(.idle-paused) .gacha-machine.has-prize .prize-capsule{animation:gacha-drop 480ms cubic-bezier(.2,.8,.4,1) both}
   .gacha-effects i{animation:gacha-spark 620ms ease-out both}
   .page-trail i{animation:page-trail-fade 560ms ease-out both}
   @keyframes gacha-tumble{to{transform:translate(7px,-19px) rotate(110deg)}}
@@ -303,8 +303,8 @@ body[data-palette="amber"],body.gold-mode{--hot:#ff9c44;--volt:#fff0a2;--aqua:#f
   opacity:.72;mask-image:radial-gradient(circle,#000 0 40%,transparent 65%)
 }
 @media(prefers-reduced-motion:no-preference){
-  .home-page:not(.idle-paused) .radar[open] .radar-controls::before{animation:radar-sweep 4s linear infinite}
-  .home-page:not(.idle-paused) .radar[open] .radar-controls button[aria-pressed="true"]::before{animation:radar-ping 1.6s ease-out infinite}
+  body:not(.idle-paused) .radar[open] .radar-controls::before{animation:radar-sweep 4s linear infinite}
+  body:not(.idle-paused) .radar[open] .radar-controls button[aria-pressed="true"]::before{animation:radar-ping 1.6s ease-out infinite}
   @keyframes radar-sweep{to{transform:rotate(1turn)}}
   @keyframes radar-ping{0%,100%{box-shadow:0 0 0 0 #72fff400}35%{box-shadow:0 0 0 4px #72fff466}}
 }
@@ -565,3 +565,7 @@ body[data-palette="amber"],body.gold-mode{--hot:#ff9c44;--volt:#fff0a2;--aqua:#f
 
 .video-actions { margin-block: .9rem; }
 .video-action-status:empty { display: none; }
+
+.video-discovery { margin-block: 20px; }
+.video-discovery .gacha-machine { margin-inline: auto; }
+.video-discovery .draw-result { overflow-wrap: anywhere; }

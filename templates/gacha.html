@@ -1,0 +1,20 @@
+<section class="gacha-machine" id="gacha-machine" aria-labelledby="gacha-label" hidden>
+  <p class="gacha-label" id="gacha-label" lang="en">GACHA</p>
+  <div class="gacha-globe" aria-hidden="true">
+    <span class="gacha-capsule"></span><span class="gacha-capsule"></span><span class="gacha-capsule"></span>
+    <span class="gacha-capsule"></span><span class="gacha-capsule"></span><span class="gacha-capsule"></span>
+  </div>
+  <div class="gacha-base">
+    <button class="gacha-handle" type="button" id="random-post">回す <span lang="en">Spin</span></button>
+    <div class="gacha-chute" aria-hidden="true"><span class="prize-capsule"></span></div>
+  </div>
+  <div class="gacha-effects" aria-hidden="true"></div>
+</section>
+<div id="draw-result" class="draw-result" hidden>
+  <p id="draw-title" role="status" aria-atomic="true"><span lang="ja"></span><span lang="en"></span></p>
+  <div class="draw-actions">
+    <a id="draw-read" hidden>読む <span lang="en">Read</span></a>
+    <button id="draw-again" type="button" hidden>もう一回 <span lang="en">Try again</span></button>
+  </div>
+  <a id="draw-dispatch" hidden>迷ったら、私が選んだ記事から読んでみるといいよ。<span lang="en">If you’re still deciding, my pick is a good place to start.</span></a>
+</div>

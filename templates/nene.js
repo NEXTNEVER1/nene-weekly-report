@@ -71,7 +71,8 @@ function setupPalette() {
   }
 }
 
-function setupDraw(posts, titlesEn, date) {
+function setupDraw(entries) {
+  if (!entries.length) return;
   const machine = get('gacha-machine');
   const first = get('random-post');
   const again = get('draw-again');
@@ -82,7 +83,6 @@ function setupDraw(posts, titlesEn, date) {
   const titleEn = title.querySelector('[lang="en"]');
   const dispatchLink = get('draw-dispatch');
   const featured = document.querySelector('.featured-copy a');
-  const issue = './reports/' + date + '.html';
   const picks = document.createElement('span');
   picks.className = 'draw-preview';
   picks.setAttribute('aria-hidden', 'true');
@@ -103,24 +103,26 @@ function setupDraw(posts, titlesEn, date) {
     dispatchLink.hidden = true;
     first.setAttribute('aria-disabled', 'true');
     again.setAttribute('aria-disabled', 'true');
-    const available = posts.map((_, index) => index).filter(index => posts.length === 1 || index !== previous);
+    const available = entries.map((_, index) => index).filter(index => entries.length === 1 || index !== previous);
     const pick = available[Math.floor(Math.random() * available.length)];
     titleJa.textContent = '';
     titleEn.textContent = '';
-    if (motionAllowed() && posts.length > 1) {
+    if (motionAllowed() && entries.length > 1) {
       titleJa.textContent = '抽選中';
       title.classList.add('draw-status');
       picks.hidden = false;
       for (let frame = 0; frame < 5 && motionAllowed(); frame += 1) {
-        picks.textContent = posts[(pick + frame + 1) % posts.length];
+        picks.textContent = entries[(pick + frame + 1) % entries.length].ja;
         await wait(65 + frame * 23);
       }
     }
     picks.hidden = true;
     title.classList.remove('draw-status');
-    titleJa.textContent = posts[pick];
-    titleEn.textContent = titlesEn[pick];
-    read.href = issue + '#post-' + (pick + 1);
+    const entry = entries[pick];
+    titleJa.textContent = entry.ja;
+    titleEn.textContent = entry.en || '';
+    titleEn.hidden = !entry.en;
+    read.href = entry.url;
     read.hidden = false;
     again.hidden = false;
     drawCount += 1;
@@ -310,16 +312,15 @@ function setupFeaturedLanguage() {
   });
 }
 
-function setupRadar(posts, titlesEn, date) {
-  const patterns = [
+const reportRadarPatterns = [
     [{ja:'ソフビ', en:'Soft Vinyl'}, /怪獣|ソフビ|マグラー|タッコング/],
     [{ja:'カード', en:'Cards'}, /カード|光辉共斗/],
     [{ja:'映像', en:'Film & Video'}, /映像|映画|劇場|レビュー|視聴|bilibili/i],
     [{ja:'ホビー', en:'Hobbies'}, /ぬいぐるみ|フィギュア|プラモデル|BLOKEES|ソファ|Nado/i]
   ];
-  const entries = posts.map((title, index) => ({
-    ja:title, en:titlesEn[index], url:'./reports/' + date + '.html#post-' + (index + 1)
-  }));
+
+function setupRadar(entries, patterns) {
+  if (!entries.length) return;
   const groups = patterns.map(([label, pattern]) => [label, entries.filter(entry => pattern.test(entry.ja))]);
   const categories = [[{ja:'すべて', en:'All'}, entries], ...groups.filter(([, matches]) => matches.length)];
   const options = get('radar-controls');
@@ -339,7 +340,7 @@ function setupRadar(posts, titlesEn, date) {
       const item = document.createElement('li');
       const link = document.createElement('a');
       link.href = entry.url;
-      link.textContent = entry[language];
+      link.textContent = entry[language] || entry.ja;
       item.append(link);
       return item;
     }));
@@ -877,14 +878,29 @@ function setupHome() {
   setupPalette();
   setupPortrait();
   const data = JSON.parse(get('home-data').textContent);
-  setupDraw(data.posts, data.postTitlesEn, data.issues[0].date);
+  const entries = data.posts.map((title, index) => ({
+    ja:title, en:data.postTitlesEn[index], url:'./reports/' + data.issues[0].date + '.html#post-' + (index + 1)
+  }));
+  setupDraw(entries);
   setupFeaturedLanguage();
-  setupRadar(data.posts, data.postTitlesEn, data.issues[0].date);
+  setupRadar(entries, reportRadarPatterns);
   setupReel(data.issues);
   setupCollection(data.issues, data.videos);
 }
 
 
+
+function setupVideoDiscovery(data) {
+  const entries = JSON.parse(data.textContent);
+  const patterns = [
+    [{ja:'ソフビ', en:'Soft Vinyl'}, /ソフビ|ウルトラ怪獣シリーズ|ウルトラヒーローシリーズ|soft vinyl|sofvi|ultra (?:monster|hero) series/i],
+    [{ja:'カード', en:'Cards'}, /カード|card|TCG/i],
+    [{ja:'イベント・現地レポート', en:'Events & Field Reports'}, /イベント|現場|展示|記念展|発表会|旅行|フェスティバル|EXPO|海昌|toy show|event|convention/i],
+    [{ja:'フィギュア・玩具', en:'Figures & Toys'}, /フィギュア|玩具|ブロック|figuarts|blokees|keeppley|\bDX\b|一番くじ/i]
+  ];
+  setupDraw(entries);
+  setupRadar(entries, patterns);
+}
 
 function setupLanguageSuggestions(input, suggestions) {
   const codes = (
@@ -1460,6 +1476,8 @@ function setupPageTrail() {
 
 if (document.body.classList.contains('home-page')) setupHome();
 if (document.body.classList.contains('issue-page')) setupReport();
+const videoDiscovery = get('video-discovery-data');
+if (videoDiscovery) setupVideoDiscovery(videoDiscovery);
 if (document.querySelector('article[data-youtube-thumbnail]')) setupVideoArticle();
 setupMeteorField();
 setupPageTrail();
