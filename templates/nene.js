@@ -23,23 +23,25 @@ function savePreference(key, value) {
   }
 }
 
-const palettes = [
-  ['magenta', 'マゼンタ'], ['cyan', 'シアン'], ['amber', 'アンバー']
-];
-let paletteIndex = Math.max(0, palettes.findIndex(([key]) => key === readPreference('nene-palette', 'magenta')));
-document.body.dataset.palette = palettes[paletteIndex][0];
+const palettes = ['magenta', 'cyan', 'amber', 'violet', 'emerald', 'crimson', 'cobalt', 'ice'];
 
 function setupPalette() {
   const button = get('neon-theme');
-  const updateLabel = () => { button.textContent = 'ネオン色 · ' + palettes[paletteIndex][1]; };
-  updateLabel();
+  const savedPalette = readPreference('nene-palette', 'magenta');
+  let paletteIndex = Math.max(0, palettes.indexOf(savedPalette));
+
+  function applyPalette() {
+    document.body.dataset.palette = palettes[paletteIndex];
+    const position = (paletteIndex + 1) + ' / ' + palettes.length;
+    button.setAttribute('aria-label', '配色を切り替え / Change theme (' + position + ')');
+  }
+
+  applyPalette();
   button.hidden = false;
   button.addEventListener('click', () => {
     paletteIndex = (paletteIndex + 1) % palettes.length;
-    const [key] = palettes[paletteIndex];
-    document.body.dataset.palette = key;
-    savePreference('nene-palette', key);
-    updateLabel();
+    applyPalette();
+    savePreference('nene-palette', palettes[paletteIndex]);
     if (motionAllowed()) {
       const sweep = document.createElement('div');
       sweep.className = 'palette-sweep';
@@ -899,7 +901,6 @@ function setupHome() {
   });
   dispatchButton.hidden = false;
 
-  setupPalette();
   setupPortrait();
   const data = JSON.parse(get('home-data').textContent);
   const entries = data.posts.map((title, index) => ({
@@ -1497,6 +1498,7 @@ function setupPageTrail() {
   }
 }
 
+setupPalette();
 setupFeaturedPick();
 if (document.body.classList.contains('home-page')) setupHome();
 if (document.body.classList.contains('issue-page')) setupReport();
