@@ -662,16 +662,6 @@ async function addArticleVideos(post) {
   const source = await loadXPostSource(postUrl);
   const links = document.createElement('div');
   links.className = 'article-videos';
-  for (const bvid of source?.bilibili ?? []) {
-    if (!/^BV[A-Za-z0-9]{10}$/.test(bvid)) continue;
-    const link = document.createElement('a');
-    link.href = 'https://www.bilibili.com/video/' + bvid + '/';
-    link.target = '_blank';
-    link.rel = 'noopener';
-    link.textContent = 'bilibiliで開く / Open on bilibili';
-    links.append(link);
-  }
-
   if (/^[A-Za-z0-9_-]{11}$/.test(source?.youtube ?? '')) {
     const videoId = source.youtube;
     const play = document.createElement('button');
@@ -694,6 +684,16 @@ async function addArticleVideos(post) {
     link.rel = 'noopener';
     link.textContent = 'YouTubeで開く / Open on YouTube';
     links.append(play, link);
+  }
+  for (const bvid of source?.bilibili ?? []) {
+    if (!/^BV[A-Za-z0-9]{10}$/.test(bvid)) continue;
+    const link = document.createElement('a');
+    link.href = 'https://www.bilibili.com/video/' + bvid + '/';
+    link.className = 'article-bilibili-link';
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.textContent = 'bilibiliで開く / Open on bilibili';
+    links.append(link);
   }
   if (links.childElementCount) analysis.before(links);
 }

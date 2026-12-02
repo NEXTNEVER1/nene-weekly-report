@@ -513,6 +513,10 @@ body[data-palette="amber"],body.gold-mode{--hot:#ff9c44;--volt:#fff0a2;--aqua:#f
   margin-block: 1rem;
 }
 
+.article-bilibili-link {
+  flex-basis: 100%;
+}
+
 .article-videos iframe {
   flex: 0 0 100%;
   width: 100%;
