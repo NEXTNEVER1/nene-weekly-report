@@ -504,3 +504,19 @@ body[data-palette="amber"],body.gold-mode{--hot:#ff9c44;--volt:#fff0a2;--aqua:#f
   .portrait-message:not([hidden])::after{animation:portrait-signal-life 6.5s linear both}
   @keyframes portrait-signal-life{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 }
+
+.bilibili-players details {
+  margin-block: 0.75rem;
+}
+
+.bilibili-players summary {
+  cursor: pointer;
+}
+
+.bilibili-players iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  margin-block: 0.5rem;
+}
