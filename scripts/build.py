@@ -5,6 +5,8 @@ import os
 import re
 import shutil
 import subprocess
+import unicodedata
+from collections import Counter
 from datetime import date, datetime
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -323,6 +325,52 @@ def resolve_youtube_videos(configured, sources):
             print(f"YouTube title did not uniquely match @nextnever for X post {post_id}")
 
 
+def video_topics(title):
+    normalized = unicodedata.normalize("NFKC", title).lower()
+    normalized = re.sub(
+        r"ウルトラマン|ウルトラ怪獣シリーズ|ウルトラヒーローシリーズ|限定|レビュー|ソフビ"
+        r"|\b(?:4k|ultraman|ultra|monster|hero|series|review|figure|bandai|ver|soft|vinyl)\b",
+        " ", normalized,
+    )
+    terms = set(re.findall(r"[a-z]{3,}", normalized))
+    for word in re.findall(r"[ぁ-ゖァ-ヺ一-龯ー]+", normalized):
+        terms.update(word[i:i + 2] for i in range(len(word) - 1))
+    return terms
+
+
+def video_article_navigation(videos, index, topics, frequencies):
+    def link(video, label):
+        return (f'<a href="{video["id"]}.html">{label}'
+                f'<strong>{html.escape(video["title"])}</strong></a>')
+
+    def relevance(other):
+        shared = topics[index] & topics[other]
+        return sum(1 / frequencies[term] for term in shared)
+
+    candidates = [other for other in range(len(videos)) if abs(other - index) > 1]
+    related = sorted(candidates, key=lambda other: (-relevance(other), abs(other - index)))[:3]
+    related_cards = []
+    for other in related:
+        video = videos[other]
+        video_id = video["id"]
+        dimensions = video.get("thumbnail")
+        image = "maxresdefault.jpg" if dimensions else "hqdefault.jpg"
+        width, height = dimensions or (480, 360)
+        related_cards.append(
+            f'<a class="related-video" href="{video_id}.html">'
+            f'<img src="https://i.ytimg.com/vi/{video_id}/{image}" width="{width}" height="{height}" '
+            f'alt="" loading="lazy" decoding="async"><span>{html.escape(video["title"])}</span></a>'
+        )
+
+    previous = link(videos[index - 1], '<span>← 前の記事 / Previous</span>') if index else ""
+    following = (link(videos[index + 1], '<span>次の記事 / Next →</span>')
+                 if index + 1 < len(videos) else "")
+    page = index // 10 + 1
+    archive = ("./" if page == 1 else f"page-{page}.html") + "#" + videos[index]["id"]
+    return template("video-navigation", previous=previous, following=following,
+                    related="".join(related_cards), archive=archive)
+
+
 def build_youtube(meteors, search_entries, x_sources, videos, article_tools):
     all_ids = {video["id"] for video in read_json(DATA / "youtube-videos.json")}
     reviews = read_json(DATA / "youtube-reviews.json")
@@ -341,7 +389,9 @@ def build_youtube(meteors, search_entries, x_sources, videos, article_tools):
     qr_directory = OUTPUT / "youtube" / "qr"
     qr_directory.mkdir()
     escape = html.escape
-    for video in videos:
+    topics = [video_topics(video["title"]) for video in videos]
+    frequencies = Counter(term for topic in topics for term in topic)
+    for index, video in enumerate(videos):
         video_id = video["id"]
         if not re.fullmatch(r"[A-Za-z0-9_-]{11}", video_id):
             raise ValueError(f"Invalid YouTube video ID: {video_id}")
@@ -417,6 +467,7 @@ def build_youtube(meteors, search_entries, x_sources, videos, article_tools):
             "youtube-video", meteors=meteors, title=escaped_title, embed=embed_url,
             id=video_id, thumbnail=thumbnail, article_tools=article_tools,
             youtube=url, bilibili=links, analysis=analysis,
+            navigation=video_article_navigation(videos, index, topics, frequencies),
             seo=seo(f"{title} | NENE WEEKLY REPORT", description, path, image_data=image_data, video=video_object),
         ))
 
