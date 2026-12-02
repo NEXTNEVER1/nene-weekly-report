@@ -271,12 +271,14 @@ def build():
     seen_posts = set()
     seen_issues = set()
     supplied_x_sources = {}
+    bilibili_videos = {}
     for path in sorted(DATA.glob("[0-9]*.json")):
         issue = read_json(path)
         day = date.fromisoformat(issue["date"]).isoformat()
         number = issue["issue"]
         posts = issue["posts"]
         supplied_x_sources.update(issue.get("x_sources", {}))
+        bilibili_videos.update(issue.get("bilibili_videos", {}))
         preserved = frozen if day == "2026-11-23" and len(posts) == 17 else []
         if day != path.stem or type(number) is not int or number < 1 or number in seen_issues:
             raise ValueError(f"Invalid date or issue number: {path.name}")
@@ -411,7 +413,10 @@ def build():
             image.save(qr_directory / f"{day}-{post}.svg")
     write(OUTPUT, "index.html", home)
     write(reports, "index.html", archive)
-    write(OUTPUT, "x-sources.json", json.dumps(collect_x_sources(seen_posts, supplied_x_sources), ensure_ascii=False))
+    x_sources = collect_x_sources(seen_posts, supplied_x_sources)
+    for post_id in seen_posts & bilibili_videos.keys():
+        x_sources.setdefault(post_id, {})["bilibili"] = bilibili_videos[post_id]
+    write(OUTPUT, "x-sources.json", json.dumps(x_sources, ensure_ascii=False))
     write(OUTPUT, "report-search.json", json.dumps(search_entries, ensure_ascii=False, separators=(",", ":")))
     sitemap_paths = ["", "reports/"] + [f"reports/{issue[0]}.html" for issue in issues]
     urls = "".join(f"  <url><loc>{SITE_URL}{path}</loc></url>\n" for path in sitemap_paths)

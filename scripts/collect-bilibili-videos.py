@@ -8,6 +8,8 @@ from urllib.error import HTTPError
 from urllib.parse import urljoin, urlsplit
 from urllib.request import HTTPRedirectHandler, build_opener
 
+from build import SITE_URL
+
 from PIL import Image
 import zxingcpp
 
@@ -73,14 +75,32 @@ def scan_image(url):
     return videos
 
 
+def reuse_published_videos(sources):
+    # Preserve previously resolved BV IDs when the QR short link stops resolving.
+    try:
+        with build_opener(NoRedirect()).open(SITE_URL + "x-sources.json", timeout=6) as response:
+            published = json.load(response)
+    except (OSError, ValueError) as error:
+        print(f"Published Bilibili IDs unavailable: {error}")
+        return
+    for post_id, source in sources.items():
+        if source.get("bilibili"):
+            continue
+        ids = published.get(post_id, {}).get("bilibili", [])
+        if ids:
+            source["bilibili"] = ids
+
+
 def main():
     sources = json.loads(SOURCE_INDEX.read_text(encoding="utf-8"))
+    reuse_published_videos(sources)
+    pending = [source for source in sources.values() if not source.get("bilibili")]
     images = list(dict.fromkeys(
-        url for source in sources.values() for url in source.get("images", [])
+        url for source in pending for url in source.get("images", [])
     ))
     with ThreadPoolExecutor(max_workers=8) as pool:
         results = dict(zip(images, pool.map(scan_image, images)))
-    for source in sources.values():
+    for source in pending:
         videos = dict.fromkeys(
             video for url in source.get("images", []) for video in results[url]
         )

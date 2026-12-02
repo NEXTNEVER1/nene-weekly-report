@@ -642,7 +642,7 @@ let xSourceIndex;
 async function loadXPostSource(url) {
   const id = url.match(/\/status\/(\d+)/)?.[1];
   if (!id) return null;
-  xSourceIndex ??= fetch('../x-sources.json?v=bilibili-qr-1')
+  xSourceIndex ??= fetch('../x-sources.json?v=bilibili-link-1')
     .then(response => {
       if (!response.ok) throw new Error('X source index unavailable');
       return response.json();
@@ -654,42 +654,23 @@ async function loadXPostSource(url) {
   return (await xSourceIndex)[id] ?? null;
 }
 
-async function addBilibiliPlayers(post) {
+async function addBilibiliLinks(post) {
   const analysis = post.querySelector('.signature');
   const postUrl = post.querySelector('.post-head a')?.href;
   if (!analysis || !postUrl) return;
-  const players = document.createElement('div');
-  players.className = 'bilibili-players';
-  players.hidden = true;
-  analysis.before(players);
+
   const source = await loadXPostSource(postUrl);
   for (const bvid of source?.bilibili ?? []) {
     if (!/^BV[A-Za-z0-9]{10}$/.test(bvid)) continue;
-    const video = document.createElement('details');
-  video.className = 'bilibili-video';
-    const play = document.createElement('summary');
-    play.textContent = 'bilibiliで再生 / Play on bilibili';
     const link = document.createElement('a');
     link.href = 'https://www.bilibili.com/video/' + bvid + '/';
     link.target = '_blank';
     link.rel = 'noopener';
     link.textContent = 'bilibiliで開く / Open on bilibili';
-    video.append(play, link);
-    video.addEventListener('toggle', () => {
-      if (!video.open) {
-        video.querySelector('iframe')?.remove();
-        return;
-      }
-      const frame = document.createElement('iframe');
-      frame.src = 'https://player.bilibili.com/player.html?bvid=' + bvid + '&autoplay=0';
-      frame.title = 'bilibili ' + bvid;
-      frame.allowFullscreen = true;
-      link.before(frame);
-    });
-    players.append(video);
-    players.hidden = false;
+    const paragraph = document.createElement('p');
+    paragraph.append(link);
+    analysis.before(paragraph);
   }
-  if (players.hidden) players.remove();
 }
 
 function setupQuoteCards() {
@@ -1089,13 +1070,13 @@ function setupReport() {
   const links = [...contents.querySelectorAll('.post-jump a')];
   if (new URLSearchParams(location.search).get('analysis') === 'en') {
     const post = posts.find(item => '#' + item.id === location.hash);
-    const translation = post?.querySelector('details:not(.bilibili-video)');
+    const translation = post?.querySelector('details');
     if (translation) translation.open = true;
   }
   const starKey = 'nene-stars:' + location.pathname;
   const saved = readPreference(starKey, []);
   const stars = new Set(Array.isArray(saved) ? saved : []);
-  posts.forEach(addBilibiliPlayers);
+  posts.forEach(addBilibiliLinks);
   const openQuoteCard = setupQuoteCards();
   const openAiMenu = setupAiArticleMenu();
   let hideStatus;
@@ -1193,7 +1174,7 @@ function setupReport() {
     heading.before(row);
     row.append(heading, actions);
 
-    const english = post.querySelector('details:not(.bilibili-video)');
+    const english = post.querySelector('details');
     english?.addEventListener('toggle', () => {
       if (english.open) flash(english, 'english-scan');
     });
