@@ -6,7 +6,7 @@ const list = document.getElementById('search-results');
 const more = document.getElementById('search-more');
 const scrollBox = document.getElementById('search-scroll');
 const root = new URL('.', document.currentScript.src);
-const pageSize = 20;
+const pageSize = 10;
 let indexPromise;
 let searchSequence = 0;
 let matches = [];
@@ -19,7 +19,7 @@ function normalize(text) {
 function makeIndex(entries) {
   return entries.map(entry => ({
     ...entry,
-    titles: [{lang:'ja',text:entry.titleJa}, {lang:'en',text:entry.titleEn}],
+    titles: [{lang:'ja',text:entry.titleJa}, {lang:'en',text:entry.titleEn}].filter(title => title.text),
     paragraphs: ['ja', 'en'].flatMap(lang =>
       entry[lang].map(text => ({lang,text,normalized:normalize(text)}))
     ),
@@ -109,8 +109,8 @@ function appendResults() {
   for (const {entry, snippet, language, terms} of batch) {
     const item = document.createElement('li');
     const link = document.createElement('a');
-    const url = new URL('reports/' + entry.date + '.html', root);
-    url.hash = 'post-' + entry.post;
+    const url = new URL(entry.url || 'reports/' + entry.date + '.html', root);
+    if (!entry.url) url.hash = 'post-' + entry.post;
     if (language === 'en') url.searchParams.set('analysis', 'en');
     link.href = url.href;
     const date = document.createElement('time');
@@ -121,7 +121,13 @@ function appendResults() {
       label.textContent = title.text;
       link.append(label);
     }
-    item.append(date, link);
+    if (entry.date) item.append(date);
+    else if (entry.url) {
+      const source = document.createElement('span');
+      source.textContent = 'YouTube';
+      item.append(source);
+    }
+    item.append(link);
     if (snippet) {
       const preview = document.createElement('p');
       appendSnippet(preview, snippet, terms);

@@ -5,7 +5,7 @@ import os
 import re
 import shutil
 import subprocess
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 from urllib.parse import urlsplit
 from urllib.request import urlopen
@@ -43,12 +43,15 @@ def breadcrumb(items):
     }
 
 
-def seo(title, description, path="", *, article=False, description_en="", items=()):
+def seo(title, description, path="", *, article=False, description_en="", items=(), image_data=None, video=None):
     url = SITE_URL + path
     image = SITE_URL + "nene-full.webp"
     site_name = "NENE WEEKLY REPORT"
     site_id = SITE_URL + "#website"
     image_alt = "NEXTNEVER1のキャラクタービジュアル"
+    image, width, height = image_data or (image, 1152, 1536)
+    if image_data:
+        image_alt = title
     escape = html.escape
     metadata = [
         f"<title>{escape(title)}</title>",
@@ -65,15 +68,15 @@ def seo(title, description, path="", *, article=False, description_en="", items=
         "locale": "ja_JP",
         "image": image,
         "image:alt": image_alt,
-        "image:type": "image/webp",
-        "image:width": "1152",
-        "image:height": "1536",
+        "image:type": "image/jpeg" if image_data else "image/webp",
+        "image:width": str(width),
+        "image:height": str(height),
     }
     metadata.extend(
         f'<meta property="og:{key}" content="{escape(value)}">'
         for key, value in open_graph.items()
     )
-    twitter = {"card": "summary", "title": title, "description": description,
+    twitter = {"card": "summary_large_image" if image_data else "summary", "title": title, "description": description,
                "image": image, "image:alt": image_alt}
     metadata.extend(
         f'<meta name="twitter:{key}" content="{escape(value)}">'
@@ -84,7 +87,10 @@ def seo(title, description, path="", *, article=False, description_en="", items=
     site = {"@type": "WebSite", "@id": site_id, "name": site_name,
             "url": SITE_URL, "inLanguage": ["ja", "en"]}
     graph = [site]
-    if article:
+    if video:
+        graph.append(video)
+        graph.append(breadcrumb([home_crumb, ("YouTubeアーカイブ", "youtube/"), (video["name"], path)]))
+    elif article:
         graph.extend([
             {
                 "@type": "Article",
@@ -120,7 +126,7 @@ def seo(title, description, path="", *, article=False, description_en="", items=
                     ],
                 },
             },
-            breadcrumb([home_crumb, archive_crumb]),
+            breadcrumb([home_crumb, (("YouTubeアーカイブ", "youtube/") if path.startswith("youtube/") else archive_crumb)]),
         ])
     data = json.dumps({"@context": "https://schema.org", "@graph": graph},
                       ensure_ascii=False).replace("<", r"\u003c")
@@ -168,7 +174,7 @@ def validate_post(post, seen, *, attached_copy=False):
                 raise ValueError(f"Invalid source label: {source['url']}")
 
 
-def render_analysis(post, language):
+def render_analysis(post, language, heading="h4"):
     if "sections" not in post:
         return "".join(
             f"<h4>{html.escape(part)}</h4>" if part.startswith("◆ ")
@@ -176,7 +182,7 @@ def render_analysis(post, language):
             for part in post[language]
         )
     return "".join(
-        f"<h4>◆ {html.escape(section[f'{language}_heading'])}</h4>"
+        f"<{heading}>◆ {html.escape(section[f'{language}_heading'])}</{heading}>"
         + "".join(f"<p>{html.escape(part)}</p>" for part in section[language])
         for section in post["sections"]
     )
@@ -317,23 +323,42 @@ def resolve_youtube_videos(configured, sources):
             print(f"YouTube title did not uniquely match @nextnever for X post {post_id}")
 
 
-def render_youtube_archive(meteors):
+def build_youtube(meteors, search_entries, x_sources):
     videos = read_json(DATA / "youtube-videos.json")
     reviews = read_json(DATA / "youtube-reviews.json")
     ids = [video["id"] for video in videos]
     if len(ids) != len(set(ids)) or set(reviews) - set(ids):
         raise ValueError("Duplicate upload ID or review without a matching video")
 
+    bilibili = {key: list(ids) for key, ids in read_json(DATA / "youtube-bilibili.json").items()}
+    for source in x_sources.values():
+        if source.get("youtube") and source.get("bilibili"):
+            bilibili.setdefault(source["youtube"], []).extend(source["bilibili"])
+
     cards = []
+    paths = []
+    video_urls = []
+    escape = html.escape
     for video in videos:
         video_id = video["id"]
         if not re.fullmatch(r"[A-Za-z0-9_-]{11}", video_id):
             raise ValueError(f"Invalid YouTube video ID: {video_id}")
+        title = video["title"]
+        escaped_title = escape(title)
+        path = f"youtube/{video_id}.html"
+        paths.append(path)
         url = f"https://www.youtube.com/watch?v={video_id}"
-        duration = video.get("duration")
-        time_label = f" · {duration // 60}:{duration % 60:02d}" if duration else ""
+        embed_url = f"https://www.youtube-nocookie.com/embed/{video_id}"
+        dimensions = video.get("thumbnail")
+        thumbnail = f"https://i.ytimg.com/vi/{video_id}/" + ("maxresdefault.jpg" if dimensions else "hqdefault.jpg")
+        image_data = (thumbnail, *(dimensions or (480, 360)))
+        duration = video.get("duration") or 0
+        time_label = f'<span class="video-duration">{duration // 60}:{duration % 60:02d}</span>' if duration else ""
+        upload_date = video.get("upload_date", "")
+        day = datetime.fromisoformat(upload_date).date().isoformat() if upload_date else ""
         review = reviews.get(video_id)
         analysis = '<p>分析準備中 <span lang="en">/ Review pending</span></p>'
+        description = f"{title}。NEXTNEVER1の動画とNENEの分析。"
         if review:
             sections = review["sections"]
             japanese = "".join(part for section in sections for part in section["ja"])
@@ -345,24 +370,73 @@ def render_youtube_archive(meteors):
                 for section in sections
             ):
                 raise ValueError(f"{video_id}: invalid analysis structure or length ({length})")
+            description = sections[0]["ja"][0]
             analysis = (
-                '<details><summary>NENEの分析 / NENE’s review</summary>'
-                f'<section lang="ja"><h3>日本語</h3>{render_analysis(review, "ja")}</section>'
-                f'<section lang="en"><h3>English</h3>{render_analysis(review, "en")}</section>'
-                '</details>'
+                '<section class="post"><h2>NENEの分析 <span lang="en">/ NENE’s review</span></h2>'
+                f'<section lang="ja">{render_analysis(review, "ja", "h3")}</section>'
+                f'<details id="english"><summary lang="en">Read the full English review</summary>'
+                f'<section lang="en">{render_analysis(review, "en", "h3")}</section></details></section>'
             )
+        search_entries.append({
+            "url": path, "date": day, "post": len(cards), "titleJa": title, "titleEn": "",
+            **{lang: [part for section in review["sections"]
+                       for part in (section[f"{lang}_heading"], *section[lang])] if review else []
+               for lang in ("ja", "en")},
+        })
         cards.append(
-            f'<article class="report-search" id="{video_id}">'
-            f'<h2>{html.escape(video["title"])}</h2>'
-            f'<p><a href="{url}">YouTubeで見る / Watch on YouTube</a>{time_label}</p>'
-            f'{analysis}</article>'
+            f'<article class="card video-card" id="{video_id}"><a href="{video_id}.html">'
+            f'<div class="video-thumbnail"><img src="{thumbnail}" width="{image_data[1]}" height="{image_data[2]}" '
+            f'alt="" decoding="async" [[image_loading]]>{time_label}</div>'
+            f'<h2>{escaped_title}</h2></a><p>{escape(description)}</p></article>'
         )
+        links = "".join(
+            f'<a href="https://www.bilibili.com/video/{bvid}/">bilibiliで開く <span lang="en">/ Open on bilibili</span></a>'
+            for bvid in dict.fromkeys(bilibili.get(video_id, [])) if re.fullmatch(r"BV[A-Za-z0-9]{10}", bvid)
+        )
+        video_object = None
+        if upload_date:
+            video_object = {
+                "@type": "VideoObject", "@id": SITE_URL + path + "#video", "name": title,
+                "description": description, "thumbnailUrl": thumbnail, "embedUrl": embed_url,
+                "uploadDate": upload_date, "mainEntityOfPage": SITE_URL + path,
+            }
+            if duration:
+                video_object["duration"] = f"PT{duration}S"
+        duration_xml = f"<video:duration>{duration}</video:duration>" if 0 < duration <= 28800 else ""
+        date_xml = f"<video:publication_date>{escape(upload_date)}</video:publication_date>" if upload_date else ""
+        video_urls.append(
+            f"  <url><loc>{SITE_URL}{path}</loc><video:video>"
+            f"<video:thumbnail_loc>{thumbnail}</video:thumbnail_loc><video:title>{escaped_title}</video:title>"
+            f"<video:description>{escape(description)}</video:description>"
+            f"<video:player_loc>{embed_url}</video:player_loc>{duration_xml}{date_xml}</video:video></url>\n"
+        )
+        write(OUTPUT / "youtube", f"{video_id}.html", template(
+            "youtube-video", meteors=meteors, title=escaped_title, embed=embed_url,
+            youtube=url, bilibili=links, analysis=analysis,
+            seo=seo(f"{title} | NENE WEEKLY REPORT", description, path, image_data=image_data, video=video_object),
+        ))
 
-    return template(
-        "youtube", videos="".join(cards), total=len(videos), reviewed=len(reviews), meteors=meteors,
-        seo=seo("YouTube アーカイブ | NENE WEEKLY REPORT",
-                "NEXTNEVER1のYouTube公開動画とNENEによる日英の分析。", "youtube/"),
-    )
+    page_count = (len(cards) + 9) // 10
+    page_paths = ["youtube/"] + [f"youtube/page-{page}.html" for page in range(2, page_count + 1)]
+    for page, path in enumerate(page_paths, 1):
+        start = (page - 1) * 10
+        page_cards = "".join(
+            card.replace("[[image_loading]]", 'fetchpriority="high"' if i == 0 else 'loading="lazy"')
+            for i, card in enumerate(cards[start:start + 10])
+        )
+        nav = "".join(
+            f'<span aria-current="page">{i}</span>' if i == page else
+            f'<a href="{target.removeprefix("youtube/") or "./"}" aria-label="{i}ページ / Page {i}">{i}</a>'
+            for i, target in enumerate(page_paths, 1)
+        )
+        write(OUTPUT / "youtube", "index.html" if page == 1 else f"page-{page}.html", template(
+            "youtube", videos=page_cards, total=len(videos), meteors=meteors,
+            page=page, pages=page_count, pagination=nav,
+            seo=seo(f"YouTubeアーカイブ {page}/{page_count} | NENE WEEKLY REPORT",
+                    f"NEXTNEVER1のYouTube動画とNENEの日英分析。{start + 1}〜{min(start + 10, len(videos))}件目。",
+                    path, items=paths[start:start + 10]),
+        ))
+    return page_paths, video_urls
 
 
 def build():
@@ -519,20 +593,21 @@ def build():
     write(reports, "index.html", archive)
     youtube = OUTPUT / "youtube"
     youtube.mkdir()
-    write(youtube, "index.html", render_youtube_archive(meteors))
     x_sources = collect_x_sources(seen_posts, supplied_x_sources)
     for post_id in seen_posts & bilibili_videos.keys():
         x_sources.setdefault(post_id, {})["bilibili"] = bilibili_videos[post_id]
     resolve_youtube_videos({post_id: youtube_videos[post_id]
                             for post_id in seen_posts & youtube_videos.keys()}, x_sources)
+    youtube_pages, video_urls = build_youtube(meteors, search_entries, x_sources)
     write(OUTPUT, "x-sources.json", json.dumps(x_sources, ensure_ascii=False))
     write(OUTPUT, "report-search.json", json.dumps(search_entries, ensure_ascii=False, separators=(",", ":")))
-    sitemap_paths = ["", "reports/", "youtube/"] + [f"reports/{issue[0]}.html" for issue in issues]
+    sitemap_paths = ["", "reports/"] + youtube_pages + [f"reports/{issue[0]}.html" for issue in issues]
     urls = "".join(f"  <url><loc>{SITE_URL}{path}</loc></url>\n" for path in sitemap_paths)
     write(OUTPUT, "sitemap.xml",
           '<?xml version="1.0" encoding="UTF-8"?>\n'
-          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-          + urls + '</urlset>\n')
+          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+          'xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">\n'
+          + urls + ''.join(video_urls) + '</urlset>\n')
     for asset in ("nene.css", "nene.js", "report-search.js", "youtube.js"):
         shutil.copyfile(ROOT / "templates" / asset, OUTPUT / asset)
     for image in ("nene-avatar.webp", "nene-full.webp"):

@@ -524,3 +524,19 @@ body[data-palette="amber"],body.gold-mode{--hot:#ff9c44;--volt:#fff0a2;--aqua:#f
   aspect-ratio: 16 / 9;
   border: 0;
 }
+
+.video-card { padding: 0; overflow: hidden; }
+.video-card > a { display: block; color: inherit; text-decoration: none; }
+.video-card h2, .video-card > p { margin-inline: clamp(16px, 3.5vw, 38px); overflow-wrap: anywhere; }
+.video-card h2 { margin-block: 1rem .5rem; font-size: clamp(1.1rem, 2.6vw, 1.55rem); }
+.video-card > p { margin-block: 0 1.1rem; }
+.video-card a:hover h2 { text-decoration: underline; }
+.video-thumbnail { position: relative; aspect-ratio: 16 / 9; background: #080614; }
+.video-thumbnail img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.video-duration { position: absolute; right: .65rem; bottom: .65rem; background: #080614; color: #fff; padding: .16rem .45rem; border-radius: .25rem; }
+.video-title { font-size: clamp(1.2rem, 4vw, 2rem); overflow-wrap: anywhere; }
+.video-player { display: block; width: 100%; height: auto; min-height: 200px; aspect-ratio: 16 / 9; background: #080614; border: 0; }
+.video-links, .video-pagination { display: flex; flex-wrap: wrap; gap: .55rem 1rem; margin-block: .85rem 1.4rem; }
+.video-pagination { justify-content: center; }
+.video-pagination > * { min-width: 2.75rem; min-height: 2.75rem; display: grid; place-items: center; border: 1px solid var(--edge); background: #131022; }
+.video-pagination [aria-current] { border-color: var(--aqua); color: var(--aqua); }
