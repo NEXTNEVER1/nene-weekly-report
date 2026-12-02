@@ -504,3 +504,19 @@ body[data-palette="amber"],body.gold-mode{--hot:#ff9c44;--volt:#fff0a2;--aqua:#f
   .portrait-message:not([hidden])::after{animation:portrait-signal-life 6.5s linear both}
   @keyframes portrait-signal-life{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 }
+
+.article-videos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-block: 1rem;
+}
+
+.article-videos iframe {
+  flex: 0 0 100%;
+  width: 100%;
+  min-height: 200px;
+  aspect-ratio: 16 / 9;
+  border: 0;
+}

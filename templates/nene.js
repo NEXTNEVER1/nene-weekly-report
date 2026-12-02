@@ -642,7 +642,7 @@ let xSourceIndex;
 async function loadXPostSource(url) {
   const id = url.match(/\/status\/(\d+)/)?.[1];
   if (!id) return null;
-  xSourceIndex ??= fetch('../x-sources.json?v=bilibili-link-1')
+  xSourceIndex ??= fetch('../x-sources.json?v=article-videos-1')
     .then(response => {
       if (!response.ok) throw new Error('X source index unavailable');
       return response.json();
@@ -654,12 +654,14 @@ async function loadXPostSource(url) {
   return (await xSourceIndex)[id] ?? null;
 }
 
-async function addBilibiliLinks(post) {
+async function addArticleVideos(post) {
   const analysis = post.querySelector('.signature');
   const postUrl = post.querySelector('.post-head a')?.href;
   if (!analysis || !postUrl) return;
 
   const source = await loadXPostSource(postUrl);
+  const links = document.createElement('div');
+  links.className = 'article-videos';
   for (const bvid of source?.bilibili ?? []) {
     if (!/^BV[A-Za-z0-9]{10}$/.test(bvid)) continue;
     const link = document.createElement('a');
@@ -667,10 +669,33 @@ async function addBilibiliLinks(post) {
     link.target = '_blank';
     link.rel = 'noopener';
     link.textContent = 'bilibiliで開く / Open on bilibili';
-    const paragraph = document.createElement('p');
-    paragraph.append(link);
-    analysis.before(paragraph);
+    links.append(link);
   }
+
+  if (/^[A-Za-z0-9_-]{11}$/.test(source?.youtube ?? '')) {
+    const videoId = source.youtube;
+    const play = document.createElement('button');
+    play.type = 'button';
+    play.textContent = 'YouTubeで再生 / Play on YouTube';
+    play.addEventListener('click', () => {
+      const frame = document.createElement('iframe');
+      frame.src = 'https://www.youtube.com/embed/' + videoId + '?autoplay=1&playsinline=1';
+      frame.title = 'YouTube';
+      frame.allow = 'autoplay; encrypted-media; picture-in-picture';
+      frame.allowFullscreen = true;
+      frame.referrerPolicy = 'strict-origin-when-cross-origin';
+      play.replaceWith(frame);
+      frame.focus();
+    }, {once:true});
+
+    const link = document.createElement('a');
+    link.href = 'https://www.youtube.com/watch?v=' + videoId;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.textContent = 'YouTubeで開く / Open on YouTube';
+    links.append(play, link);
+  }
+  if (links.childElementCount) analysis.before(links);
 }
 
 function setupQuoteCards() {
@@ -1076,7 +1101,7 @@ function setupReport() {
   const starKey = 'nene-stars:' + location.pathname;
   const saved = readPreference(starKey, []);
   const stars = new Set(Array.isArray(saved) ? saved : []);
-  posts.forEach(addBilibiliLinks);
+  posts.forEach(addArticleVideos);
   const openQuoteCard = setupQuoteCards();
   const openAiMenu = setupAiArticleMenu();
   let hideStatus;

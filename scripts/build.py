@@ -8,6 +8,8 @@ import subprocess
 from datetime import date
 from pathlib import Path
 from urllib.parse import urlsplit
+from urllib.request import urlopen
+from xml.etree import ElementTree
 
 import qrcode
 from qrcode.image.svg import SvgPathImage
@@ -263,6 +265,58 @@ def collect_x_sources(post_ids, supplied):
     return {**supplied, **sources}
 
 
+YOUTUBE_CHANNEL_ID = "UCLLMRG3sxeZyaufEsEw1ItA"
+YOUTUBE_VIDEO_ID = re.compile(r"[A-Za-z0-9_-]{11}")
+
+
+def resolve_youtube_videos(configured, sources):
+    pending = {}
+    for post_id, value in configured.items():
+        if YOUTUBE_VIDEO_ID.fullmatch(value):
+            sources.setdefault(post_id, {})["youtube"] = value
+        else:
+            pending[post_id] = value
+    if not pending:
+        return
+
+    titles = {}
+    namespaces = {"atom": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/schemas/2015"}
+    try:
+        feed = "https://www.youtube.com/feeds/videos.xml?channel_id=" + YOUTUBE_CHANNEL_ID
+        with urlopen(feed, timeout=8) as response:
+            entries = ElementTree.parse(response).getroot().findall("atom:entry", namespaces)
+        for entry in entries:
+            title = entry.findtext("atom:title", namespaces=namespaces)
+            video_id = entry.findtext("yt:videoId", default="", namespaces=namespaces)
+            channel = entry.findtext("yt:channelId", namespaces=namespaces)
+            if title and channel == YOUTUBE_CHANNEL_ID and YOUTUBE_VIDEO_ID.fullmatch(video_id):
+                titles.setdefault(title, set()).add(video_id)
+    except (OSError, ElementTree.ParseError) as error:
+        print(f"YouTube uploads feed unavailable: {error}")
+
+    published = {}
+    if any(title not in titles for title in pending.values()):
+        try:
+            with urlopen(SITE_URL + "x-sources.json", timeout=6) as response:
+                published = json.load(response)
+        except (OSError, ValueError) as error:
+            print(f"Published YouTube IDs unavailable: {error}")
+
+    for post_id, title in pending.items():
+        candidates = titles.get(title, set())
+        previous = published.get(post_id, {})
+        if len(candidates) == 1:
+            video_id = next(iter(candidates))
+        elif not candidates and previous.get("youtube_title") == title:
+            video_id = previous.get("youtube", "")
+        else:
+            video_id = ""
+        if YOUTUBE_VIDEO_ID.fullmatch(video_id):
+            sources.setdefault(post_id, {}).update(youtube=video_id, youtube_title=title)
+        else:
+            print(f"YouTube title did not uniquely match @nextnever for X post {post_id}")
+
+
 def build():
     meteors = render_meteors()
     frozen = read_json(DATA / "frozen-001.json")
@@ -272,6 +326,7 @@ def build():
     seen_issues = set()
     supplied_x_sources = {}
     bilibili_videos = {}
+    youtube_videos = {}
     for path in sorted(DATA.glob("[0-9]*.json")):
         issue = read_json(path)
         day = date.fromisoformat(issue["date"]).isoformat()
@@ -279,6 +334,7 @@ def build():
         posts = issue["posts"]
         supplied_x_sources.update(issue.get("x_sources", {}))
         bilibili_videos.update(issue.get("bilibili_videos", {}))
+        youtube_videos.update(issue.get("youtube_videos", {}))
         preserved = frozen if day == "2026-11-23" and len(posts) == 17 else []
         if day != path.stem or type(number) is not int or number < 1 or number in seen_issues:
             raise ValueError(f"Invalid date or issue number: {path.name}")
@@ -416,6 +472,8 @@ def build():
     x_sources = collect_x_sources(seen_posts, supplied_x_sources)
     for post_id in seen_posts & bilibili_videos.keys():
         x_sources.setdefault(post_id, {})["bilibili"] = bilibili_videos[post_id]
+    resolve_youtube_videos({post_id: youtube_videos[post_id]
+                            for post_id in seen_posts & youtube_videos.keys()}, x_sources)
     write(OUTPUT, "x-sources.json", json.dumps(x_sources, ensure_ascii=False))
     write(OUTPUT, "report-search.json", json.dumps(search_entries, ensure_ascii=False, separators=(",", ":")))
     sitemap_paths = ["", "reports/"] + [f"reports/{issue[0]}.html" for issue in issues]
