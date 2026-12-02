@@ -51,12 +51,18 @@ function setupPalette() {
         {duration:580, easing:'ease-out'}).finished.then(() => sweep.remove());
     }
   });
+}
 
+function setupLogoEffects() {
   const logos = document.querySelectorAll('.home-logo, .hero-logo');
   let taps = 0;
   let previousTap = 0;
   let restore;
-  function tapLogo() {
+  function tapLogo(event) {
+    animate(event.currentTarget, [
+      { filter: 'brightness(1.6) drop-shadow(0 0 .2em var(--hot))' },
+      { filter: 'none' }
+    ], 420);
     const now = performance.now();
     taps = now - previousTap < 750 ? taps + 1 : 1;
     previousTap = now;
@@ -1499,6 +1505,7 @@ function setupPageTrail() {
 }
 
 setupPalette();
+setupLogoEffects();
 setupFeaturedPick();
 if (document.body.classList.contains('home-page')) setupHome();
 if (document.body.classList.contains('issue-page')) setupReport();
