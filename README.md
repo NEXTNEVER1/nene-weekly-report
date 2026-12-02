@@ -48,3 +48,9 @@ YouTube版は号のJSONに `"youtube_videos": {"X投稿ID": "YouTube動画ID"}` 
 ## 手元での確認
 
 リポジトリのルートで `python3 -m pip install -r requirements.txt` を実行してから、`python3 scripts/build.py` を実行し、`_site/index.html` を開きます。字数、日英の段落数、URL、日付、号数にエラーがある場合は、ビルドが公開前に停止します。
+
+## YouTubeアーカイブ
+
+`data/youtube-videos.json` に公開アップロードを新しい順で保存します。`id` はYouTubeの動画ID、`title` は公開タイトル、`duration` は秒数です。通常動画とShortsの両方を含みます。掲載順と公開範囲は [@nextneverのアップロード一覧](https://www.youtube.com/playlist?list=UULLMRG3sxeZyaufEsEw1ItA) を参照してください。
+
+`data/youtube-reviews.json` は動画IDごとのNENEの分析です。各分析の `sections` に2項目を置き、それぞれに `ja_heading`、`en_heading`、段落配列の `ja` と `en` を入れます。ビルドは小見出し2つ、空白を除いた日本語本文600〜800字、日英の段落数の一致を確認します。分析がまだない動画も一覧に表示します。各動画は `youtube/#動画ID` で直接参照できます。

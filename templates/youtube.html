@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  [[seo]]
+  <link rel="stylesheet" href="../nene.css">
+  <script src="../nene.js" defer></script>
+  <script src="../youtube.js" defer></script>
+</head>
+<body class="archive-page">
+[[meteors]]
+<main>
+  <nav class="site-nav" aria-label="メインナビゲーション">
+    <a class="brand" href="../">⚡ NENE</a>
+    <a href="../reports/">週報一覧 / Archive</a>
+    <a href="./" aria-current="page">YouTube</a>
+    <a href="https://www.youtube.com/@nextnever">@nextnever</a>
+  </nav>
+  <header>
+    <h1>YouTube アーカイブ</h1>
+    <p>公開動画 [[total]] 件 · NENEの分析 [[reviewed]] 件 <span lang="en">/ [[total]] uploads · [[reviewed]] reviews</span></p>
+  </header>
+  <section class="report-search" aria-labelledby="youtube-search-heading">
+    <h2 id="youtube-search-heading">動画検索 <span lang="en">Search videos</span></h2>
+    <label for="youtube-query">タイトル・日英の分析 <span lang="en">Titles and reviews</span></label>
+    <input id="youtube-query" type="search" placeholder="例：ノア / Noa">
+    <p id="youtube-results" role="status"></p>
+  </section>
+  <section id="youtube-videos" aria-label="公開動画 / Public uploads">
+    [[videos]]
+  </section>
+</main>
+</body>
+</html>

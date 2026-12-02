@@ -317,6 +317,54 @@ def resolve_youtube_videos(configured, sources):
             print(f"YouTube title did not uniquely match @nextnever for X post {post_id}")
 
 
+def render_youtube_archive(meteors):
+    videos = read_json(DATA / "youtube-videos.json")
+    reviews = read_json(DATA / "youtube-reviews.json")
+    ids = [video["id"] for video in videos]
+    if len(ids) != len(set(ids)) or set(reviews) - set(ids):
+        raise ValueError("Duplicate upload ID or review without a matching video")
+
+    cards = []
+    for video in videos:
+        video_id = video["id"]
+        if not re.fullmatch(r"[A-Za-z0-9_-]{11}", video_id):
+            raise ValueError(f"Invalid YouTube video ID: {video_id}")
+        url = f"https://www.youtube.com/watch?v={video_id}"
+        duration = video.get("duration")
+        time_label = f" · {duration // 60}:{duration % 60:02d}" if duration else ""
+        review = reviews.get(video_id)
+        analysis = '<p>分析準備中 <span lang="en">/ Review pending</span></p>'
+        if review:
+            sections = review["sections"]
+            japanese = "".join(part for section in sections for part in section["ja"])
+            length = len(re.sub(r"\s+", "", japanese))
+            if len(sections) != 2 or not 600 <= length <= 800 or any(
+                not section["ja_heading"].strip() or not section["en_heading"].strip()
+                or not section["ja"] or len(section["ja"]) != len(section["en"])
+                or any(not part.strip() for part in section["ja"] + section["en"])
+                for section in sections
+            ):
+                raise ValueError(f"{video_id}: invalid analysis structure or length ({length})")
+            analysis = (
+                '<details><summary>NENEの分析 / NENE’s review</summary>'
+                f'<section lang="ja"><h3>日本語</h3>{render_analysis(review, "ja")}</section>'
+                f'<section lang="en"><h3>English</h3>{render_analysis(review, "en")}</section>'
+                '</details>'
+            )
+        cards.append(
+            f'<article class="report-search" id="{video_id}">'
+            f'<h2>{html.escape(video["title"])}</h2>'
+            f'<p><a href="{url}">YouTubeで見る / Watch on YouTube</a>{time_label}</p>'
+            f'{analysis}</article>'
+        )
+
+    return template(
+        "youtube", videos="".join(cards), total=len(videos), reviewed=len(reviews), meteors=meteors,
+        seo=seo("YouTube アーカイブ | NENE WEEKLY REPORT",
+                "NEXTNEVER1のYouTube公開動画とNENEによる日英の分析。", "youtube/"),
+    )
+
+
 def build():
     meteors = render_meteors()
     frozen = read_json(DATA / "frozen-001.json")
@@ -469,6 +517,9 @@ def build():
             image.save(qr_directory / f"{day}-{post}.svg")
     write(OUTPUT, "index.html", home)
     write(reports, "index.html", archive)
+    youtube = OUTPUT / "youtube"
+    youtube.mkdir()
+    write(youtube, "index.html", render_youtube_archive(meteors))
     x_sources = collect_x_sources(seen_posts, supplied_x_sources)
     for post_id in seen_posts & bilibili_videos.keys():
         x_sources.setdefault(post_id, {})["bilibili"] = bilibili_videos[post_id]
@@ -476,13 +527,13 @@ def build():
                             for post_id in seen_posts & youtube_videos.keys()}, x_sources)
     write(OUTPUT, "x-sources.json", json.dumps(x_sources, ensure_ascii=False))
     write(OUTPUT, "report-search.json", json.dumps(search_entries, ensure_ascii=False, separators=(",", ":")))
-    sitemap_paths = ["", "reports/"] + [f"reports/{issue[0]}.html" for issue in issues]
+    sitemap_paths = ["", "reports/", "youtube/"] + [f"reports/{issue[0]}.html" for issue in issues]
     urls = "".join(f"  <url><loc>{SITE_URL}{path}</loc></url>\n" for path in sitemap_paths)
     write(OUTPUT, "sitemap.xml",
           '<?xml version="1.0" encoding="UTF-8"?>\n'
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
           + urls + '</urlset>\n')
-    for asset in ("nene.css", "nene.js", "report-search.js"):
+    for asset in ("nene.css", "nene.js", "report-search.js", "youtube.js"):
         shutil.copyfile(ROOT / "templates" / asset, OUTPUT / asset)
     for image in ("nene-avatar.webp", "nene-full.webp"):
         shutil.copyfile(ROOT / image, OUTPUT / image)
