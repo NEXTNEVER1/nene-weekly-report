@@ -534,6 +534,8 @@ body[data-palette="amber"],body.gold-mode{--hot:#ff9c44;--volt:#fff0a2;--aqua:#f
 .video-card h2, .video-card > p { margin-inline: clamp(16px, 3.5vw, 38px); overflow-wrap: anywhere; }
 .video-card h2 { margin-block: 1rem .5rem; font-size: clamp(1.1rem, 2.6vw, 1.55rem); }
 .video-card > p { margin-block: 0 1.1rem; }
+.video-posted-on { color: #d7c6e6; font-size: .85rem; }
+.video-card > .video-posted-on { margin-block-end: .4rem; }
 .video-card a:hover h2 { text-decoration: underline; }
 .video-thumbnail { position: relative; aspect-ratio: 16 / 9; background: #080614; }
 .video-thumbnail img { display: block; width: 100%; height: 100%; object-fit: cover; }

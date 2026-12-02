@@ -8,6 +8,7 @@ import subprocess
 import unicodedata
 from collections import Counter
 from datetime import date, datetime
+from zoneinfo import ZoneInfo
 from pathlib import Path
 from urllib.parse import urlsplit
 from urllib.request import urlopen
@@ -425,7 +426,17 @@ def build_youtube(meteors, search_entries, x_sources, videos, article_tools):
         duration = video.get("duration") or 0
         time_label = f'<span class="video-duration">{duration // 60}:{duration % 60:02d}</span>' if duration else ""
         upload_date = video.get("upload_date", "")
-        day = datetime.fromisoformat(upload_date).date().isoformat() if upload_date else ""
+        day = ""
+        posted_on = ""
+        if upload_date:
+            published = datetime.fromisoformat(upload_date)
+            if published.tzinfo is not None:
+                published = published.astimezone(ZoneInfo("Asia/Tokyo"))
+            day = published.date().isoformat()
+            posted_on = (
+                '<p class="video-posted-on">投稿日 <span lang="en">/ Uploaded</span> '
+                f'<time datetime="{day}">{day}</time> <span lang="en">(JST)</span></p>'
+            )
         review = reviews.get(video_id)
         analysis = '<p>分析準備中 <span lang="en">/ Review pending</span></p>'
         description = f"{title}。NEXTNEVER1の動画とNENEの分析。"
@@ -464,7 +475,7 @@ def build_youtube(meteors, search_entries, x_sources, videos, article_tools):
             f'<article class="card video-card" id="{video_id}"><a href="{video_id}.html">'
             f'<div class="video-thumbnail"><img src="{thumbnail}" width="{image_data[1]}" height="{image_data[2]}" '
             f'alt="" decoding="async" [[image_loading]]>{time_label}</div>'
-            f'<h2>{escaped_title}{translated_title}</h2></a><p>{escape(description)}</p></article>'
+            f'<h2>{escaped_title}{translated_title}</h2></a>{posted_on}<p>{escape(description)}</p></article>'
         )
         links = "".join(
             f'<a href="https://www.bilibili.com/video/{bvid}/">bilibiliで開く <span lang="en">/ Open on bilibili</span></a>'
@@ -490,7 +501,7 @@ def build_youtube(meteors, search_entries, x_sources, videos, article_tools):
         qrcode.make(SITE_URL + path, image_factory=SvgPathImage, border=4).save(qr_directory / f"{video_id}.svg")
         write(OUTPUT / "youtube", f"{video_id}.html", template(
             "youtube-video", meteors=meteors, title=escaped_title, title_en=translated_title, embed=embed_url,
-            id=video_id, thumbnail=thumbnail, article_tools=article_tools,
+            id=video_id, thumbnail=thumbnail, article_tools=article_tools, posted_on=posted_on,
             youtube=url, bilibili=links, analysis=analysis,
             navigation=video_article_navigation(videos, index, topics, frequencies),
             seo=seo(f"{title} | NENE WEEKLY REPORT", description, path, image_data=image_data, video=video_object),
