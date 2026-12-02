@@ -405,7 +405,14 @@ function mergeCollectionBackup(backup, issues, reportURL) {
   return {added, unavailable, failed};
 }
 
-function setupCollection(issues) {
+const videoStarsKey = 'nene-youtube-stars';
+
+function readVideoStars() {
+  const ids = readPreference(videoStarsKey, []);
+  return new Set(Array.isArray(ids) ? ids.filter(id => typeof id === 'string' && /^[A-Za-z0-9_-]{11}$/.test(id)) : []);
+}
+
+function setupCollection(issues, videos = {}) {
   const shelf = get('collection-shelf');
   const scroller = get('collection-scroll');
   const list = get('collection-posts');
@@ -432,6 +439,12 @@ function setupCollection(issues) {
         if (saved.includes(id)) entries.push({ja, en, date:issue.date, post:index + 1, url:url.href + '#' + id});
       }
     }
+    for (const videoId of readVideoStars()) {
+      if (!Object.hasOwn(videos, videoId)) continue;
+      const title = videos[videoId];
+      const url = new URL('./youtube/' + videoId + '.html', location.href);
+      entries.push({ja:title, en:title, videoId, url:url.href});
+    }
     count.textContent = entries.length ? String(entries.length) : '';
     empty.hidden = entries.length > 0;
     scroller.hidden = entries.length === 0;
@@ -442,8 +455,9 @@ function setupCollection(issues) {
       const item = document.createElement('li');
       const link = document.createElement('a');
       link.href = entry.url;
-      const date = document.createElement('time');
-      date.dateTime = date.textContent = entry.date;
+      const date = document.createElement(entry.date ? 'time' : 'span');
+      if (entry.date) date.dateTime = entry.date;
+      date.textContent = entry.date || 'YouTube';
       const title = document.createElement('span');
       title.textContent = entry[language];
       link.append(date, title);
@@ -466,7 +480,8 @@ function setupCollection(issues) {
     if (!entries.length) return;
     const backup = {
       format:'nene-starred-collection', version:1,
-      items:entries.map(({date, post}) => ({date, post}))
+      items:entries.filter(entry => entry.date).map(({date, post}) => ({date, post})),
+      videoIds:entries.filter(entry => entry.videoId).map(entry => entry.videoId)
     };
     const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], {type:'application/json'}));
     const link = document.createElement('a');
@@ -482,7 +497,25 @@ function setupCollection(issues) {
     importButton.disabled = true;
     try {
       const backup = JSON.parse(await file.text());
-      const {added, unavailable, failed} = mergeCollectionBackup(backup, issues, reportURL);
+      const videoIds = backup?.videoIds ?? [];
+      if (!Array.isArray(videoIds) || videoIds.some(id => typeof id !== 'string' || !/^[A-Za-z0-9_-]{11}$/.test(id))) {
+        throw new Error('Invalid video bookmarks');
+      }
+      let {added, unavailable, failed} = mergeCollectionBackup(backup, issues, reportURL);
+      const stars = readVideoStars();
+      const previousCount = stars.size;
+      for (const id of new Set(videoIds)) {
+        if (Object.hasOwn(videos, id)) stars.add(id);
+        else unavailable += 1;
+      }
+      if (stars.size > previousCount) {
+        try {
+          localStorage.setItem(videoStarsKey, JSON.stringify([...stars]));
+          added += stars.size - previousCount;
+        } catch {
+          failed += stars.size - previousCount;
+        }
+      }
       render();
       const extra = language === 'en'
         ? [unavailable && unavailable + ' unavailable', failed && failed + ' could not be saved']
@@ -508,7 +541,7 @@ function setupCollection(issues) {
   shelf.hidden = false;
   addEventListener('pageshow', render);
   addEventListener('storage', event => {
-    if (!event.key || event.key.startsWith('nene-stars:')) render();
+    if (!event.key || event.key === videoStarsKey || event.key.startsWith('nene-stars:')) render();
   });
 }
 
@@ -546,7 +579,7 @@ function wrapQuote(context, text, width, language) {
   return lines;
 }
 
-function drawQuoteCard(context, screenshot, qr, quote, language, title, issueDate) {
+function drawQuoteCard(context, screenshot, qr, quote, language, title, issueDate, sourceLabel) {
   const {width, height} = context.canvas;
   const margin = 38;
   const gap = 24;
@@ -583,8 +616,10 @@ function drawQuoteCard(context, screenshot, qr, quote, language, title, issueDat
   } else {
     context.fillStyle = '#c8b5d9';
     context.font = '32px system-ui, sans-serif';
-    context.fillText(language === 'ja' ? '元投稿のスクリーンショット' : 'Original post screenshot',
-      margin + 30, height / 2, imageWidth - 60);
+    const placeholder = issueDate === 'YouTube'
+      ? (language === 'ja' ? 'YouTubeサムネイル' : 'YouTube thumbnail')
+      : (language === 'ja' ? '元投稿のスクリーンショット' : 'Original post screenshot');
+    context.fillText(placeholder, margin + 30, height / 2, imageWidth - 60);
   }
 
   const gradient = context.createLinearGradient(panelX, margin, width, height);
@@ -630,7 +665,7 @@ function drawQuoteCard(context, screenshot, qr, quote, language, title, issueDat
     context.fillText(line, textX, qrY + 35 + index * 32, footerWidth);
   }
   context.font = '500 23px system-ui, sans-serif';
-  context.fillText('X / @NEXTNEVER1', textX, qrY + 145, footerWidth);
+  context.fillText(sourceLabel, textX, qrY + 145, footerWidth);
   if (qr) {
     context.fillStyle = '#fff';
     context.fillRect(qrX, qrY, qrSize, qrSize);
@@ -707,7 +742,7 @@ function setupQuoteCards() {
   const screenshotStatus = get('quote-screenshot-status');
   const status = get('quote-status');
   const save = get('quote-download');
-  const issueDate = document.querySelector('.issue-hero time').dateTime;
+  const issueDate = document.querySelector('.issue-hero time')?.dateTime || 'YouTube';
   let selectedPost;
   let screenshot;
   let qr;
@@ -715,16 +750,19 @@ function setupQuoteCards() {
 
   function titleForLanguage() {
     return selectedPost.querySelector('.post-title [lang="' + language.value + '"]')?.textContent
-      || selectedPost.querySelector('.post-title').textContent;
+      || selectedPost.querySelector('.post-title, .video-title').textContent;
   }
 
   function render() {
-    drawQuoteCard(context, screenshot, qr, excerpt.value, language.value, titleForLanguage(), issueDate);
+    drawQuoteCard(context, screenshot, qr, excerpt.value, language.value, titleForLanguage(), issueDate,
+      selectedPost.dataset.youtubeThumbnail ? 'YouTube / @nextnever' : 'X / @NEXTNEVER1');
     save.disabled = !screenshot || !qr || !excerpt.value;
   }
 
   function updateExcerpts() {
-    const paragraphs = selectedPost.querySelectorAll(language.value === 'ja' ? ':scope > p' : 'details p');
+    const paragraphs = selectedPost.querySelectorAll(selectedPost.dataset.youtubeThumbnail
+      ? 'section[lang="' + language.value + '"] > p'
+      : language.value === 'ja' ? ':scope > p' : 'details p');
     const candidates = quoteCandidates(paragraphs, language.value);
     excerpt.replaceChildren(...candidates.map(text => {
       const option = document.createElement('option');
@@ -737,16 +775,18 @@ function setupQuoteCards() {
 
   language.addEventListener('change', updateExcerpts);
   excerpt.addEventListener('change', render);
-  async function loadScreenshot(postUrl, request) {
-    const data = await loadXPostSource(postUrl);
+  async function loadQuoteImage(post, request) {
+    const thumbnail = post.dataset.youtubeThumbnail;
+    const source = thumbnail || (await loadXPostSource(post.querySelector('.post-head a').href))?.screenshot;
     if (request !== cardRequest) return;
-    if (!data?.screenshot) {
+    if (!source) {
       screenshotStatus.textContent = '元投稿のスクリーンショットがありません / Original post screenshot unavailable';
       return;
     }
     try {
       const candidate = new Image();
-      candidate.src = '../' + data.screenshot;
+      if (thumbnail) candidate.crossOrigin = 'anonymous';
+      candidate.src = thumbnail || '../' + source;
       await candidate.decode();
       if (request !== cardRequest) return;
       screenshot = candidate;
@@ -754,7 +794,9 @@ function setupQuoteCards() {
       render();
     } catch {
       if (request === cardRequest) {
-        screenshotStatus.textContent = '元投稿のスクリーンショットを読み込めませんでした / Could not load the original post screenshot';
+        screenshotStatus.textContent = thumbnail
+          ? 'サムネイルを読み込めませんでした / Could not load the thumbnail'
+          : '元投稿のスクリーンショットを読み込めませんでした / Could not load the original post screenshot';
       }
     }
   }
@@ -783,15 +825,17 @@ function setupQuoteCards() {
     selectedPost = post;
     screenshot = undefined;
     qr = undefined;
-    const postUrl = post.querySelector('.post-head a').href;
+    const thumbnail = post.dataset.youtubeThumbnail;
     language.value = 'ja';
     status.textContent = '';
     updateExcerpts();
-    screenshotStatus.textContent = '元投稿のスクリーンショットを読み込み中 / Loading the original post screenshot';
+    screenshotStatus.textContent = thumbnail
+      ? 'サムネイルを読み込み中 / Loading the thumbnail'
+      : '元投稿のスクリーンショットを読み込み中 / Loading the original post screenshot';
     dialog.showModal();
-    loadScreenshot(postUrl, request);
+    loadQuoteImage(post, request);
     const asset = new Image();
-    asset.src = './qr/' + issueDate + '-' + post.id + '.svg';
+    asset.src = './qr/' + (thumbnail ? post.id : issueDate + '-' + post.id) + '.svg';
     try {
       await asset.decode();
       if (request !== cardRequest) return;
@@ -837,7 +881,7 @@ function setupHome() {
   setupFeaturedLanguage();
   setupRadar(data.posts, data.postTitlesEn, data.issues[0].date);
   setupReel(data.issues);
-  setupCollection(data.issues);
+  setupCollection(data.issues, data.videos);
 }
 
 
@@ -959,6 +1003,20 @@ function setupAiArticleMenu() {
   }
 
   function payload({post, url, source, english}) {
+    const thumbnail = post.dataset.youtubeThumbnail;
+    if (thumbnail) {
+      const analysis = analysisText(post.querySelectorAll('section[lang="' + (english ? 'en' : 'ja') + '"] > :is(p,h3)'));
+      const bilibili = [...post.querySelectorAll('.video-links a[href^="https://www.bilibili.com/video/"]')];
+      return [
+        'YouTube動画とNENEの分析を資料として読み、この動画についてあなた自身の見解を聞かせてください。注目した点と理由を短く説明し、確認できない内容は推測しないでください。',
+        '回答言語 / Answer language: ' + (language.value.trim() || language.defaultValue),
+        '動画タイトル / Video title\n' + post.querySelector('.video-title').textContent,
+        '元のYouTube動画 / Original YouTube video\n' + url,
+        'サムネイル / Thumbnail\n' + thumbnail,
+        ...bilibili.map(link => 'bilibili\n' + link.href),
+        'NENEの分析全文 / Full analysis\n' + analysis,
+      ].join('\n\n');
+    }
     const analysis = english
       ? analysisText(post.querySelectorAll(':scope > details > :is(p,h4)'))
       : analysisText(post.querySelectorAll(':scope > :is(p,h4)'));
@@ -1047,7 +1105,7 @@ function setupAiArticleMenu() {
         await navigator.clipboard.writeText(text);
         if (current !== selection || !dialog.open) return;
         manual.hidden = true;
-        status.textContent = selection.source?.text
+        status.textContent = selection.post.dataset.youtubeThumbnail || selection.source?.text
           ? '資料をコピーしました / Materials copied'
           : '取得できた資料と元投稿リンクをコピーしました / Available materials and original post link copied';
       } catch {
@@ -1065,8 +1123,10 @@ function setupAiArticleMenu() {
   }
 
   return async post => {
-    const url = post.querySelector('.post-head a').href;
-    const english = Boolean(post.querySelector(':scope > details[open]'));
+    const video = Boolean(post.dataset.youtubeThumbnail);
+    const url = video ? post.querySelector('.video-links a[href^="https://www.youtube.com/"]').href
+      : post.querySelector('.post-head a').href;
+    const english = Boolean(post.querySelector(video ? '#english[open]' : ':scope > details[open]'));
     const selection = {post, url, english, source: null};
     current = selection;
     language.defaultValue = english ? 'English' : '日本語';
@@ -1074,6 +1134,12 @@ function setupAiArticleMenu() {
     hideLanguages();
     manual.hidden = true;
     fallback.hidden = true;
+    if (video) {
+      choices.forEach(choice => choice.removeAttribute('aria-disabled'));
+      status.textContent = '';
+      dialog.showModal();
+      return;
+    }
     choices.forEach(choice => choice.setAttribute('aria-disabled', 'true'));
     status.textContent = 'X投稿の資料を読み込み中 / Loading X post materials';
     dialog.showModal();
@@ -1084,6 +1150,66 @@ function setupAiArticleMenu() {
     status.textContent = source?.text ? '' : '取得できないX資料は元投稿リンクを添えます / The original post link is included for unavailable material';
     choices.forEach(choice => choice.removeAttribute('aria-disabled'));
   };
+}
+
+function articleAction(label, symbol) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'post-action';
+  button.setAttribute('aria-label', label);
+  button.title = label;
+  button.textContent = symbol;
+  return button;
+}
+
+function setupVideoArticle() {
+  const post = document.querySelector('article[data-youtube-thumbnail]');
+  const actions = post.querySelector('.video-actions');
+  const status = post.querySelector('.video-action-status');
+  const star = articleAction('ブックマーク / Bookmark', '☆');
+  const copy = articleAction('記事URLをコピー / Copy article URL', '⧉');
+  const quote = articleAction('NENEのひと言カードを作る / Create NENE’s quote card', 'NENE');
+  const ai = articleAction('自分のAIに別の見方を聞く / Ask your AI for another perspective', 'AI');
+
+  function syncStar() {
+    const selected = readVideoStars().has(post.id);
+    star.textContent = selected ? '★' : '☆';
+    star.setAttribute('aria-pressed', String(selected));
+  }
+  star.addEventListener('click', () => {
+    const stars = readVideoStars();
+    const wasSaved = stars.delete(post.id);
+    if (!wasSaved) stars.add(post.id);
+    try {
+      localStorage.setItem(videoStarsKey, JSON.stringify([...stars]));
+      syncStar();
+      status.textContent = wasSaved ? 'ブックマークを解除しました / Bookmark removed'
+        : 'コレクション棚に保存しました / Saved to your collection';
+    } catch {
+      status.textContent = 'ブックマークを保存できませんでした / Could not save bookmark';
+    }
+  });
+  syncStar();
+  window.addEventListener('storage', event => {
+    if (event.key === videoStarsKey) syncStar();
+  });
+  window.addEventListener('pageshow', syncStar);
+  copy.addEventListener('click', async () => {
+    const url = document.querySelector('link[rel="canonical"]').href;
+    try {
+      await navigator.clipboard.writeText(url);
+      status.textContent = 'URLをコピーしました / Copied article URL';
+    } catch {
+      window.prompt('記事URLをコピーしてください / Copy the article URL', url);
+    }
+  });
+  const openQuote = setupQuoteCards();
+  const openAi = setupAiArticleMenu();
+  quote.classList.add('quote-card-action');
+  ai.classList.add('quote-card-action');
+  quote.addEventListener('click', () => openQuote(post));
+  ai.addEventListener('click', () => openAi(post));
+  actions.append(star, copy, quote, ai);
 }
 
 function setupReport() {
@@ -1120,16 +1246,6 @@ function setupReport() {
   document.querySelector('.contents-link').addEventListener('click', showContents);
   meter.hidden = false;
 
-  function addAction(label, symbol) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'post-action';
-    button.setAttribute('aria-label', label);
-    button.title = label;
-    button.textContent = symbol;
-    return button;
-  }
-
   function flash(element, className) {
     if (!motionAllowed()) return;
     element.classList.remove(className);
@@ -1143,8 +1259,8 @@ function setupReport() {
     const heading = post.querySelector('.post-title');
     const actions = document.createElement('div');
     actions.className = 'post-actions';
-    const star = addAction('この投稿にスター', '☆');
-    const copy = addAction('この投稿のリンクをコピー', '⧉');
+    const star = articleAction('この投稿にスター', '☆');
+    const copy = articleAction('この投稿のリンクをコピー', '⧉');
     const indicator = document.createElement('span');
     indicator.className = 'star-indicator';
     indicator.setAttribute('role', 'img');
@@ -1187,10 +1303,10 @@ function setupReport() {
         window.prompt('投稿リンクをコピーしてください', url);
       }
     });
-    const quote = addAction('NENEのひと言カードを作る / Create NENE’s quote card', 'NENE');
+    const quote = articleAction('NENEのひと言カードを作る / Create NENE’s quote card', 'NENE');
     quote.classList.add('quote-card-action');
     quote.addEventListener('click', () => openQuoteCard(post));
-    const askAi = addAction('自分のAIに別の見方を聞く / Ask your AI for another perspective', 'AI');
+    const askAi = articleAction('自分のAIに別の見方を聞く / Ask your AI for another perspective', 'AI');
     askAi.classList.add('quote-card-action');
     askAi.addEventListener('click', () => openAiMenu(post));
     actions.append(star, copy, quote, askAi);
@@ -1344,6 +1460,7 @@ function setupPageTrail() {
 
 if (document.body.classList.contains('home-page')) setupHome();
 if (document.body.classList.contains('issue-page')) setupReport();
+if (document.querySelector('article[data-youtube-thumbnail]')) setupVideoArticle();
 setupMeteorField();
 setupPageTrail();
 

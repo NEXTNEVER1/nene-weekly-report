@@ -323,11 +323,11 @@ def resolve_youtube_videos(configured, sources):
             print(f"YouTube title did not uniquely match @nextnever for X post {post_id}")
 
 
-def build_youtube(meteors, search_entries, x_sources):
-    videos = read_json(DATA / "youtube-videos.json")
+def build_youtube(meteors, search_entries, x_sources, videos, article_tools):
+    all_ids = {video["id"] for video in read_json(DATA / "youtube-videos.json")}
     reviews = read_json(DATA / "youtube-reviews.json")
     ids = [video["id"] for video in videos]
-    if len(ids) != len(set(ids)) or set(reviews) - set(ids):
+    if len(ids) != len(set(ids)) or set(reviews) - all_ids:
         raise ValueError("Duplicate upload ID or review without a matching video")
 
     bilibili = {key: list(ids) for key, ids in read_json(DATA / "youtube-bilibili.json").items()}
@@ -338,6 +338,8 @@ def build_youtube(meteors, search_entries, x_sources):
     cards = []
     paths = []
     video_urls = []
+    qr_directory = OUTPUT / "youtube" / "qr"
+    qr_directory.mkdir()
     escape = html.escape
     for video in videos:
         video_id = video["id"]
@@ -410,8 +412,10 @@ def build_youtube(meteors, search_entries, x_sources):
             f"<video:description>{escape(description)}</video:description>"
             f"<video:player_loc>{embed_url}</video:player_loc>{duration_xml}{date_xml}</video:video></url>\n"
         )
+        qrcode.make(SITE_URL + path, image_factory=SvgPathImage, border=4).save(qr_directory / f"{video_id}.svg")
         write(OUTPUT / "youtube", f"{video_id}.html", template(
             "youtube-video", meteors=meteors, title=escaped_title, embed=embed_url,
+            id=video_id, thumbnail=thumbnail, article_tools=article_tools,
             youtube=url, bilibili=links, analysis=analysis,
             seo=seo(f"{title} | NENE WEEKLY REPORT", description, path, image_data=image_data, video=video_object),
         ))
@@ -441,6 +445,8 @@ def build_youtube(meteors, search_entries, x_sources):
 
 def build():
     meteors = render_meteors()
+    article_tools = template("article-tools")
+    videos = [v for v in read_json(DATA / "youtube-videos.json") if not v.get("short")]
     frozen = read_json(DATA / "frozen-001.json")
     issues = []
     search_entries = []
@@ -516,7 +522,7 @@ def build():
         page = template(
             "report", date=day, issue=number, count=count, summary=summary, meteors=meteors,
             summary_en=issue_summary_en, summary_en_hidden="" if issue_summary_en else " hidden",
-            posts="\n".join(articles), post_links=links,
+            posts="\n".join(articles), post_links=links, article_tools=article_tools,
             seo=seo(f"{issue_title} | NENE WEEKLY REPORT", issue_description,
                     f"reports/{day}.html", article=True, description_en=issue.get("summary_en", "")),
         )
@@ -556,6 +562,7 @@ def build():
         )
     home_data = {
         "posts": [html.unescape(title) for title in titles],
+        "videos": {video["id"]: video["title"] for video in videos},
         "postTitlesEn": [html.unescape(title) for title in titles_en],
         "issues": [{"date": day, "summary": html.unescape(ja), "summaryEn": html.unescape(en),
                     "titles": [[html.unescape(name), html.unescape(name_en)]
@@ -598,7 +605,7 @@ def build():
         x_sources.setdefault(post_id, {})["bilibili"] = bilibili_videos[post_id]
     resolve_youtube_videos({post_id: youtube_videos[post_id]
                             for post_id in seen_posts & youtube_videos.keys()}, x_sources)
-    youtube_pages, video_urls = build_youtube(meteors, search_entries, x_sources)
+    youtube_pages, video_urls = build_youtube(meteors, search_entries, x_sources, videos, article_tools)
     write(OUTPUT, "x-sources.json", json.dumps(x_sources, ensure_ascii=False))
     write(OUTPUT, "report-search.json", json.dumps(search_entries, ensure_ascii=False, separators=(",", ":")))
     sitemap_paths = ["", "reports/"] + youtube_pages + [f"reports/{issue[0]}.html" for issue in issues]
