@@ -567,7 +567,6 @@ body[data-palette="amber"],body.gold-mode{--hot:#ff9c44;--volt:#fff0a2;--aqua:#f
 .video-action-status:empty { display: none; }
 
 .video-discovery { margin-block: 20px; }
-.video-discovery .gacha-machine { margin-inline: auto; }
 .video-discovery .draw-result { overflow-wrap: anywhere; }
 
 .video-navigation { border-top-color: var(--aqua); }
@@ -582,9 +581,17 @@ body[data-palette="amber"],body.gold-mode{--hot:#ff9c44;--volt:#fff0a2;--aqua:#f
   text-decoration: none;
   overflow-wrap: anywhere;
 }
-.video-neighbors a, .related-video span { padding: 10px 12px; }
+.video-neighbors a, .related-video .related-title { padding: 10px 12px; }
 .video-neighbors a:hover, .related-video:hover { border-color: var(--aqua); }
 .video-neighbors span, .video-neighbors strong, .related-video span { display: block; }
 .video-neighbors span { color: var(--aqua); font-size: .875rem; }
+.video-title-en, .video-neighbors .video-title-en, .related-video .video-title-en {
+  display: block;
+  margin-top: .3em;
+  color: var(--muted, #d7c6e6);
+  font-size: .76em;
+  font-weight: 550;
+  line-height: 1.4;
+}
 .related-video img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
 .video-back { display: inline-flex; align-items: center; flex-wrap: wrap; gap: .3em; min-height: 44px; margin-top: 8px; }

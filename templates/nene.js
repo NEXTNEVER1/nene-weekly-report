@@ -466,8 +466,9 @@ function setupCollection(issues, videos = {}) {
     for (const videoId of readVideoStars()) {
       if (!Object.hasOwn(videos, videoId)) continue;
       const title = videos[videoId];
+      const [ja, en] = Array.isArray(title) ? title : [title, title];
       const url = new URL('./youtube/' + videoId + '.html', location.href);
-      entries.push({ja:title, en:title, videoId, url:url.href});
+      entries.push({ja, en, videoId, url:url.href});
     }
     count.textContent = entries.length ? String(entries.length) : '';
     empty.hidden = entries.length > 0;

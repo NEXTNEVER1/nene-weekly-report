@@ -338,10 +338,14 @@ def video_topics(title):
     return terms
 
 
+def video_title_translation(title):
+    return f'<span class="video-title-en" lang="en">{html.escape(title)}</span>'
+
+
 def video_article_navigation(videos, index, topics, frequencies):
     def link(video, label):
         return (f'<a href="{video["id"]}.html">{label}'
-                f'<strong>{html.escape(video["title"])}</strong></a>')
+                f'<strong>{html.escape(video["title"])}{video_title_translation(video["title_en"])}</strong></a>')
 
     def relevance(other):
         shared = topics[index] & topics[other]
@@ -359,7 +363,8 @@ def video_article_navigation(videos, index, topics, frequencies):
         related_cards.append(
             f'<a class="related-video" href="{video_id}.html">'
             f'<img src="https://i.ytimg.com/vi/{video_id}/{image}" width="{width}" height="{height}" '
-            f'alt="" loading="lazy" decoding="async"><span>{html.escape(video["title"])}</span></a>'
+            f'alt="" loading="lazy" decoding="async"><span class="related-title">{html.escape(video["title"])}'
+            f'{video_title_translation(video["title_en"])}</span></a>'
         )
 
     previous = link(videos[index - 1], '<span>← 前の記事 / Previous</span>') if index else ""
@@ -407,6 +412,8 @@ def build_youtube(meteors, search_entries, x_sources, videos, article_tools):
             raise ValueError(f"Invalid YouTube video ID: {video_id}")
         title = video["title"]
         escaped_title = escape(title)
+        title_en = video["title_en"]
+        translated_title = video_title_translation(title_en)
         path = f"youtube/{video_id}.html"
         paths.append(path)
         url = f"https://www.youtube.com/watch?v={video_id}"
@@ -433,7 +440,7 @@ def build_youtube(meteors, search_entries, x_sources, videos, article_tools):
             ):
                 raise ValueError(f"{video_id}: invalid analysis structure or length ({length})")
             description = sections[0]["ja"][0]
-            picks.append({"url": f"{video_id}.html", "title": title, "titleEn": title,
+            picks.append({"url": f"{video_id}.html", "title": title, "titleEn": title_en,
                           "summary": description, "summaryEn": sections[0]["en"][0]})
             analysis = (
                 '<section class="post"><h2>NENEの分析 <span lang="en">/ NENE’s review</span></h2>'
@@ -442,7 +449,7 @@ def build_youtube(meteors, search_entries, x_sources, videos, article_tools):
                 f'<section lang="en">{render_analysis(review, "en", "h3")}</section></details></section>'
             )
         search_entries.append({
-            "url": path, "date": day, "post": len(cards), "titleJa": title, "titleEn": "",
+            "url": path, "date": day, "post": len(cards), "titleJa": title, "titleEn": title_en,
             **{lang: [part for section in review["sections"]
                        for part in (section[f"{lang}_heading"], *section[lang])] if review else []
                for lang in ("ja", "en")},
@@ -451,7 +458,7 @@ def build_youtube(meteors, search_entries, x_sources, videos, article_tools):
             f'<article class="card video-card" id="{video_id}"><a href="{video_id}.html">'
             f'<div class="video-thumbnail"><img src="{thumbnail}" width="{image_data[1]}" height="{image_data[2]}" '
             f'alt="" decoding="async" [[image_loading]]>{time_label}</div>'
-            f'<h2>{escaped_title}</h2></a><p>{escape(description)}</p></article>'
+            f'<h2>{escaped_title}{translated_title}</h2></a><p>{escape(description)}</p></article>'
         )
         links = "".join(
             f'<a href="https://www.bilibili.com/video/{bvid}/">bilibiliで開く <span lang="en">/ Open on bilibili</span></a>'
@@ -476,7 +483,7 @@ def build_youtube(meteors, search_entries, x_sources, videos, article_tools):
         )
         qrcode.make(SITE_URL + path, image_factory=SvgPathImage, border=4).save(qr_directory / f"{video_id}.svg")
         write(OUTPUT / "youtube", f"{video_id}.html", template(
-            "youtube-video", meteors=meteors, title=escaped_title, embed=embed_url,
+            "youtube-video", meteors=meteors, title=escaped_title, title_en=translated_title, embed=embed_url,
             id=video_id, thumbnail=thumbnail, article_tools=article_tools,
             youtube=url, bilibili=links, analysis=analysis,
             navigation=video_article_navigation(videos, index, topics, frequencies),
@@ -488,7 +495,7 @@ def build_youtube(meteors, search_entries, x_sources, videos, article_tools):
     gacha = template("gacha")
     radar = template("radar")
     discovery_data = json.dumps(
-        [{"ja": video["title"], "url": f'{video["id"]}.html'} for video in videos],
+        [{"ja": video["title"], "en": video["title_en"], "url": f'{video["id"]}.html'} for video in videos],
         ensure_ascii=False, separators=(",", ":"),
     ).replace("<", r"\u003c")
     page_paths = ["youtube/"] + [f"youtube/page-{page}.html" for page in range(2, page_count + 1)]
@@ -517,6 +524,12 @@ def build():
     meteors = render_meteors()
     article_tools = template("article-tools")
     videos = [v for v in read_json(DATA / "youtube-videos.json") if not v.get("short")]
+    video_titles_en = read_json(DATA / "youtube-titles-en.json")
+    for video in videos:
+        title_en = video_titles_en.get(video["id"], "").strip()
+        if not title_en:
+            raise ValueError(f'{video["id"]}: missing English YouTube title')
+        video["title_en"] = title_en
     frozen = read_json(DATA / "frozen-001.json")
     issues = []
     search_entries = []
@@ -631,7 +644,7 @@ def build():
                              "title": entry["titleJa"], "titleEn": entry["titleEn"], **summaries})
     home_data = {
         "posts": [html.unescape(title) for title in titles],
-        "videos": {video["id"]: video["title"] for video in videos},
+        "videos": {video["id"]: [video["title"], video["title_en"]] for video in videos},
         "postTitlesEn": [html.unescape(title) for title in titles_en],
         "issues": [{"date": day, "summary": html.unescape(ja), "summaryEn": html.unescape(en),
                     "titles": [[html.unescape(name), html.unescape(name_en)]
