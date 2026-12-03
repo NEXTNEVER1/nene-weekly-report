@@ -17,6 +17,8 @@ from xml.etree import ElementTree
 import qrcode
 from qrcode.image.svg import SvgPathImage
 
+from bilibili_titles import collect_titles
+
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "_site"
 DATA = ROOT / "data"
@@ -399,6 +401,10 @@ def build_youtube(meteors, appearance_controls, search_entries, x_sources, video
         if source.get("youtube") and source.get("bilibili"):
             bilibili.setdefault(source["youtube"], []).extend(source["bilibili"])
 
+    bilibili_titles = collect_titles(
+        bvid for video_id in ids for bvid in bilibili.get(video_id, [])
+    ) if os.environ.get("GITHUB_ACTIONS") == "true" else {}
+
     cards = []
     picks = []
     paths = []
@@ -416,6 +422,14 @@ def build_youtube(meteors, appearance_controls, search_entries, x_sources, video
         escaped_title = escape(title)
         title_en = video["title_en"]
         translated_title = video_title_translation(title_en)
+        bvids = [
+            bvid for bvid in dict.fromkeys(bilibili.get(video_id, []))
+            if re.fullmatch(r"BV[A-Za-z0-9]{10}", bvid)
+        ]
+        chinese_titles = "".join(
+            f'<span class="video-title-en" lang="zh-Hans">{escape(bilibili_titles[bvid])}</span>'
+            for bvid in bvids if bvid in bilibili_titles
+        )
         path = f"youtube/{video_id}.html"
         paths.append(path)
         url = f"https://www.youtube.com/watch?v={video_id}"
@@ -447,11 +461,11 @@ def build_youtube(meteors, appearance_controls, search_entries, x_sources, video
                 not part.strip() for part in intro["ja"] + intro["en"]
             ):
                 raise ValueError(f"{video_id}: invalid bilingual introduction")
-            japanese = "".join(part for section in sections for part in section["ja"])
+            japanese = "".join("◆ " + section["ja_heading"] + "".join(section["ja"]) for section in sections)
             length = len(re.sub(r"\s+", "", japanese))
-            if len(sections) != 2 or not 450 <= length <= 800 or any(
+            if len(sections) != 2 or not 600 <= length <= 800 or any(
                 not section["ja_heading"].strip() or not section["en_heading"].strip()
-                or not section["ja"] or len(section["ja"]) != len(section["en"])
+                or not section["ja"] or not section["en"]
                 or any(not part.strip() for part in section["ja"] + section["en"])
                 for section in sections
             ):
@@ -475,11 +489,11 @@ def build_youtube(meteors, appearance_controls, search_entries, x_sources, video
             f'<article class="card video-card" id="{video_id}"><a href="{video_id}.html">'
             f'<div class="video-thumbnail"><img src="{thumbnail}" width="{image_data[1]}" height="{image_data[2]}" '
             f'alt="" decoding="async" [[image_loading]]>{time_label}</div>'
-            f'<h2>{escaped_title}{translated_title}</h2></a>{posted_on}<p>{escape(description)}</p></article>'
+            f'<h2>{escaped_title}{translated_title}{chinese_titles}</h2></a>{posted_on}<p>{escape(description)}</p></article>'
         )
         links = "".join(
             f'<a href="https://www.bilibili.com/video/{bvid}/">bilibiliで開く <span lang="en">/ Open on bilibili</span></a>'
-            for bvid in dict.fromkeys(bilibili.get(video_id, [])) if re.fullmatch(r"BV[A-Za-z0-9]{10}", bvid)
+            for bvid in bvids
         )
         video_object = None
         if upload_date:
@@ -500,7 +514,7 @@ def build_youtube(meteors, appearance_controls, search_entries, x_sources, video
         )
         qrcode.make(SITE_URL + path, image_factory=SvgPathImage, border=4).save(qr_directory / f"{video_id}.svg")
         write(OUTPUT / "youtube", f"{video_id}.html", template(
-            "youtube-video", meteors=meteors, appearance_controls=appearance_controls, title=escaped_title, title_en=translated_title, embed=embed_url,
+            "youtube-video", meteors=meteors, appearance_controls=appearance_controls, title=escaped_title, title_en=translated_title, title_zh=chinese_titles, embed=embed_url,
             id=video_id, thumbnail=thumbnail, article_tools=article_tools, posted_on=posted_on,
             youtube=url, bilibili=links, analysis=analysis,
             navigation=video_article_navigation(videos, index, topics, frequencies),
