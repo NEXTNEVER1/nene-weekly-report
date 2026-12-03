@@ -426,9 +426,10 @@ def build_youtube(meteors, appearance_controls, search_entries, x_sources, video
             bvid for bvid in dict.fromkeys(bilibili.get(video_id, []))
             if re.fullmatch(r"BV[A-Za-z0-9]{10}", bvid)
         ]
+        titles_zh = [bilibili_titles[bvid] for bvid in bvids if bvid in bilibili_titles]
         chinese_titles = "".join(
-            f'<span class="video-title-en" lang="zh-Hans">{escape(bilibili_titles[bvid])}</span>'
-            for bvid in bvids if bvid in bilibili_titles
+            f'<span class="video-title-en" lang="zh-Hans">{escape(title_zh)}</span>'
+            for title_zh in titles_zh
         )
         path = f"youtube/{video_id}.html"
         paths.append(path)
@@ -481,6 +482,7 @@ def build_youtube(meteors, appearance_controls, search_entries, x_sources, video
             )
         search_entries.append({
             "url": path, "date": day, "post": len(cards), "titleJa": title, "titleEn": title_en,
+            "titlesZh": titles_zh,
             **{lang: review.get("intro", {}).get(lang, []) + [part for section in review["sections"]
                        for part in (section[f"{lang}_heading"], *section[lang])] if review else []
                for lang in ("ja", "en")},

@@ -19,11 +19,15 @@ function normalize(text) {
 function makeIndex(entries) {
   return entries.map(entry => ({
     ...entry,
-    titles: [{lang:'ja',text:entry.titleJa}, {lang:'en',text:entry.titleEn}].filter(title => title.text),
+    titles: [
+      {lang:'ja',text:entry.titleJa},
+      {lang:'en',text:entry.titleEn},
+      ...(entry.titlesZh || []).map(text => ({lang:'zh-Hans',text}))
+    ].filter(title => title.text),
     paragraphs: ['ja', 'en'].flatMap(lang =>
       entry[lang].map(text => ({lang,text,normalized:normalize(text)}))
     ),
-    normalizedTitles: normalize(entry.titleJa + ' ' + entry.titleEn)
+    normalizedTitles: normalize([entry.titleJa, entry.titleEn, ...(entry.titlesZh || [])].join(' '))
   }));
 }
 
