@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   [[seo]]
-  <link rel="stylesheet" href="../nene.css?v=title-nav-1">
+  <link rel="stylesheet" href="../nene.css?v=video-cover-1">
   <script src="../nene.js?v=title-nav-1" defer></script>
-  <script src="../youtube.js?v=article-tools-3" defer></script>
+  <script src="../youtube.js?v=video-cover-1" defer></script>
 </head>
 <body class="archive-page">
 [[meteors]]
@@ -20,8 +20,14 @@
   <article id="[[id]]" data-youtube-thumbnail="[[thumbnail]]">
     <h1 class="video-title">[[title]][[title_en]][[title_zh]]</h1>
     [[posted_on]]
-    <iframe class="video-player" src="[[embed]]" title="[[title]]" width="1280" height="720"
-      referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+    <div class="video-player-frame">
+      <iframe class="video-player" src="[[embed]]" title="[[title]]" width="1280" height="720" inert
+        referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+      <a class="video-player-cover" href="[[youtube]]" aria-label="動画を再生 / Play video">
+        <img src="[[thumbnail]]" alt="[[title]]" width="1280" height="720">
+        <span aria-hidden="true">▶</span>
+      </a>
+    </div>
     <div class="video-links">
       [[bilibili]]
       <a href="[[youtube]]">YouTubeで開く <span lang="en">/ Open on YouTube</span></a>
