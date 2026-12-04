@@ -548,7 +548,7 @@ def build_youtube(meteors, appearance_controls, search_entries, x_sources, video
                     f"NEXTNEVER1のYouTube動画とNENEの日英解説。{start + 1}〜{min(start + 10, len(videos))}件目。",
                     path, items=paths[start:start + 10]),
         ))
-    return page_paths, video_urls
+    return page_paths, paths, video_urls
 
 
 def build():
@@ -720,11 +720,14 @@ def build():
         x_sources.setdefault(post_id, {})["bilibili"] = bilibili_videos[post_id]
     resolve_youtube_videos({post_id: youtube_videos[post_id]
                             for post_id in seen_posts & youtube_videos.keys()}, x_sources)
-    youtube_pages, video_urls = build_youtube(meteors, appearance_controls, search_entries, x_sources, videos, article_tools)
+    youtube_pages, video_paths, video_urls = build_youtube(
+        meteors, appearance_controls, search_entries, x_sources, videos, article_tools
+    )
     write(OUTPUT, "x-sources.json", json.dumps(x_sources, ensure_ascii=False))
     write(OUTPUT, "report-search.json", json.dumps(search_entries, ensure_ascii=False, separators=(",", ":")))
     sitemap_paths = ["", "reports/"] + youtube_pages + [f"reports/{issue[0]}.html" for issue in issues]
     urls = "".join(f"  <url><loc>{SITE_URL}{path}</loc></url>\n" for path in sitemap_paths)
+    write(OUTPUT, "sitemap.txt", "".join(f"{SITE_URL}{path}\n" for path in sitemap_paths + video_paths))
     write(OUTPUT, "sitemap.xml",
           '<?xml version="1.0" encoding="UTF-8"?>\n'
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
