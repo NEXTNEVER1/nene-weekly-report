@@ -1054,13 +1054,13 @@ function setupAiArticleMenu() {
       const analysis = analysisText(post.querySelectorAll('section[lang="' + (english ? 'en' : 'ja') + '"] > :is(p,h3)'));
       const bilibili = [...post.querySelectorAll('.video-links a[href^="https://www.bilibili.com/video/"]')];
       return [
-        'YouTube動画とNENEの分析を資料として読み、この動画についてあなた自身の見解を聞かせてください。注目した点と理由を短く説明し、確認できない内容は推測しないでください。',
+        '動画タイトルとNENEの解説を参考に、題材のキャラクター・商品・イベントについてあなた自身の見解を聞かせてください。注目した点と理由を短く説明し、確認できない内容は推測しないでください。',
         '回答言語 / Answer language: ' + (language.value.trim() || language.defaultValue),
         '動画タイトル / Video title\n' + post.querySelector('.video-title').textContent,
         '元のYouTube動画 / Original YouTube video\n' + url,
         'サムネイル / Thumbnail\n' + thumbnail,
         ...bilibili.map(link => 'bilibili\n' + link.href),
-        'NENEの分析全文 / Full analysis\n' + analysis,
+        'NENEの解説全文 / Full commentary\n' + analysis,
       ].join('\n\n');
     }
     const analysis = english

@@ -453,8 +453,8 @@ def build_youtube(meteors, appearance_controls, search_entries, x_sources, video
                 f'<time datetime="{day}">{day}</time> <span lang="en">(JST)</span></p>'
             )
         review = reviews.get(video_id)
-        analysis = '<p>分析準備中 <span lang="en">/ Review pending</span></p>'
-        description = f"{title}。NEXTNEVER1の動画とNENEの分析。"
+        analysis = '<p>解説準備中 <span lang="en">/ Commentary pending</span></p>'
+        description = f"{title}。NEXTNEVER1の動画とNENEの解説。"
         if review:
             sections = review["sections"]
             intro = review.get("intro", {"ja": [], "en": []})
@@ -462,22 +462,20 @@ def build_youtube(meteors, appearance_controls, search_entries, x_sources, video
                 not part.strip() for part in intro["ja"] + intro["en"]
             ):
                 raise ValueError(f"{video_id}: invalid bilingual introduction")
-            japanese = "".join("◆ " + section["ja_heading"] + "".join(section["ja"]) for section in sections)
-            length = len(re.sub(r"\s+", "", japanese))
-            if len(sections) != 2 or not 600 <= length <= 800 or any(
+            if not 1 <= len(sections) <= 2 or any(
                 not section["ja_heading"].strip() or not section["en_heading"].strip()
-                or not section["ja"] or not section["en"]
+                or not section["ja"] or len(section["ja"]) != len(section["en"])
                 or any(not part.strip() for part in section["ja"] + section["en"])
                 for section in sections
             ):
-                raise ValueError(f"{video_id}: invalid analysis structure or length ({length})")
+                raise ValueError(f"{video_id}: invalid bilingual commentary structure")
             description = sections[0]["ja"][0]
             picks.append({"url": f"{video_id}.html", "title": title, "titleEn": title_en,
                           "summary": description, "summaryEn": sections[0]["en"][0]})
             analysis = (
-                '<section class="post"><h2>NENEの分析 <span lang="en">/ NENE’s review</span></h2>'
+                '<section class="post"><h2>NENEの解説 <span lang="en">/ NENE’s commentary</span></h2>'
                 f'<section lang="ja">{render_analysis(review, "ja", "h3")}</section>'
-                f'<details id="english"><summary lang="en">Read the full English review</summary>'
+                f'<details id="english"><summary lang="en">Read the English commentary</summary>'
                 f'<section lang="en">{render_analysis(review, "en", "h3")}</section></details></section>'
             )
         search_entries.append({
@@ -547,7 +545,7 @@ def build_youtube(meteors, appearance_controls, search_entries, x_sources, video
             "youtube", videos=page_cards, total=len(videos), meteors=meteors, appearance_controls=appearance_controls,
             page=page, pages=page_count, pagination=nav, gacha=gacha, radar=radar, discovery_data=discovery_data, featured=featured,
             seo=seo(f"YouTube Archive {page}/{page_count} | NENE WEEKLY REPORT",
-                    f"NEXTNEVER1のYouTube動画とNENEの日英分析。{start + 1}〜{min(start + 10, len(videos))}件目。",
+                    f"NEXTNEVER1のYouTube動画とNENEの日英解説。{start + 1}〜{min(start + 10, len(videos))}件目。",
                     path, items=paths[start:start + 10]),
         ))
     return page_paths, video_urls
