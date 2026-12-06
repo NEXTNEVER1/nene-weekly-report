@@ -401,9 +401,12 @@ def build_youtube(meteors, appearance_controls, search_entries, x_sources, video
         if source.get("youtube") and source.get("bilibili"):
             bilibili.setdefault(source["youtube"], []).extend(source["bilibili"])
 
-    bilibili_titles = collect_titles(
-        bvid for video_id in ids for bvid in bilibili.get(video_id, [])
-    ) if os.environ.get("GITHUB_ACTIONS") == "true" else {}
+    bilibili_titles = read_json(DATA / "youtube-bilibili-titles.json")
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        bilibili_titles.update(collect_titles(
+            bvid for video_id in ids for bvid in bilibili.get(video_id, [])
+            if bvid not in bilibili_titles
+        ))
 
     cards = []
     picks = []
