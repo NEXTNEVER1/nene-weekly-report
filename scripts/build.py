@@ -589,8 +589,9 @@ def build():
         seen_issues.add(number)
         for block in preserved:
             seen_posts.add(re.search(r"/status/(\d+)", block)[1])
+        attached_copy = day == "2026-11-23" or issue.get("attached_copy") is True
         for post in posts:
-            validate_post(post, seen_posts, attached_copy=day == "2026-11-23")
+            validate_post(post, seen_posts, attached_copy=attached_copy)
         count = len(posts) + len(preserved)
         articles = preserved + [
             render_post(post, index, count)
