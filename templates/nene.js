@@ -912,7 +912,14 @@ function setupHome() {
   const entries = data.posts.map((title, index) => ({
     ja:title, en:data.postTitlesEn[index], url:'./reports/' + data.issues[0].date + '.html#post-' + (index + 1)
   }));
-  setupDraw(entries);
+  const drawEntries = data.issues.flatMap(issue =>
+    issue.titles.map(([ja, en], index) => ({
+      ja,
+      en,
+      url: './reports/' + issue.date + '.html#post-' + (index + 1)
+    }))
+  );
+  setupDraw(drawEntries);
   setupRadar(entries, reportRadarPatterns);
   setupReel(data.issues);
   setupCollection(data.issues, data.videos);
