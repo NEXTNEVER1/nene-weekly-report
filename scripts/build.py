@@ -1,4 +1,5 @@
 import html
+import hashlib
 from html.parser import HTMLParser
 import json
 import os
@@ -29,7 +30,22 @@ def read_json(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def publication_version():
+    """Version shared discovery assets whenever publication inputs change."""
+    digest = hashlib.sha256()
+    for directory in (DATA, ROOT / "templates", ROOT / "scripts"):
+        for path in sorted(directory.iterdir()):
+            if path.is_file() and path.suffix in (".json", ".html", ".js", ".css", ".py", ".mjs"):
+                digest.update(str(path.relative_to(ROOT)).encode("utf-8"))
+                digest.update(path.read_bytes())
+    return digest.hexdigest()[:16]
+
+
+PUBLICATION_VERSION = publication_version()
+
+
 def template(name, **values):
+    values.setdefault("publication_version", PUBLICATION_VERSION)
     source = (ROOT / "templates" / f"{name}.html").read_text(encoding="utf-8")
     return re.sub(r"\[\[(\w+)\]\]", lambda match: str(values[match[1]]), source)
 

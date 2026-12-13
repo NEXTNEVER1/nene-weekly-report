@@ -5,7 +5,10 @@ const status = document.getElementById('search-status');
 const list = document.getElementById('search-results');
 const more = document.getElementById('search-more');
 const scrollBox = document.getElementById('search-scroll');
-const root = new URL('.', document.currentScript.src);
+const scriptUrl = new URL(document.currentScript.src);
+const root = new URL('.', scriptUrl);
+const indexUrl = new URL('report-search.json', root);
+indexUrl.searchParams.set('v', scriptUrl.searchParams.get('v') || 'current');
 const pageSize = 10;
 let indexPromise;
 let searchSequence = 0;
@@ -33,7 +36,7 @@ function makeIndex(entries) {
 
 function getIndex() {
   if (!indexPromise) {
-    indexPromise = fetch(new URL('report-search.json', root))
+    indexPromise = fetch(indexUrl, { cache: 'no-cache' })
       .then(response => {
         if (!response.ok) throw new Error('Search index unavailable');
         return response.json();

@@ -909,17 +909,14 @@ function setupHome() {
 
   setupPortrait();
   const data = JSON.parse(get('home-data').textContent);
-  const entries = data.posts.map((title, index) => ({
-    ja:title, en:data.postTitlesEn[index], url:'./reports/' + data.issues[0].date + '.html#post-' + (index + 1)
-  }));
-  const drawEntries = data.issues.flatMap(issue =>
+  const entries = data.issues.flatMap(issue =>
     issue.titles.map(([ja, en], index) => ({
       ja,
       en,
       url: './reports/' + issue.date + '.html#post-' + (index + 1)
     }))
   );
-  setupDraw(drawEntries);
+  setupDraw(entries);
   setupRadar(entries, reportRadarPatterns);
   setupReel(data.issues);
   setupCollection(data.issues, data.videos);
