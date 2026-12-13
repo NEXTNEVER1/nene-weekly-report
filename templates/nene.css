@@ -648,3 +648,7 @@ body.gold-mode{--hot:#ffe56e;--volt:#fff9cc;--aqua:#fff0a1;--neon-field:#745512;
 }
 .related-video img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
 .video-back { display: inline-flex; align-items: center; flex-wrap: wrap; gap: .3em; min-height: 44px; margin-top: 8px; }
+
+/* Individual article link: compact, accessible and crawlable without JS. */
+a.contents-link-individual{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;vertical-align:middle}
+.cross-related .video-neighbors strong{color:var(--paper);overflow-wrap:anywhere}

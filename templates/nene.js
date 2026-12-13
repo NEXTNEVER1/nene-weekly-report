@@ -1362,6 +1362,8 @@ function setupReport() {
     askAi.classList.add('quote-card-action');
     askAi.addEventListener('click', () => openAiMenu(post));
     actions.append(star, copy, quote, askAi);
+    const individual = post.querySelector('.contents-link-individual');
+    if (individual) actions.append(individual);
     const row = document.createElement('div');
     row.className = 'post-title-row';
     heading.before(row);

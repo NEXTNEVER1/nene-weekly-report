@@ -410,6 +410,80 @@ def video_article_navigation(videos, index, topics, frequencies):
                     related="".join(related_cards), archive=archive)
 
 
+def cross_topics(entry):
+    text = unicodedata.normalize("NFKC", entry["titleJa"] + " " + entry["titleEn"]).lower()
+    text = re.sub(
+        r"ウルトラマン|ウルトラ怪獣シリーズ|ウルトラヒーローシリーズ|ソフビ|フィギュア|レビュー|"
+        r"中国内地|中国限定|日本限定|周年|限定|新商品|新作|比較|紹介|映像|動画|記事|イベント|コラボ|レポート|"
+        r"\b(?:ultraman|ultra|monster|hero|series|review|figure|bandai|soft|vinyl|limited|"
+        r"version|edition|anniversary|china|chinese|japan|japanese|video|archive|"
+        r"new|the|and|with|from|for|type|comparison|collection|release|blokees|event|collaboration|report)\b",
+        " ", text,
+    )
+    words = set(re.findall(r"[a-z][a-z0-9-]{2,}", text))
+    # Short official character names would otherwise be lost in the trigram index.
+    for ja, en in (("ゼロ", "zero"), ("ゼット", "zett"), ("ティガ", "tiga"),
+                   ("ダイナ", "dyna"), ("ガイア", "gaia"), ("テオ", "teo"),
+                   ("タロウ", "taro"), ("ノア", "noa"), ("オーブ", "orb"),
+                   ("メビウス", "mebius"), ("レオ", "leo"), ("エース", "ace"),
+                   ("ゴモラ", "gomora"), ("トリガー", "trigger"), ("セブン", "seven")):
+        if ja in text or en in words:
+            words.add("character:" + en)
+    for word in re.findall(r"[ぁ-ゖァ-ヺ一-龯ー]+", text):
+        words.update(word[i:i + 3] for i in range(len(word) - 2))
+    return words
+
+
+def build_cross_related(entries, x_sources):
+    topics = {entry["url"]: cross_topics(entry) for entry in entries}
+    frequency = Counter(term for words in topics.values() for term in words)
+    direct = set()
+    for entry in entries:
+        if entry["url"].startswith("reports/post-"):
+            post_id = entry["url"].removeprefix("reports/post-").removesuffix(".html")
+            video = x_sources.get(post_id, {}).get("youtube")
+            if video:
+                direct.add((entry["url"], f"youtube/{video}.html"))
+                direct.add((f"youtube/{video}.html", entry["url"]))
+
+    def score(current, candidate):
+        if (current, candidate) in direct:
+            return 100.0
+        shared = topics[current] & topics[candidate]
+        # Rare character/product terms matter more than generic title overlap.
+        return sum((3 if term.startswith("character:") else 1) / frequency[term] ** 0.5 for term in shared)
+
+    def cards(current, prefix):
+        candidates = [(score(current, entry["url"]), entry) for entry in entries
+                      if entry["url"] != current and entry["url"].startswith(prefix)]
+        candidates = sorted((item for item in candidates if item[0] >= 0.65),
+                            key=lambda item: (-item[0], item[1]["url"]))[:3]
+        return "".join(
+            f'<a href="../{html.escape(entry["url"], quote=True)}">'
+            f'<strong lang="ja">{html.escape(entry["titleJa"])}</strong>'
+            f'{video_title_translation(entry["titleEn"])}</a>'
+            for _, entry in candidates
+        )
+
+    for entry in entries:
+        current = entry["url"]
+        groups = []
+        for prefix, label in (("reports/", "週報の記事 / Weekly Report"),
+                              ("youtube/", "動画解説 / YouTube Archive")):
+            # Existing video navigation already lists related videos.
+            if current.startswith("youtube/") and prefix == "youtube/":
+                continue
+            links = cards(current, prefix)
+            if links:
+                groups.append(f'<h3>{label}</h3><nav class="video-neighbors">{links}</nav>')
+        panel = ('<section class="panel video-navigation cross-related"><h2>関連する話題 / Related topics</h2>'
+                 + "".join(groups) + "</section>") if groups else ""
+        path = OUTPUT / current
+        page = path.read_text(encoding="utf-8")
+        assert "<!-- NENE-CROSS-RELATED -->" in page, current
+        path.write_text(page.replace("<!-- NENE-CROSS-RELATED -->", panel), encoding="utf-8")
+
+
 def render_pick(entries, scope):
     if not entries:
         return ""
@@ -667,14 +741,10 @@ def build():
             ja_title = html.unescape(titles[index - 1])
             en_title = html.unescape(titles_en[index - 1])
             full_issue = f"{day}.html#post-{index}"
-            nav_links = "".join(
-                f'<a href="{report_article_path(block).removeprefix("reports/")}">{bilingual_titles[i]}</a>'
-                for i, block in enumerate(articles) if i != index - 1
-            )
             individual_pages[individual_path] = template(
                 "report-article", date=day, issue=number, count=1, title=titles[index - 1],
                 title_en=titles_en[index - 1], post=index, article=original_article,
-                full_issue=full_issue, related=nav_links, meteors=meteors,
+                full_issue=full_issue, related="<!-- NENE-CROSS-RELATED -->", meteors=meteors,
                 appearance_controls=appearance_controls, article_tools=article_tools,
                 seo=seo(f"{ja_title} | NENE WEEKLY REPORT",
                         search_description(ja_title, analysis.paragraphs["ja"]), individual_path,
@@ -683,7 +753,7 @@ def build():
                         crumbs=(("週報アーカイブ", "reports/"), (f"第{number}号", f"reports/{day}.html"))),
             )
             articles[index - 1] = original_article.replace(
-                "</article>", f'<p><a class="contents-link-individual" href="{individual_path.removeprefix("reports/")}">個別記事を読む / Read individual article ↗</a></p></article>', 1
+                "</h3>", '</h3>' + f'<a class="post-action contents-link-individual" href="{individual_path.removeprefix("reports/")}" aria-label="個別記事を開く / Open individual article" title="個別記事を開く / Open individual article"><span aria-hidden="true">↗</span></a>', 1
             )
         summary = html.escape(issue["summary"])
         issue_summary_en = html.escape(issue.get("summary_en", ""))
@@ -789,6 +859,7 @@ def build():
     youtube_pages, video_paths, video_urls = build_youtube(
         meteors, appearance_controls, search_entries, x_sources, videos, article_tools
     )
+    build_cross_related(search_entries, x_sources)
     write(OUTPUT, "x-sources.json", json.dumps(x_sources, ensure_ascii=False))
     write(OUTPUT, "report-search.json", json.dumps(search_entries, ensure_ascii=False, separators=(",", ":")))
     sitemap_paths = ["", "reports/"] + youtube_pages + [f"reports/{issue[0]}.html" for issue in issues] + list(individual_pages)
