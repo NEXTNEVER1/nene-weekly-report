@@ -58,3 +58,9 @@ YouTube版は号のJSONに `"youtube_videos": {"X投稿ID": "YouTube動画ID"}` 
 `data/youtube-reviews.json` は動画IDごとのNENEの解説です。各記事の `sections` に小見出しを1〜2つ置き、それぞれに `ja_heading`、`en_heading`、対応する段落配列 `ja` と `en` を入れます。導入を置く場合は `intro.ja` と `intro.en` を使います。各動画は `youtube/#動画ID` で直接参照できます。
 
 解説では、動画の題材になったキャラクターの作品内での役割、商品の仕様や造形、イベントの背景などをNENEの言葉で紹介します。
+
+## 個別記事とSEO
+
+週報の各投稿には X の投稿IDを使用した恒久的な個別URL（`reports/post-ID.html`）が生成されます。従来の号別ページとそのアンカーも利用できます。検索結果、ピックアップ、記事のリンクコピー・QRコードは個別URLを参照します。YouTube Archive の既存の `youtube/VIDEO_ID.html` は変更せず、解説があるページに Article と VideoObject の構造化データを設定します。
+
+ビルド時にすべての記事を sitemap.xml と sitemap.txt に登録します。Google Search Console には公開サイトのプロパティで sitemap.xml を送信してください。検索エンジンの登録・順位は保証されません。

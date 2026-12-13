@@ -1270,11 +1270,11 @@ function setupReport() {
   const posts = [...list.querySelectorAll('article.post')];
   const links = [...contents.querySelectorAll('.post-jump a')];
   if (new URLSearchParams(location.search).get('analysis') === 'en') {
-    const post = posts.find(item => '#' + item.id === location.hash);
+    const post = posts.find(item => '#' + item.id === location.hash) || (posts.length === 1 ? posts[0] : undefined);
     const translation = post?.querySelector('details');
     if (translation) translation.open = true;
   }
-  const starKey = 'nene-stars:' + location.pathname;
+  const starKey = 'nene-stars:' + (document.body.dataset.issueDate ? new URL(document.body.dataset.issueDate + '.html', location.href).pathname : location.pathname);
   const saved = readPreference(starKey, []);
   const stars = new Set(Array.isArray(saved) ? saved : []);
   posts.forEach(addArticleVideos);
@@ -1338,7 +1338,9 @@ function setupReport() {
 
     let resetCopy;
     copy.addEventListener('click', async () => {
-      const url = new URL(location.pathname + '#' + post.id, location.origin).href;
+      const url = post.querySelector('.contents-link-individual')?.href
+        || (document.body.dataset.issueDate ? document.querySelector('link[rel=canonical]').href
+          : new URL(location.pathname + '#' + post.id, location.origin).href);
       try {
         await navigator.clipboard.writeText(url);
         status.textContent = 'コピー済み';

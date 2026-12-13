@@ -64,7 +64,7 @@ def breadcrumb(items):
     }
 
 
-def seo(title, description, path="", *, article=False, description_en="", items=(), image_data=None, video=None):
+def seo(title, description, path="", *, article=False, description_en="", items=(), image_data=None, video=None, article_title=None, alternate_titles=(), crumbs=()):
     url = SITE_URL + path
     image = SITE_URL + "nene-full.webp"
     site_name = "NENE WEEKLY REPORT"
@@ -110,13 +110,14 @@ def seo(title, description, path="", *, article=False, description_en="", items=
     graph = [site]
     if video:
         graph.append(video)
-        graph.append(breadcrumb([home_crumb, ("YouTube Archive", "youtube/"), (video["name"], path)]))
-    elif article:
+    if article:
         graph.extend([
             {
                 "@type": "Article",
                 "@id": url + "#article",
-                "headline": title,
+                "headline": article_title or title,
+                **({"alternativeHeadline": list(alternate_titles)} if alternate_titles else {}),
+                **({"video": {"@id": video["@id"]}} if video else {}),
                 "description": [
                     {"@value": description, "@language": "ja"},
                     {"@value": description_en, "@language": "en"},
@@ -128,8 +129,10 @@ def seo(title, description, path="", *, article=False, description_en="", items=
                 "isPartOf": {"@id": site_id},
                 "inLanguage": ["ja", "en"],
             },
-            breadcrumb([home_crumb, archive_crumb, (title, path)]),
+            breadcrumb([home_crumb, *(crumbs or (archive_crumb,)), (article_title or title, path)]),
         ])
+    elif video:
+        graph.append(breadcrumb([home_crumb, ("YouTube Archive", "youtube/"), (video["name"], path)]))
     elif items:
         graph.extend([
             {
@@ -153,6 +156,17 @@ def seo(title, description, path="", *, article=False, description_en="", items=
                       ensure_ascii=False).replace("<", r"\u003c")
     metadata.append(f'<script type="application/ld+json">{data}</script>')
     return "\n  ".join(metadata)
+
+
+def search_description(title, paragraphs, limit=155):
+    text = next((line for line in paragraphs if line.strip() and not line.startswith("◆")), "")
+    description = title + "。 " + text if text else title
+    description = " ".join(description.split())
+    return description if len(description) <= limit else description[:limit - 1].rstrip() + "…"
+
+
+def report_article_path(block):
+    return "reports/post-" + re.search(r"/status/(\d+)", block)[1] + ".html"
 
 
 def validate_post(post, seen, *, attached_copy=False):
@@ -527,8 +541,8 @@ def build_youtube(meteors, appearance_controls, search_entries, x_sources, video
         date_xml = f"<video:publication_date>{escape(upload_date)}</video:publication_date>" if upload_date else ""
         video_urls.append(
             f"  <url><loc>{SITE_URL}{path}</loc><video:video>"
-            f"<video:thumbnail_loc>{thumbnail}</video:thumbnail_loc><video:title>{escaped_title}</video:title>"
-            f"<video:description>{escape(description)}</video:description>"
+            f"<video:thumbnail_loc>{thumbnail}</video:thumbnail_loc><video:title>{escape(title[:100])}</video:title>"
+            f"<video:description>{escape(description[:2048])}</video:description>"
             f"<video:player_loc>{embed_url}</video:player_loc>{duration_xml}{date_xml}</video:video></url>\n"
         )
         qrcode.make(SITE_URL + path, image_factory=SvgPathImage, border=4).save(qr_directory / f"{video_id}.svg")
@@ -537,7 +551,12 @@ def build_youtube(meteors, appearance_controls, search_entries, x_sources, video
             id=video_id, thumbnail=thumbnail, article_tools=article_tools, posted_on=posted_on,
             youtube=url, bilibili=links, analysis=analysis,
             navigation=video_article_navigation(videos, index, topics, frequencies),
-            seo=seo(f"{title} | NENE WEEKLY REPORT", description, path, image_data=image_data, video=video_object),
+            seo=seo(f"{title} | NENE WEEKLY REPORT",
+                    search_description(title, [description]), path,
+                    article=bool(review), article_title=title,
+                    alternate_titles=(title_en, *titles_zh),
+                    description_en=search_description(title_en, [sections[0]["en"][0]] if review else []),
+                    crumbs=(("YouTube Archive", "youtube/"),), image_data=image_data, video=video_object),
         ))
 
     featured = render_pick(picks, "youtube")
@@ -584,6 +603,7 @@ def build():
     frozen = read_json(DATA / "frozen-001.json")
     issues = []
     search_entries = []
+    individual_pages = {}
     seen_posts = set()
     seen_issues = set()
     supplied_x_sources = {}
@@ -631,8 +651,9 @@ def build():
             analysis = SearchText()
             analysis.feed(articles[index - 1])
             analysis.close()
+            individual_path = report_article_path(articles[index - 1])
             search_entries.append({
-                "date": day, "post": index,
+                "url": individual_path, "date": day, "post": index,
                 "titleJa": html.unescape(titles[index - 1]),
                 "titleEn": html.unescape(titles_en[index - 1]),
                 **analysis.paragraphs,
@@ -642,6 +663,28 @@ def build():
                 opening, f'{opening}\n<h3 class="post-title">{title}</h3>', 1
             ).replace('<h3 class="signature">NENEの分析</h3>',
                       '<h4 class="signature">NENEの分析</h4>', 1)
+            original_article = articles[index - 1]
+            ja_title = html.unescape(titles[index - 1])
+            en_title = html.unescape(titles_en[index - 1])
+            full_issue = f"{day}.html#post-{index}"
+            nav_links = "".join(
+                f'<a href="{report_article_path(block).removeprefix("reports/")}">{bilingual_titles[i]}</a>'
+                for i, block in enumerate(articles) if i != index - 1
+            )
+            individual_pages[individual_path] = template(
+                "report-article", date=day, issue=number, count=1, title=titles[index - 1],
+                title_en=titles_en[index - 1], post=index, article=original_article,
+                full_issue=full_issue, related=nav_links, meteors=meteors,
+                appearance_controls=appearance_controls, article_tools=article_tools,
+                seo=seo(f"{ja_title} | NENE WEEKLY REPORT",
+                        search_description(ja_title, analysis.paragraphs["ja"]), individual_path,
+                        article=True, article_title=ja_title, alternate_titles=(en_title,),
+                        description_en=search_description(en_title, analysis.paragraphs["en"]),
+                        crumbs=(("週報アーカイブ", "reports/"), (f"第{number}号", f"reports/{day}.html"))),
+            )
+            articles[index - 1] = original_article.replace(
+                "</article>", f'<p><a class="contents-link-individual" href="{individual_path.removeprefix("reports/")}">個別記事を読む / Read individual article ↗</a></p></article>', 1
+            )
         summary = html.escape(issue["summary"])
         issue_summary_en = html.escape(issue.get("summary_en", ""))
         issue_title = f"{day} 第{number}号"
@@ -692,7 +735,7 @@ def build():
             summaries[field] = item.get(key) or next(
                 (line for line in entry[lang] if not line.startswith("◆")), ""
             )
-        report_picks.append({"url": f"./reports/{issue_day}.html#post-{post}",
+        report_picks.append({"url": "./" + entry["url"],
                              "title": entry["titleJa"], "titleEn": entry["titleEn"], **summaries})
     home_data = {
         "posts": [html.unescape(title) for title in titles],
@@ -728,9 +771,12 @@ def build():
         write(reports, f"{day}.html", page)
         for index in range(1, count + 1):
             post = f"post-{index}"
-            image = qrcode.make(f"{SITE_URL}reports/{day}.html#{post}",
+            entry = next(e for e in search_entries if e["date"] == day and e["post"] == index)
+            image = qrcode.make(SITE_URL + entry["url"],
                                 image_factory=SvgPathImage, border=4)
             image.save(qr_directory / f"{day}-{post}.svg")
+    for path, page in individual_pages.items():
+        write(OUTPUT, path, page)
     write(OUTPUT, "index.html", home)
     write(reports, "index.html", archive)
     youtube = OUTPUT / "youtube"
@@ -745,9 +791,12 @@ def build():
     )
     write(OUTPUT, "x-sources.json", json.dumps(x_sources, ensure_ascii=False))
     write(OUTPUT, "report-search.json", json.dumps(search_entries, ensure_ascii=False, separators=(",", ":")))
-    sitemap_paths = ["", "reports/"] + youtube_pages + [f"reports/{issue[0]}.html" for issue in issues]
+    sitemap_paths = ["", "reports/"] + youtube_pages + [f"reports/{issue[0]}.html" for issue in issues] + list(individual_pages)
     urls = "".join(f"  <url><loc>{SITE_URL}{path}</loc></url>\n" for path in sitemap_paths)
     write(OUTPUT, "sitemap.txt", "".join(f"{SITE_URL}{path}\n" for path in sitemap_paths + video_paths))
+    write(OUTPUT, "robots.txt", f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}sitemap.xml\n")
+    for verification in ROOT.glob("google*.html"):
+        shutil.copyfile(verification, OUTPUT / verification.name)
     write(OUTPUT, "sitemap.xml",
           '<?xml version="1.0" encoding="UTF-8"?>\n'
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
