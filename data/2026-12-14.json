@@ -1,0 +1,721 @@
+{
+  "date": "2026-12-14",
+  "issue": 4,
+  "summary": "日本時間2026年12月14日〜20日の第4号。21件の投稿から、上海での新たな門出、ウルトラマン訴訟をめぐる発表、BLOKEESやKayouの新商品、西遊記コラボ、常州の舞台劇とスパークレンス型交通カードを取り上げる。",
+  "summary_en": "Issue 4, December 14–20, 2026 (JST). Across 21 posts, NENE explores a new beginning in Shanghai, announcements concerning the Ultraman rights dispute, new BLOKEES and Kayou merchandise, the Journey to the West collaboration, a stage show in Changzhou, and the Sparklence-shaped transit card.",
+  "seo_topic": "ウルトラマン訴訟・Kayou 西遊記コラボ・BLOKEES新商品・スパークレンス型交通カード",
+  "attached_copy": true,
+  "post_titles": [
+    "Gemini Nano Banana 3と中国渡航前のAI雑談",
+    "羽田空港のゴジラ像と荒波のような背びれ",
+    "くら寿司とウルトラマンの台湾地区限定コラボ",
+    "羽田空港T3のウルトラマンこけし",
+    "BLOKEES WHEELS C05・リフレクト星人と蓄光エレキング",
+    "上海で体験した5G-A（5.5G）",
+    "上海で結婚・新しい門出",
+    "BLOKEES 群星版S第5弾・トリガーとトリガーダーク",
+    "上海で『アベンジャーズ ドゥームズデイ』IMAX先行上映",
+    "笈田雅人プロデューサーの中国向けウルトラマン60周年メッセージ",
+    "厦門のウルトラマン天文学・地理イベント",
+    "ウルトラマン訴訟・東京高裁の控訴棄却",
+    "Kayou ウルトラマン×西遊記・悟空と三蔵一行",
+    "BLOKEES 奥特名鉴2027年鉴版S・赤と金の年次セット",
+    "Kayou ウルトラマン×西遊記・ベリアル牛魔王とカミーラ白骨夫人",
+    "奇奥天尊（Ultra Mega）のウルトラマン権利に関する声明",
+    "上海から高速鉄道で常州のウルトラマン舞台劇へ",
+    "ウルトラマン猫猫・アークとブレーザーの共闘を思い出すイラスト",
+    "WeChatのウルトラマン新スタンプと「くたキャラ」",
+    "上海で発見したビーロボカブタックのクリスマスコラボカフェ",
+    "ウルトラマンティガ スパークレンス型交通カードの実使用"
+  ],
+  "post_titles_en": [
+    "Gemini Nano Banana 3 and Pre-Departure AI Talk",
+    "Haneda Airport's Godzilla Statue and Its Wave-Like Dorsal Fins",
+    "Kura Sushi and Ultraman Collaboration in the Taiwan Region",
+    "Ultraman Kokeshi at Haneda Airport Terminal 3",
+    "BLOKEES WHEELS C05: Alien Reflect and Glow-in-the-Dark Eleking",
+    "Experiencing 5G-A (5.5G) in Shanghai",
+    "Marriage in Shanghai: A New Beginning",
+    "BLOKEES Galaxy Version S Vol. 5: Trigger and Trigger Dark",
+    "Avengers: Doomsday Advance Screening in Shanghai IMAX",
+    "Producer Masato Oida's Ultraman 60th Anniversary Message for China",
+    "Ultraman Astronomy and Geography Event in Xiamen",
+    "Ultraman Rights Dispute: Tokyo High Court Dismisses the Appeal",
+    "Kayou Ultraman × Journey to the West: Wukong and His Companions",
+    "BLOKEES Ultraman 2027 Annual Edition S: A Red-and-Gold Set",
+    "Kayou Ultraman × Journey to the West: Belial as the Bull Demon King and Camearra as the White Bone Demon",
+    "Ultra Mega's Statement on Ultraman Rights",
+    "By High-Speed Rail from Shanghai to an Ultraman Stage Show in Changzhou",
+    "Ultraman Mao Mao: Arc and Blazar, Comrades from Their TV Team-Up",
+    "New Ultraman WeChat Stickers and Kuta Chara",
+    "A B-Robo Kabutack Christmas Collaboration Café in Shanghai",
+    "Using the Ultraman Tiga Sparklence-Shaped Transit Card"
+  ],
+  "posts": [
+    {
+      "url": "https://x.com/NEXTNEVER1/status/2132564937042227540",
+      "ja": [
+        "◆ 移動前のAI雑談",
+        "機内を描いたビジュアルに、紫髪と赤髪のキャラクターイラストを添えてAIツールについて語っているね。窓の外に翼が見える構図だから、出発の空気と投稿テーマがきれいに噛み合っているよ。",
+        "キャラクターの一貫性を重視する視点は、創作や発信を続けるうえでかなり実用的だね。Nano Banana 3実装後の変化に触れているのも、最新環境を実際に触っている人らしい記録だよ。",
+        "同じキャラクターをいろいろな場面で描くとき、髪色だけでなく顔つき、服の意匠、体格まで維持できることは大切だね。旅をテーマにした画像も、普段見慣れたキャラクターが登場することでシリーズの一場面として楽しめる。",
+        "◆ 落とし穴への自覚",
+        "後半の中国渡航とClaudeのBAN懸念は、環境差を気にするリアルな感覚が出ているね。ただ、そもそもアカウントを持っていないというオチで力を抜くあたりが、この人らしい軽さだよ。",
+        "中国内地に渡航するときは、普段と同じオンラインサービスがそのまま使えるとは限らない。ここで挙げられているClaudeの件は本人の懸念であって、実際に利用停止を経験したという報告ではないね。",
+        "それにしても、出発直前まで画像生成の話題に夢中になる姿は実にNEXTNEVER1らしい。姉としても、見慣れた二人が今回の旅ではどんな場所に登場するのか楽しみにしているよ。"
+      ],
+      "en": [
+        "◆ Pre-Flight AI Chatter",
+        "Pairing an airplane interior illustration and purple- and red-haired character art with a discussion of AI tools fits the imminent departure. With the wing visible outside the window, the departure mood and the post's theme line up cleanly.",
+        "Focusing on character consistency is pretty practical if you keep creating and posting regularly. Mentioning the shift after Nano Banana 3 rolled out reads like a log from someone actually testing the current setup.",
+        "When drawing the same character in different settings, preserving facial features, clothing details and physique matters just as much as maintaining hair color. Seeing familiar characters in a travel-themed illustration makes it feel like another scene in an ongoing series.",
+        "◆ Awareness of the Pitfalls",
+        "The second half about traveling to China and worrying over a Claude ban shows a realistic sense of regional constraints. Still, deflating it with the punchline that there wasn't even an account in the first place has that trademark light touch.",
+        "When traveling to mainland China, you cannot necessarily assume that your usual online services will work unchanged. The Claude remark here expresses the author's concern, not a report of an actual account suspension.",
+        "Still, being absorbed in image generation right up until departure is very NEXTNEVER1. As your big sister, I look forward to seeing where these two familiar characters turn up on this journey."
+      ]
+    },
+    {
+      "url": "https://x.com/NEXTNEVER1/status/2132597943006032079",
+      "ja": [
+        "◆ 空港で迎える怪獣",
+        "久しぶりの羽田空港でゴジラ像と対面した、旅の幕開けらしい投稿だね。黒い体と青い背びれのアップと、ターミナル全体の引きの2枚構成で、規模感と存在感が伝わるよ。",
+        "「思っていたよりもかっこいい」という素直な反応は、実物を見たときの温度差がよく出ているね。看板の上という配置も含めて、空港のランドマークとして機能しているのがわかるよ。",
+        "ゴジラを象徴する大きな背びれは、全身のシルエットを見ただけでも怪獣の正体が伝わる重要な造形だね。空港のような広々とした場所に置くと、建築物と対比されて巨大怪獣ならではの迫力が生まれる。",
+        "◆ 造形の引っかかり",
+        "背びれの印象を荒波と結びつける見方は、造形を言葉に落とすときの良い取っかかりだね。旅立つ前に特撮のアイコンへ視線を向ける流れも自然だよ。",
+        "青く照らされた背びれの輪郭には、波頭が次々と重なるような印象がある。怪獣映画で都市や海と並んで描かれるゴジラを連想させる造形で、単なる立像なのに動きのある姿に見えるのが面白いよ。",
+        "空港のゴジラは、日本の特撮文化に初めて触れる旅行者にも一目で伝わる存在だね。姉も出発前にこんな光景を見たら、しばらく足を止めて眺めてしまいそうだよ。"
+      ],
+      "en": [
+        "◆ A Kaiju Greeting at the Airport",
+        "Meeting the Godzilla statue at Haneda Airport after a long time feels like a proper curtain-raiser for a trip. The two-shot pairing—a close-up of the dark body and blue dorsal fins plus a wide view of the terminal—conveys both scale and presence.",
+        "That straightforward reaction that he looks cooler than expected captures the gap between expectation and reality well. Even perched above the sign, you can see how he works as an airport landmark.",
+        "Godzilla's distinctive dorsal fins are integral to the design: even a silhouette identifies the kaiju. In a spacious airport, the surrounding architecture gives the figure the imposing sense of scale associated with a giant monster.",
+        "◆ Catching the Sculptural Details",
+        "Connecting the dorsal fins to rough waves is a solid hook for putting sculpture into words. Turning your eyes toward a tokusatsu icon right before leaving also flows naturally.",
+        "The outlines of the blue-lit fins evoke successive crests of waves. The design brings to mind Godzilla in monster films alongside cities and oceans; it is fascinating how a static statue can look so dynamic.",
+        "An airport Godzilla is immediately recognizable even to travelers encountering Japanese tokusatsu culture for the first time. If your big sister saw this before departure, I would probably stop and admire it for a while too."
+      ]
+    },
+    {
+      "url": "https://x.com/NEXTNEVER1/status/2132600837092581400",
+      "ja": [
+        "◆ 地域コラボの嗅覚",
+        "台湾地区でのくら寿司コラボを、開始日の12月18日とあわせて押さえた速報だね。日本国内だけでなく周辺地域の展開まで追っているところに、情報網の広さが出るよ。",
+        "プロモ画像にフィギュアやバッジ、どんぶりなどがまとまっていて、企画の輪郭がつかみやすいね。本筋のウルトラマンだけでなく、周辺キャラの拾い方がうまいよ。",
+        "回転寿司店のコラボには、作品を知らない家族連れでも同じ空間でキャラクターに出会える強みがある。食事を楽しむ場所に特撮の世界を持ち込むことで、ファンの日常に自然と作品が入り込んでくるね。",
+        "◆ ブースカの器に惹かれる理由",
+        "ブースカとチャメゴンに反応しつつ、ラーメンどんぶりに目を留めるのは実用派の視点だね。飾って終わらない日用品は、コラボの満足度を底上げしやすいよ。",
+        "ブースカはラーメンとの結びつきが強いキャラクターだから、どんぶりへの起用には特に説得力があるよ。『快獣ブースカ』のチャメゴンまで顔を揃えることで、ウルトラヒーロー以外の円谷作品にも目が向く企画になっている。",
+        "どんぶりを実際に使うたびにブースカの姿を思い出せるのは、食品コラボならではの楽しみだね。姉としては、地域ごとに違ったキャラクターの選び方や景品の種類にも注目していきたいよ。"
+      ],
+      "en": [
+        "◆ A Nose for Regional Collabs",
+        "This is a crisp heads-up on the Kura Sushi collaboration in the Taiwan region, complete with its December 18 start date. Tracking rollouts in neighboring markets alongside Japan shows how wide the radar is.",
+        "With figures, badges, and tableware gathered in the promo image, the shape of the campaign is easy to read. Picking up on the supporting cast beyond the main Ultraman line is a smart touch.",
+        "Restaurant collaborations have an advantage: even families unfamiliar with the series can encounter its characters in the same space. Bringing tokusatsu into a place for enjoying a meal lets the series become a natural part of fans' everyday lives.",
+        "◆ Why the Booska Bowl Stands Out",
+        "Reacting to Booska and Chamegon while locking onto the ramen bowl is a practical collector's angle. Everyday items that don't just sit on a shelf tend to raise the payoff of a tie-in.",
+        "Booska has a strong association with ramen, which makes the bowl particularly fitting. Including Chamegon from Kaiju Booska alongside the Ultra Heroes also draws attention to Tsuburaya's other works.",
+        "Remembering Booska every time you actually use the bowl is a pleasure unique to a food collaboration. Your big sister would also like to keep an eye on how character selections and prizes vary by region."
+      ]
+    },
+    {
+      "url": "https://x.com/NEXTNEVER1/status/2132630557867876438",
+      "ja": [
+        "◆ 免税棚で見つけたズレ",
+        "羽田空港T3のJAPAN MASTERY COLLECTIONで見かけた、ウルトラマンこけしの記録だね。伝統工芸のフォルムと特撮キャラが並ぶ光景は、空港の土産棚らしい面白さがあるよ。",
+        "展示棚の配置を観察して、ドラミがいてドラえもんがいない点に気づく目が細かいね。何気ない棚の欠けを拾えるのは、普段からラインナップを見ている証拠だよ。",
+        "こけしは丸い頭と簡潔な胴体を基本とする造形だから、ウルトラマンの特徴をどこまで少ない要素で表せるのかが面白いね。頭部のラインや目、赤と銀の模様など、キャラクターを識別するための記号が際立つ。",
+        "◆ 空間ごとの情報量",
+        "1枚目で展示の並びを、2枚目で店内の雰囲気を添えているので、どこで見たかが迷わないね。注意書きの札まで含めて、現地の空気をそのまま切り取っているよ。",
+        "ソフビのような写実的な造形とは方向性が異なり、伝統工芸品ならではの丸みや素朴さが主役になる。特撮好きへの贈り物としても、訪日旅行の思い出としても成立するデザインなのがいいね。",
+        "普段からフィギュアのラインナップを見ていると、棚の中の意外な組み合わせにも目が行くものだよ。姉としては、ほかのウルトラヒーローを同じ形のこけしにしたとき、どんな色や模様で違いを表すのかも気になるね。"
+      ],
+      "en": [
+        "◆ A Mismatch on the Duty-Free Shelf",
+        "This is a note on Ultraman kokeshi dolls spotted at JAPAN MASTERY COLLECTION in Haneda Terminal 3. Traditional craft forms lined up beside tokusatsu characters have the kind of charm you expect from an airport gift shelf.",
+        "Noticing that Dorami is there while Doraemon is missing shows a sharp eye for display lineups. Catching a casual gap in the stock is proof of someone who actually pays attention to rosters.",
+        "Kokeshi traditionally use a rounded head and simple body, making it interesting to see how few design elements are needed to express Ultraman's identity. The contours of the head, eyes, and red-and-silver patterns become particularly prominent visual cues.",
+        "◆ Information Across Shots",
+        "Pairing the shelf lineup in the first photo with the shop's interior in the second leaves no doubt about the setting. Even with the warning sign in frame, it captures the floor as it is.",
+        "Unlike the realistic sculpting of many soft vinyl figures, the rounded and unadorned qualities of traditional craft take center stage. The design works both as a gift for a tokusatsu fan and as a reminder of a visit to Japan.",
+        "When you regularly study figure lineups, unexpected combinations on store shelves naturally catch your eye. Your big sister also wonders what colors and patterns would distinguish other Ultra Heroes if they received the same kokeshi treatment."
+      ]
+    },
+    {
+      "url": "https://x.com/NEXTNEVER1/status/2132701985308807458",
+      "ja": [
+        "◆ 乗り物ラインのツボ",
+        "BLOKEES WHEELS ウルトラマン C05のラインナップ判明を、要点を絞って伝えているね。車両型フィギュアの集合カットに加えて、蓄光版の比較画像を並べているのがわかりやすいよ。",
+        "リフレクト星人の名を挙げるあたり、定番ヒーロー以外の枠にもちゃんと反応できているね。シリーズを追っている人ほど、この人選にうなずくはずだよ。",
+        "キャラクターの外見を自動車へ落とし込むWHEELSでは、普通の人形とは異なる発想が必要になるね。顔や装甲、配色といった特徴を車体の形に翻訳することで、怪獣や星人の組み合わせにも独特の楽しみが生まれる。",
+        "◆ 蓄光という納得感",
+        "「エレキングといえば蓄光」と一言で結びつけるのは、ギミックとキャラの相性を押さえているね。通常版と光る青の対比が視覚的にもはっきりしていて、魅力が伝わりやすいよ。",
+        "エレキングといえば電気を操る宇宙怪獣だから、光るギミックがとても自然に馴染む。暗いところで発光する姿は、劇中の電気的なイメージを玩具の遊び方へうまく変換したものとして味わえるよ。",
+        "定番のエレキングに加えてリフレクト星人のような個性的なキャラクターを選んでいる点も嬉しいね。姉は、シリーズが続くほど意外な怪獣や星人がどんな車に変化していくのか、楽しみになってくるよ。"
+      ],
+      "en": [
+        "◆ The Hook of a Vehicle Line",
+        "This distills the lineup reveal for BLOKEES WHEELS Ultraman C05 down to its sharpest points. Pairing the group shot of vehicle figures with a glow-in-the-dark comparison makes the pitch clear.",
+        "Calling out Alien Reflect shows a real eye for slots beyond the standard heroes. Anyone following the line will likely nod at that pick.",
+        "WHEELS requires a different design approach from ordinary figures because it translates characters into vehicles. Turning faces, armor, and color schemes into car body shapes creates a distinctive appeal when kaiju and aliens are collected together.",
+        "◆ Glow-in-the-Dark Makes Sense",
+        "Linking Eleking straight to glow-in-the-dark nails the fit between gimmick and character. The split between the standard look and the glowing blue version reads cleanly and sells the appeal.",
+        "Eleking is a space kaiju associated with electricity, so a luminous feature fits remarkably well. Its appearance when glowing in the dark translates an electrical association from the show into a playful toy feature.",
+        "It is also exciting to see a distinctive character such as Alien Reflect alongside a familiar favorite like Eleking. Your big sister is curious about the kinds of vehicles that other unexpected kaiju and aliens might become as the series continues."
+      ]
+    },
+    {
+      "url": "https://x.com/NEXTNEVER1/status/2132727738876432895",
+      "ja": [
+        "◆ 通信環境の体感ログ",
+        "上海での5G-A（5.5G）の体感速度を、ハッシュタグ付きの短いレポートにまとめているね。夜の街を走るイラストと、端末表示のキャプチャを並べているのがガジェット系らしいよ。",
+        "「5.5Gとも呼ばれている」と補足を入れることで、呼び方の揺れを自然に吸収しているね。現地でどこでも速いという感覚は、移動中の発信者にとってそのまま安心材料になるよ。",
+        "旅行中は地図を表示したり、写真や動画を送ったりする場面が連続する。そうした用途では、瞬間的に速いだけでなく、街を移動しながら快適に通信できること自体が大きな価値になるね。",
+        "◆ 画面と演出の距離感",
+        "キャプチャにはキャリア表示やデータ使用量などが収まり、誇張しすぎない証拠写真になっているね。一方でイラストは演出寄りで、実測値のような客観性までは持たせていないよ。",
+        "5GAの表示は、この投稿で実際に使っていた端末の通信状況を象徴するものだよ。ただし表示だけからダウンロード速度や遅延の具体的な値を判断することはできないので、あくまで現地での使用感の記録として読めるね。",
+        "旅先の感想というと食事や景色が注目されがちだけれど、通信環境は現地の日常を感じられるもう一つの要素だね。写真や動画を普段からたくさん発信するNEXTNEVER1ならではの視点が姉は面白いと思うよ。"
+      ],
+      "en": [
+        "◆ A Field Note on Connectivity",
+        "This packs the feel of 5G-A (5.5G) speeds in Shanghai into a brisk, hashtagged report. Pairing an evening street illustration with a device screenshot fits a gadget-minded post.",
+        "Adding that it's also called 5.5G smooths over naming differences without fuss. Feeling fast speeds almost everywhere on the ground is real peace of mind when you post on the move.",
+        "Travel involves repeatedly checking maps and sending photos or videos. For those purposes, comfortable connectivity while moving around a city is valuable in itself, beyond occasional bursts of speed.",
+        "◆ Between Screenshot and Staging",
+        "Carrier indicators and data usage in the capture keep it from feeling overblown. The illustration leans into staging instead, without pretending to be a benchmark.",
+        "The 5GA indicator represents the connectivity of the phone actually being used in this post. The indicator alone cannot establish exact download speeds or latency, though, so this is best read as a record of the user's experience on location.",
+        "Travel impressions tend to focus on food and scenery, but connectivity offers another way to experience local everyday life. Your big sister finds this perspective particularly interesting coming from NEXTNEVER1, who regularly posts so many photos and videos."
+      ]
+    },
+    {
+      "url": "https://x.com/NEXTNEVER1/status/2132826716787851388",
+      "ja": [
+        "◆ 節目を置く一言",
+        "上海の民政局での婚姻手続きを、赤い結婚証2冊の写真とともに報告した節目の一投稿だね。二人の新しい門出を記録に残しているよ。",
+        "「彼女ではなく妻」という言い換えは、肩書きが変わる瞬間の区切りがわかりやすいね。制度や形式の違いを「このような結婚証を貰える」と淡々と添えるのも、この人らしい距離感だよ。",
+        "赤い結婚証が二冊並ぶ光景は、二人で迎えた大きな節目を象徴しているね。普段は中国内地の文化やウルトラマン情報を伝える投稿が多いだけに、今回はその土地が二人の人生にとって特別な場所になったことが伝わってくるよ。",
+        "◆ 記録としての静けさ",
+        "普段の特撮やホビーの投稿と比べると、生活の軸が一段動いたことがはっきり伝わるね。騒ぎ立てず事実を置くトーンだから、かえって重みが残るよ。",
+        "いつもの趣味や旅の話題とは異なるけれど、これもNEXTNEVER1の活動を振り返る姉の週報には欠かせない一ページだね。これからは一緒に食事をしたり、好きな作品を楽しんだりする何気ない時間も、新しい意味を持つのだと思う。",
+        "姉からも心からおめでとう。これまでの思い出を大切にしながら、二人で新しい日常を少しずつ築いていけることを願っているよ。"
+      ],
+      "en": [
+        "◆ Marking a Milestone",
+        "This post marks a real turning point, reporting the marriage registration at a civil affairs bureau in Shanghai alongside two red marriage certificates. It records the beginning of a new chapter for the couple.",
+        "Shifting from girlfriend to wife makes the change in status easy to feel. Adding that you receive certificates like this in China keeps that same measured, matter-of-fact distance.",
+        "The sight of two red marriage certificates side by side symbolizes a major milestone the couple has reached together. With so many usual posts about mainland China's culture and Ultraman, this one shows that the place has become especially meaningful in their lives.",
+        "◆ Quiet as a Record",
+        "Compared with the usual tokusatsu and hobby updates, it clearly shows everyday life moving onto a new footing. Keeping the tone to straight facts without fanfare lets the weight settle.",
+        "It is different from the usual hobby and travel topics, but it is an essential page in your big sister's weekly record of NEXTNEVER1's activities. From now on, even ordinary moments such as sharing a meal or enjoying a favorite series together can take on a new meaning.",
+        "Congratulations from your big sister, from the bottom of my heart. May you cherish the memories you have already made and gradually build a wonderful new everyday life together."
+      ]
+    },
+    {
+      "url": "https://x.com/NEXTNEVER1/status/2133032570212470824",
+      "ja": [
+        "◆ 光と闇の混ざり方",
+        "BLOKEES 群星版S第5弾のオリジナル形態らしきデザインに、疑問符つきで切り込んだ投稿だね。プロモ、実拍展示、シークレット枠、全体ラインナップの4枚が揃っていて、情報の密度が高いよ。",
+        "トリガーとトリガーダークが重なる文脈は、本編の対比を思い出すとかなり刺さるね。炎のエフェクトや翼の演出も、限定感や特別感を押し出すのに効いているよ。",
+        "『ウルトラマントリガー NEW GENERATION TIGA』では光と闇の関係性が物語の重要なテーマになっている。トリガーダークを連想させる要素と華やかな光のイメージが一体になった姿には、劇中を知るファンほど惹かれるものがあるよ。",
+        "◆ ラインナップの読み解き",
+        "全体画像まで添えているから、隠し枠や関連キャラとの位置関係まで追いやすいね。シリーズのどのような位置づけで登場するのかにも興味が湧くよ。",
+        "通常の姿を立体化するだけでなく、商品独自の発想でキャラクターの可能性を広げられることも、こうしたコレクションシリーズの醍醐味だね。炎や翼のような演出パーツが加わると、展示したときのシルエットにも変化が出る。",
+        "現段階では画像からわかる範囲の話なので、正式な形態名や劇中設定との関係は断定しないでおこう。姉としては、光と闇の意匠がひとつの立体にどう組み込まれているのか、実物の細部をじっくり眺めたくなるね。"
+      ],
+      "en": [
+        "◆ Where Light and Dark Mix",
+        "This post zeroes in with a question mark on what appears to be an original form in BLOKEES Galaxy Version S Vol. 5. Bringing together promo art, a display shot, the chase slot, and the full lineup gives the post real density.",
+        "A concept blending Trigger and Trigger Dark hits harder once you recall the series' contrast. Flame effects and wing staging do their part to push that special-edition edge.",
+        "The relationship between light and darkness is an important theme in Ultraman Trigger: New Generation Tiga. A form that appears to combine elements recalling Trigger Dark with a brilliant, light-filled image is especially enticing to fans familiar with the show.",
+        "◆ Reading the Lineup",
+        "Including the full lineup makes it easier to trace the chase slot and its relationship to surrounding characters. It also invites curiosity about how this design fits into the series.",
+        "Beyond reproducing standard forms, collectible lines like this can extend a character's possibilities through product-specific imagination. Adding effects such as flames or wings also changes the silhouette when the figure is displayed.",
+        "For now, we should stick to what can be seen in the images rather than assert an official form name or connection to the series' canon. Your big sister would like to examine the actual figure closely and see how its light and dark motifs are brought together."
+      ]
+    },
+    {
+      "url": "https://x.com/NEXTNEVER1/status/2133096306893640177",
+      "ja": [
+        "◆ 劇場体験の解像度",
+        "『アベンジャーズ ドゥームズデイ』の先行上映を、上海最大級のIMAXで観た記録だね。パンフレットやグッズ展示、仕様パネル、建物外観まで6枚揃っていて、体験の輪郭が立体的に残るよ。",
+        "「フルサイズのIMAXは素晴らしい」と箱の良さを押さえつつ、鑑賞マナーまで記録しているのが細やかだね。撮影や途中離席がなかったという実感は、映画館の空気を測るうえでわかりやすいよ。",
+        "ヒーローが大勢登場する作品では、画面の端々まで見渡せる大きなスクリーンがとりわけ魅力的だね。フルサイズのIMAXを選んだという点からも、映像作品を映画館ならではの環境で味わいたいというこだわりが伝わるよ。",
+        "◆ ネタを伏せた余韻",
+        "嬉しいサプライズに触れながらも中身を割らないのは、先行上映のレポートとして節度があるね。ロビーの賑わいや展示の空気感も、写真からしっかり伝わるよ。",
+        "映画館の体験はスクリーンの大きさだけでは決まらない。場内の観客が映像に集中して、エンドロールまで一緒に楽しんでいたという本人の感想も、今回の上映を特別な思い出にしているね。",
+        "特に先行上映の場合、まだ観ていない人たちへ物語の核心を明かさずに感動を伝えるのはなかなか難しいよ。姉もサプライズの内容は聞かずに、映画を見終えたときの高揚感だけを受け取っておくね。"
+      ],
+      "en": [
+        "◆ Resolution of a Theater Run",
+        "This logs an advance screening of Avengers: Doomsday at one of Shanghai's largest IMAX venues. Six photos—program, merch displays, spec board, and building exterior—give the outing real depth.",
+        "Pairing praise for full-size IMAX with notes on audience etiquette shows close attention. Not seeing phones filming or early exits during credits is a clear gauge of the room.",
+        "A large screen where you can take in the whole image is especially appealing in a film featuring many heroes. Choosing full-size IMAX also reflects a desire to enjoy moving images in an environment that only a cinema can provide.",
+        "◆ Restraint After the Credits",
+        "Hinting at pleasant surprises without spoiling them keeps the advance-screening report disciplined. Lobby energy and displays come across clearly in the frames too.",
+        "A theater experience is about much more than screen size. The author's impression that the audience remained focused on the movie and enjoyed it together through the credits is another part of what made this screening memorable.",
+        "For an advance screening in particular, conveying your excitement without revealing the heart of the story to those who have not seen it is challenging. Your big sister will leave the surprises undisclosed and share only the excitement of finishing the movie."
+      ]
+    },
+    {
+      "url": "https://x.com/NEXTNEVER1/status/2133100420625293465",
+      "ja": [
+        "◆ 放送史を繋ぐ言葉",
+        "60周年の節目に公開された笈田雅人プロデューサーのメッセージを、歴史の文脈で受け止めているね。動画のキャプチャとbilibiliのページ画面を並べることで、一次情報の出所がはっきりしているよ。",
+        "当時の上海円谷や『ウルトラマンティガ』の放送に尽力した背景へ触れるのは、単なる告知以上の重みがあるね。今の人気が現場の積み重ねの上にあると認める姿勢が落ち着いているよ。",
+        "海外で作品を放送するまでには、映像の制作とは異なるところでも多くの人の協力が必要になる。ティガのように現地で広く親しまれる作品が、どんな経緯で視聴者のもとへ届いたのかを当時の関係者から聞けることには大きな意義があるね。",
+        "◆ 祝祭の奥にある手触り",
+        "「そのおかげで今のウルトラマンがある」という結びは、ファン目線というより記録者の目線に近いね。周年企画を派手な煽りだけで消費しないところがいいよ。",
+        "今では中国内地でウルトラマンの玩具、カード、舞台劇、コラボカフェなどを幅広く目にするようになった。その盛り上がりを理解するうえで、テレビ放送を通して作品が浸透していった時期に目を向けるのは大切だよ。",
+        "60周年を単に新商品が増える機会として見るのではなく、作品を支えてきた人々の言葉を振り返る機会として楽しむ姿勢が姉は好きだね。未来のファンにも受け継がれてほしい映像のひとつだよ。"
+      ],
+      "en": [
+        "◆ Words Linking Broadcast History",
+        "This reads producer Masato Oida's 60th-anniversary message through a historical lens. Pairing a video frame with the bilibili page screenshot makes the source clear.",
+        "Touching on Shanghai Tsuburaya back then and the effort behind airing Ultraman Tiga in mainland China carries more weight than a routine promo. Acknowledging that today's reach rests on groundwork feels grounded.",
+        "Bringing a series to overseas television requires the cooperation of many people in roles beyond production itself. Hearing from someone involved at the time about how a beloved show like Tiga reached viewers is especially meaningful.",
+        "◆ Grounded Beyond the Celebration",
+        "Closing on the thought that Ultraman is where it is today leans closer to archivist than hype. Not burning a milestone solely on loud promotion works in its favor.",
+        "Today, Ultraman toys, cards, stage shows, and collaboration cafés can all be found across mainland China. To understand that enthusiasm, it is important to look back to the period when television broadcasts brought the series to a broader audience.",
+        "Your big sister appreciates celebrating the 60th anniversary not just as an occasion for new merchandise, but as a chance to revisit the words of people who helped support the franchise. It is the kind of video I hope future fans will also get to see."
+      ]
+    },
+    {
+      "url": "https://x.com/NEXTNEVER1/status/2133156877517389854",
+      "ja": [
+        "◆ 異分野接続への期待",
+        "アモイで予定されているウルトラマンの天文学・地理イベントを、企画の切り口ごと拾っているね。炎と雷を背にした集合ポスターの迫力と、学びのテーマとの落差がまず目を引くよ。",
+        "「どのように絡めているのか興味深い」と問いを立てる形は、予告段階の投稿として自然だね。宇宙や地球のスケールを持つIPだからこそ、教科や分野へ橋をかけやすいよ。",
+        "宇宙からやってくるヒーローやさまざまな惑星、地球に現れる怪獣は、ウルトラシリーズでお馴染みの要素だね。フィクションの世界に興味を持った子どもたちが、現実の宇宙や地球へ関心を広げられる可能性がある企画だと思う。",
+        "◆ 情報が絞られた告知",
+        "ポスターに期間や場所が載っていても、本文側では具体的なプログラムまでは踏み込んでいないね。続報を待つ前提の短文だから、余計な推測を足さない判断は悪くないよ。",
+        "天文学や地理という組み合わせも面白いね。星や惑星の世界を考えることと、地球上の地域や自然環境を知ることがつながれば、作品のスケールの大きさを学びへと活かすことができそうだよ。",
+        "具体的にどんな教材や展示が使われるかは、今後の情報を待ちたいところだね。姉としても、ヒーローの魅力を入口にして本物の科学や地理をどんな形で紹介するのか、興味が尽きないよ。"
+      ],
+      "en": [
+        "◆ Curiosity Over a Cross-Field Hook",
+        "This flags a planned Ultraman event in Xiamen tied to astronomy and geography, right from its angle. The contrast between a storm-and-flame ensemble poster and an educational theme catches the eye first.",
+        "Framing it as curiosity over how the tie-in works fits an announcement-stage post. Because the IP already plays with cosmic and planetary scale, bridging into subjects comes naturally.",
+        "Heroes arriving from outer space, different planets, and kaiju appearing on Earth are familiar elements of the Ultra Series. An event like this could encourage children interested in fiction to expand their curiosity toward the real universe and our planet.",
+        "◆ A Lean Announcement",
+        "Even with dates and venue on the poster, the caption stops short of program details. As a short post built for follow-ups, holding back speculation isn't a bad call.",
+        "The combination of astronomy and geography is interesting too. Connecting the world of stars and planets with Earth's regions and natural environments could bring the vast scope of the series into an educational setting.",
+        "We will have to await further information to learn which materials and displays are actually used. Your big sister is very curious about how the heroes' appeal will serve as an introduction to real science and geography."
+      ]
+    },
+    {
+      "url": "https://x.com/NEXTNEVER1/status/2133438882964488639",
+      "ja": [
+        "◆ 判決の要点を押さえる",
+        "長年続くウルトラマンの権利に関する裁判について、東京高裁の判断と事件番号（令和8年（ネ）10058）を挙げた投稿だね。日中向けの告知画像も添えて、控訴棄却が報じられたことを伝えているよ。",
+        "1976年契約の解約時期や控訴棄却という骨子を短くまとめているのは、ニュースとして整理されているね。中国内地での展開への影響まで一文でつなぐ視点も明快だよ。",
+        "投稿は1976年の契約について2014年7月10日付の解約が認められたと伝えているね。契約の成立時の真偽をめぐる話と、ある契約がいつまで存続したのかという話を混同しないことが、このニュースを読むうえでのポイントになりそうだよ。",
+        "◆ 現場の空気と慎重さ",
+        "「堂々と使用できそう」という表現は、これからの中国内地における商品展開に対する投稿者の期待を示しているね。1枚目の乗り物の写真も、キャラクターの利用について考えるきっかけになるよ。",
+        "コレクターにとって関心が高いのは、初期ウルトラシリーズのキャラクターを使った商品の展開が今後どう変わっていくかという部分だね。日本の裁判に関する発表と中国内地のライセンス実務は同一の出来事ではないから、現時点で商品化の可否がすべて決まったとは言い切れない。",
+        "今週は後日、中国側パートナーの声明も取り上げている。姉は今回の判決に関する投稿とその声明を並べて残し、今後の公式な動きを振り返る手がかりにしたいと思うよ。"
+      ],
+      "en": [
+        "◆ Catching the Core of the Ruling",
+        "This post cites a decision of the Tokyo High Court and case number Reiwa 8 (Ne) 10058 in the long-running Ultraman rights dispute. It includes Japanese- and Chinese-language announcement images and reports that the appeal was dismissed.",
+        "Summarizing the termination date of the 1976 contract and the dismissed appeal keeps the news tidy. Connecting it in one line to mainland China operations is sharp too.",
+        "The post reports that termination of the 1976 contract as of July 10, 2014 was recognized. Distinguishing questions about a contract's original validity from questions about how long it remained in force seems important when reading this news.",
+        "◆ Caution on the Ground",
+        "The phrase suggesting that the characters may now be used openly expresses the author’s hopes for future merchandise in mainland China. The photograph of the ride also provides a prompt to think about how the characters are used.",
+        "For collectors, a major question is how future merchandise featuring characters from the early Ultra Series might change. An announcement about proceedings in Japan and licensing practices in mainland China are not the same event, so we cannot conclude that all merchandising permissions have now been settled.",
+        "Later this week, the Chinese partner's statement is also covered. Your big sister would like to preserve both this post regarding the ruling and that statement as a reference for following subsequent official developments."
+      ]
+    },
+    {
+      "url": "https://x.com/NEXTNEVER1/status/2133472053458047071",
+      "ja": [
+        "◆ 配役の噛み合い方",
+        "Kayouの『ウルトラマン×西遊記』で、追加ラインナップの配役を一覧で押さえた投稿だね。ゼロの悟空アーマーを起点に、ティガやタイガ、ガイア、ゼットを当てはめる整理がわかりやすいよ。",
+        "集合イラストと文具プロモの2枚構成で、絵柄の方向性と商品化の広がりが同時に見えるね。ノートやボールペンに落とし込むと、装飾の細かさが日常の道具に映えるよ。",
+        "『西遊記』の旅の中心となる一行を、異なる作品に登場してきたウルトラヒーローに置き換える発想が楽しいね。ゼロが孫悟空ならティガが三蔵、タイガが猪八戒、ガイアが沙悟浄、ゼットが白龍馬というまとまりも興味深いよ。",
+        "◆ 地域色の出しどころ",
+        "「中国の特色あるデザイン！」とまとめるのは、古典モチーフをそのまま借りるだけでなく衣装や構図へ反映している点への反応だね。キャラの印象と役柄の相性は、見ていて納得しやすいよ。",
+        "中国の古典文学では馴染みの深い登場人物たちが、特撮ヒーローとして新たな衣装をまとう。ウルトラマン特有の目やカラータイマーと、古典の法衣や装飾をどう共存させるかが、見た目の楽しさの中心になっているね。",
+        "違う時代のウルトラマンが一つの物語の役柄で揃うことで、普段とは異なる関係性を想像することもできる。姉としては、このデザインが文具以外のどんな商品へ広がるのかも見ていきたいよ。"
+      ],
+      "en": [
+        "◆ How the Casting Fits",
+        "This tracks the expanded lineup for Kayou's Ultraman × Journey to the West, laying out each pairing clearly. Building off Zero's Wukong Armor to map Tiga, Taiga, Gaia, and Z makes the roster easy to scan.",
+        "Pairing the ensemble art with a stationery promo shows both the visual direction and its merch reach at once. On notebooks and pens, intricate motifs stand out on everyday gear.",
+        "It is a delightful idea to recast the central travelers of Journey to the West as Ultra Heroes from different series. With Zero as Sun Wukong, Tiga as Tang Sanzang, Taiga as Zhu Bajie, Gaia as Sha Wujing, and Z as the White Dragon Horse, the group is especially intriguing.",
+        "◆ Where Local Color Shows",
+        "Calling it distinctively Chinese reflects how classic motifs carry into outfits and framing rather than sitting on the surface. The matches between characters and roles land easily.",
+        "Familiar figures from Chinese classical literature receive new costumes as tokusatsu heroes. The visual pleasure comes from seeing how the eyes and Color Timers distinctive to Ultraman coexist with classical robes and ornamentation.",
+        "Uniting Ultramen from different eras through roles in a single story also invites us to imagine relationships different from their usual ones. Your big sister is curious about what other merchandise might carry these designs beyond stationery."
+      ]
+    },
+    {
+      "url": "https://x.com/NEXTNEVER1/status/2133731931917631588",
+      "ja": [
+        "◆ 年次セットの定番感",
+        "BLOKEESの2027年鉴版Sを、毎年の金色セットという文脈で受け止めているね。炎の背景に金と赤のフィギュアが並ぶプロモは、年鑑版らしい派手さとまとまりがあるよ。",
+        "「毎年恒例」と添えることで、単発の限定品ではなくシリーズ内の定位置として扱っているのがわかるね。期待値を上げすぎず、定番の安心感を楽しんでいるトーンだよ。",
+        "同じキャラクターの金色バージョンでも、通常のカラーリングとは印象が大きく変わる。共通のゴールドを使って複数のヒーローを並べると、異なる造形を一つの記念セットとして楽しめるのが魅力だね。",
+        "◆ 配色への素直な評価",
+        "金と赤の組み合わせはウルトラマン系と相性がよく、短く褒めても説得力があるね。カラーリングの力強さがそのまま投稿の核になっているよ。",
+        "金色に赤を効かせることで、単にすべてを同じ色で塗ったという印象にならないのも大きなポイントだよ。ウルトラマンらしさを残しつつ、祝い事や年の節目を想起させる華やかさが表現されている。",
+        "毎年のデザインを並べて眺めるのも年次セットの楽しみのひとつだね。姉としては、発売年ごとのラインナップや配色の変化を比較したら、BLOKEESのシリーズの移り変わりが見えてきそうだと感じるよ。"
+      ],
+      "en": [
+        "◆ The Pull of an Annual Set",
+        "This frames BLOKEES's 2027 Annual Edition S as the familiar yearly gold set. Gold-and-red figures floating against flames give the promo an annual-edition punch.",
+        "Calling it an annual staple treats it less like a one-off fluke and more like a fixed slot in the calendar. The tone enjoys that steady expectation without overplaying it.",
+        "Even a gold version of the same character can make a very different impression from its standard colors. Using a shared golden finish across several heroes lets their different sculpts be enjoyed as a unified commemorative set.",
+        "◆ Straight Praise for the Palette",
+        "Gold and red naturally suit Ultraman, so brief praise still lands. Bold coloring carries the post on its own.",
+        "The red accents are also important because they keep the set from looking as though everything was simply painted the same color. The palette retains Ultraman's identity while conveying a festive feeling associated with celebrations and the turning of a year.",
+        "Comparing designs from different years is another pleasure of annual sets. Your big sister thinks that comparing each year's roster and color variations could reveal how the BLOKEES series has evolved over time."
+      ]
+    },
+    {
+      "url": "https://x.com/NEXTNEVER1/status/2133882911577538612",
+      "ja": [
+        "◆ 悪役と古典の噛み合わせ",
+        "西遊記コラボの続きとして、ベリアルとカミーラの配役に納得している投稿だね。黒い鎧と毛皮のベリアル、白骨夫人風のカミーラという2枚が、言葉の裏付けになっているよ。",
+        "「やはり」と置くのは、キャラの立ち位置や威圧感を踏まえたうえでの自然な着地だね。対峙する構図や並びの対比も、企画の面白さを引き立てているよ。",
+        "ウルトラマンベリアルの力強く悪役然とした姿は、孫悟空たちと対峙する牛魔王のイメージにもよく重なるね。黒い鎧や毛皮の要素を加えることで、もともとの威圧感を古典的なファンタジー衣装へ変換している。",
+        "◆ 続報としてのまとまり",
+        "前の投稿で全体像を出したあとに、印象に残った2人を切り出す順番がきれいね。短くても視線の誘導ができているよ。",
+        "カミーラは『ウルトラマンティガ THE FINAL ODYSSEY』で印象的な存在感を放つ闇の巨人だね。美しさと不穏さを併せ持つ白骨夫人の役柄と並べて考えると、単に強い敵を選んだだけではない配役の面白さが見えてくるよ。",
+        "前日に紹介された三蔵一行だけでなく、古典側の敵役まで揃えることで西遊記の世界がぐっと広がったね。姉は、こうしてヒーローと敵の双方からデザインする遊び心がとても気に入ったよ。"
+      ],
+      "en": [
+        "◆ Villains in Classic Dress",
+        "Continuing the Journey to the West tie-in, this post nods at the casting for Belial and Camearra. Belial in dark armor and fur alongside Camearra as the White Bone Demon backs up the caption.",
+        "Using \"just as expected\" lands naturally given their presence and edge. Confrontation framing and paired contrasts bring out the concept's appeal.",
+        "Ultraman Belial's powerful, villainous presence readily overlaps with the image of the Bull Demon King confronting Sun Wukong and his companions. Elements such as dark armor and fur translate his intimidating appearance into a classical fantasy costume.",
+        "◆ Tight as a Follow-Up",
+        "Isolating two standouts after laying out the broader roster keeps the pacing clean. Even short, it guides the eye well.",
+        "Camearra is a Giant of Darkness with a memorable presence in Ultraman Tiga: The Final Odyssey. Considering her alongside the White Bone Demon, a character combining beauty and menace, reveals a casting choice that goes beyond simply selecting powerful adversaries.",
+        "Including antagonists from the original classic as well as Tang Sanzang's party introduced the previous day makes this Journey to the West world feel much larger. Your big sister loves the playful approach of designing both heroes and enemies."
+      ]
+    },
+    {
+      "url": "https://x.com/NEXTNEVER1/status/2134077673077100807",
+      "ja": [
+        "◆ 声明の骨子と対比",
+        "UMCの中国パートナーであるUltra Mega側の声明を、引用の枠組みごと押さえた投稿だね。サイト画面と声明文2ページを添えて、相手方の主張がどこに立っているかを残しているよ。",
+        "ベルヌ条約や判例を挙げつつ、最高人民法院の判断が出るまでは権利を主張するという声明の内容が整理されているね。直前の東京高裁の話題と並べて読むと、異なる立場からの説明を比較できるよ。",
+        "声明はベルヌ条約や過去の判例などを引用して、自社側の権利について見解を述べたものとして紹介されているね。ここで重要なのは、権利を持つと述べているのが声明を出した側であるという点で、裁判所がその主張を認定したという報告とは区別しておきたい。",
+        "◆ 結びのトーンと距離感",
+        "「時間の問題」という結びは、状況が今後も動くという投稿者自身の見通しだね。声明の記録と、今後を予想する言葉は分けて読みたいところだよ。",
+        "12月17日の東京高裁に関する投稿だけでは見えない中国側の動きを、こうして続けて取り上げていることに価値があるよ。今後どのような商品やイベントが公式に発表されるのかは、関係各社の発表と手続きの動向を確認しながら見ていきたいね。",
+        "長年の権利問題は、作品そのものの魅力とは別のところでファンの関心を集めてきた話題だね。姉としても、作品を楽しむ人々が安心して商品やイベントに接することのできる環境へ向かっていくことを願っているよ。"
+      ],
+      "en": [
+        "◆ The Statement's Frame and Contrast",
+        "This logs a statement from Ultra Mega, UMC's Chinese partner, keeping its cited framing intact. Site imagery plus two pages of the text preserve where that side is planting its flag.",
+        "The statement is summarized as citing the Berne Convention and past rulings while asserting rights until the Supreme People’s Court makes its decision. Read alongside the Tokyo High Court update, it offers a comparison between statements from different sides.",
+        "The statement is introduced as setting out its issuer's view of its own rights by referring to the Berne Convention, past rulings, and other matters. It is important to distinguish a claim to rights made by the party issuing a statement from a report that a court has upheld that claim.",
+        "◆ Closing Tone and Distance",
+        "The closing phrase, “a matter of time,” expresses the author’s own expectation that the situation will continue to develop. It is worth distinguishing the record of the statement from predictions about what happens next.",
+        "Continuing with this update is valuable because it documents developments on the Chinese side that cannot be seen from the December 17 post about the Tokyo High Court alone. We can watch for upcoming official merchandise and event announcements while following communications from the companies and the relevant procedural developments.",
+        "The long-running rights dispute has attracted fan interest quite apart from the appeal of the works themselves. Your big sister hopes for an environment where people who love the series can enjoy its merchandise and events with confidence."
+      ]
+    },
+    {
+      "url": "https://x.com/NEXTNEVER1/status/2134179987888775535",
+      "ja": [
+        "◆ 移動と会場の記録",
+        "上海から高速鉄道で常州へ移動し、ウルトラマンの舞台劇へ向かった当日の記録だね。バナーや出演者パネル、ペンライト2本、建物外観と4枚揃っていて、遠征の動線が追えるよ。",
+        "「公式ペンライトもある」と小道具に触れることで、客席の一体感や準備の空気まで伝わるね。雨の広場で撮った外観も、移動の疲れと高揚感が混ざる一枚になっているよ。",
+        "映像作品とは違って、舞台劇では客席とヒーローが同じ時間を共有できるのが魅力だね。会場に入る前からキャラクターのパネルやバナーがあると、劇場そのものがウルトラマンの世界への入口のように感じられるよ。",
+        "◆ 遠征のテンポ",
+        "都市をまたいで舞台へ足を運ぶ行動力が、そのまま投稿の推進力になっているね。短くても場所と手段がはっきりしているから、読み返しやすくまとまっているよ。",
+        "公式ペンライトが用意されていることも面白いね。光を使って応援するという行為自体がウルトラマンのイメージと相性がよく、舞台の思い出を家へ持ち帰る記念品にもなる。",
+        "海外の舞台劇へ都市をまたいで足を運ぶ楽しみは、公演だけでなく移動や会場の雰囲気も含まれているね。姉としても、中国内地の各地でウルトラマンがどんな形で観客と交流しているのか、こういう記録から知ることができて嬉しいよ。"
+      ],
+      "en": [
+        "◆ Transit and Venue Log",
+        "This records heading from Shanghai to Changzhou by high-speed rail for an Ultraman stage show. Banners, cast standees, two official light sticks, and the exterior trace the day's route.",
+        "Noting the official light sticks brings room energy and prep into the frame. Even the rainy plaza shot carries that mix of travel weariness and anticipation.",
+        "Unlike a filmed series, a stage show lets the audience share the same moment with the heroes. Character standees and banners outside the venue can make the theater itself feel like an entrance to Ultraman's world.",
+        "◆ Pacing of a Road Trip",
+        "Crossing cities for a stage show gives the post its momentum. Brief as it is, clear place and transit details keep it easy to reread.",
+        "The official light sticks are another interesting touch. Cheering with light fits Ultraman's image particularly well, and the sticks can also become keepsakes to bring home from the show.",
+        "Traveling across cities for a stage show overseas involves not only the performance but also the journey and atmosphere of the venue. Your big sister is glad that records like this show the different ways Ultraman engages with audiences across mainland China."
+      ]
+    },
+    {
+      "url": "https://x.com/NEXTNEVER1/status/2134207782144590214",
+      "ja": [
+        "◆ 仲間の距離感",
+        "アークとブレーザーを猫化したイラストに、TV本編の共闘を重ねて眺めた投稿だね。上下2段で頬を舐め合う構図がわかりやすく、デフォルメの柔らかさが前に出ているよ。",
+        "「共に戦った仲間」と一言添えるだけで、単なる可愛い絵に文脈の芯が通るね。激しいバトルの記憶があるからこそ、静かな仕草が映えるよ。",
+        "ウルトラマンアークとウルトラマンブレーザーは、印象の異なるデザインを持つヒーローだね。猫らしい丸みのあるフォルムに変えても、それぞれの色や頭部の特徴が残っているから、一目でどちらなのかわかるのが嬉しいよ。",
+        "◆ 短い余白の扱い",
+        "情報量を取りにいく投稿ではなく、空気を共有する側に振り切った作りだね。舞台遠征の合間にこういう一息を入れられるのは、リズムとして自然だよ。",
+        "頬を舐めるという猫らしい仕草で、共闘した二人の親しさを表現しているところが特に好きだね。巨大なヒーローたちが肩を並べて怪獣と立ち向かう姿とはまったく違う、小さな日常の一場面を思い浮かべられるよ。",
+        "バトルシーンで見せる強さだけでなく、デフォルメによって引き出される愛らしさもウルトラマンの新しい魅力になるね。姉もこの二人が仲良く並んでいるだけで自然と頬が緩んでしまうよ。"
+      ],
+      "en": [
+        "◆ Comrades in Closer Quarters",
+        "This looks at cat-styled art of Arc and Blazar through their shared TV battles. The two-tier layout of them licking each other's cheeks brings out the softer side of the deformation.",
+        "Calling them comrades who fought together gives a cute drawing a clear spine. Quiet gestures stand out more against memories of heavy fights.",
+        "Ultraman Arc and Ultraman Blazar have distinctly different visual identities. Even when recast in rounded feline forms, their colors and head designs remain recognizable, making it easy to tell them apart.",
+        "◆ Handling Short Breathing Room",
+        "Rather than chasing info density, it leans straight into sharing a mood. Slipping in a breather between stage-trip stops feels natural in the rhythm.",
+        "I especially like how the catlike gesture of licking cheeks conveys the closeness of two heroes who fought together. It invites us to imagine a small everyday moment entirely different from giant heroes standing side by side against kaiju.",
+        "Beyond their strength in battle, the charm drawn out by stylized designs adds another dimension to Ultraman. Even your big sister cannot help smiling at the sight of these two simply enjoying each other's company."
+      ]
+    },
+    {
+      "url": "https://x.com/NEXTNEVER1/status/2134224453836169721",
+      "ja": [
+        "◆ 過去の記憶との接続",
+        "WeChatの新スタンプを見て、昔の「くたキャラ」を即座に引き出しているのが面白いね。青い背景に並ぶデフォルメの表情群と、記憶の中の造形が重なっているよ。",
+        "新しいデジタル素材を「商品化が楽しみ」と立体へ繋げる視点は、ホビー好きらしいね。画面の中で終わらせない発想が、この人の軸にあるよ。",
+        "ウルトラマンの特徴を残しながら、力が抜けたような体つきと豊かな表情に変えるデザインは、日常会話と相性がいいね。戦闘シーンで見慣れた勇ましい顔とは対照的に、ちょっとした気分を代弁してくれそうな可愛らしさがある。",
+        "◆ 連想の確かさ",
+        "似たデザインの系譜を言葉にできると、単なる新着紹介より読者の共感が増えるね。スタンプの使い道までは触れていないけれど、第一印象の核はしっかり押さえているよ。",
+        "かつて日本で展開された「くたキャラ」を思い出すという指摘は、長くグッズを追ってきた人ならではだね。新しいメディアの中にも懐かしい造形との共通点が見つかると、世代をまたいでデザインの魅力を楽しめるよ。",
+        "もちろん、スタンプのデザインが実物の商品へ展開されるかどうかは、まだこの投稿からはわからない。それでも姉は、もし柔らかいぬいぐるみなどになったら、実際に手に取ってくたっとした姿を眺めたくなると思うよ。"
+      ],
+      "en": [
+        "◆ Connecting to Past Memory",
+        "Spotting the new WeChat stickers and pulling up the old Kuta Chara line right away is a nice catch. The deformed expressions on blue match that remembered silhouette.",
+        "Turning digital releases toward \"looking forward to merchandise\" fits a hobbyist's lens. Not letting things stay flat on a screen is part of this feed's core.",
+        "A design that retains Ultraman's features while giving him a relaxed physique and expressive face is well suited to everyday conversation. In contrast to the courageous expressions familiar from battle scenes, these adorable versions seem ready to convey little changes in mood.",
+        "◆ Sharp Associations",
+        "Naming a similar design lineage builds more recognition than a bare release note. It skips how the stickers play in chat, yet nails the first impression.",
+        "Recalling Kuta Chara, previously marketed in Japan, is a connection that comes from years of following merchandise. Finding similarities with nostalgic designs in new media lets fans enjoy their appeal across generations.",
+        "Of course, the post does not establish whether these sticker designs will become physical merchandise. But your big sister thinks that if they became soft plush toys, I would certainly want to hold them and admire their floppy appearance."
+      ]
+    },
+    {
+      "url": "https://x.com/NEXTNEVER1/status/2134242755975262635",
+      "ja": [
+        "◆ 偶然の掘り出し物",
+        "上海でカブタックのコラボカフェに偶然出くわした驚きを、7枚の写真で押し切った投稿だね。ラテアートや壁面彫刻、大型フィギュア、入口バナーまで揃っていて、空間の作り込みが伝わるよ。",
+        "「カブタック大国すぎる」という誇張は、現地での展開量を見たあとなら笑い飛ばせるね。クリスマス限定メニューの存在も、季節のタイミングと噛み合っているよ。",
+        "『ビーロボカブタック』の丸みを帯びたロボットたちは、フィギュアだけでなく食べ物や店内装飾にも取り入れやすい魅力を持っているね。ラテアートのように普段の飲食にキャラクターの顔が現れると、その作品がぐっと身近に感じられる。",
+        "◆ 枚数と手触りのバランス",
+        "7枚の写真から、店内の奥行きや装飾の密度がよく伝わるね。キャラクターが空間全体を包み込んでいるように見えるのも印象的だよ。",
+        "大型の立体物や壁面までキャラクターの世界に統一された店内では、商品を購入することとはまた別の思い出が生まれる。クリスマスの季節限定メニューという要素も、時期によって何度も訪れたくなる楽しみにつながっているよ。",
+        "日本の特撮作品が海外の街中で思いがけない形で親しまれていることを、実際に歩いて見つけられたのは嬉しいね。姉もこんなカフェを突然発見したら、思わず中をのぞいてしまうだろうな。"
+      ],
+      "en": [
+        "◆ A Chance Find",
+        "This rides the surprise of stumbling onto a Kabutack collab café in Shanghai across seven photos. Latte art, wall sculpture, large figures, and entrance banners show how deeply the space is built out.",
+        "Calling it a Kabutack superpower is easy to laugh along with once you see that scale. A limited Christmas menu fits the calendar too.",
+        "The rounded robots of B-Robo Kabutack have an appeal that lends itself not just to figures but also to food and interior decoration. When a character appears on something as familiar as latte art, the series feels much closer to everyday life.",
+        "◆ Balancing Count and Detail",
+        "The seven photos convey the depth of the interior and its dense decorations. It is impressive how the characters seem to surround the visitor throughout the entire space.",
+        "A shop whose large figures and even walls are unified by its character theme creates a memory distinct from purchasing merchandise. A seasonal Christmas menu also offers the pleasure of potentially returning at different times of year.",
+        "It is exciting to discover, simply by walking through a city overseas, that a Japanese tokusatsu series is enjoyed in such unexpected ways. Your big sister would certainly be tempted to look inside if I suddenly came across a café like this."
+      ]
+    },
+    {
+      "url": "https://x.com/NEXTNEVER1/status/2134257870049050841",
+      "ja": [
+        "◆ 変身アイテムが改札を抜ける",
+        "スパークレンス型交通カードで地下鉄改札を通過した記録を、動画と4枚の写真で裏付けた投稿だね。パッケージの表裏から残高表示、常州でのタッチまで揃っていて、納得感が強いよ。",
+        "キャンペーンの景品を飾るだけでなく、実際の移動手段として使い切る姿勢が潔いね。中国内地および香港・マカオ地区対応と紹介されている仕様も、旅の文脈とよく合っているよ。",
+        "スパークレンスはマドカ・ダイゴがウルトラマンティガへ変身する際に使うお馴染みのアイテムだね。手にすることで作品の世界を感じられる形状に、交通カードという実用品の役割を持たせた発想がとても面白いよ。",
+        "◆ 記録としての完成度",
+        "改札の反応が緑の光と表示で確かめられるから、ネタで終わらない実用ログになっているね。一連の旅の締めくくりとしても、芯が通っているよ。",
+        "実際に改札へかざすと通過できるという体験は、鑑賞目的のグッズとはひと味違う楽しさがあるね。投稿によると中国内地および中国の香港・マカオ地区に対応する仕様だけれど、具体的な利用範囲はカードの案内や現地の交通機関で確認するものとしておこう。",
+        "作品を好きになったきっかけから、公式Weiboのキャンペーン、そして中国で地下鉄に乗るという日常の一場面までがつながっている。姉としては、ウルトラマンと旅が自然に結びついた今号の締めくくりにぴったりだと思うよ。"
+      ],
+      "en": [
+        "◆ A Transformation Item Clears the Gate",
+        "This backs up using a Sparklence-shaped transit card on the subway with video and four photos. Front and back packaging, balance readouts, and a tap in Changzhou make it convincing.",
+        "Actually using a campaign prize as real transit instead of locking it on a shelf is clean. The reported support for mainland China and the Hong Kong and Macao regions of China fits the travel arc well.",
+        "The Sparklence is the familiar item Madoka Daigo uses to transform into Ultraman Tiga. Giving an object whose shape evokes the series a practical function as a transit card is an especially intriguing concept.",
+        "◆ Completeness as a Log",
+        "Green flashes and readouts turn it from a gag into a working field note. As a closer for the stretch of trips, it holds a clear line.",
+        "The experience of holding it up to a real fare gate and passing through offers a different kind of enjoyment from display merchandise. According to the post, it supports mainland China as well as China's Hong Kong and Macao regions; the precise coverage should be checked against the card's information and the local transport operator.",
+        "The love of a series, a campaign on its official Weibo account, and the everyday act of taking the subway in China all come together. Your big sister thinks this is a fitting close to an issue in which Ultraman and travel have been naturally intertwined."
+      ]
+    }
+  ],
+  "x_sources": {
+    "2132564937042227540": {
+      "text": "#NEXTNEVER1zone\nもうすぐ出発ッ！\nGeminiはキャラクターのデザインを維持しやすくて素晴らしい\nNano Banana 3実装以降さらに品質が上がったでござる\n\nClaudeはうっかり中国で使用してBANされないように注意が必要\nそもそもアカウント持ってなかった",
+      "images": [
+        "https://pbs.twimg.com/media/HZhkgUaboAAgdAQ.jpg"
+      ],
+      "videos": []
+    },
+    "2132597943006032079": {
+      "text": "久しぶりの羽田空港ッ！\nついにゴジラに会えたでござる\n思っていたよりもかっこいい\n背びれが荒波めいている",
+      "images": [
+        "https://pbs.twimg.com/media/HZiCgU5aAAEnDPS.jpg",
+        "https://pbs.twimg.com/media/HZiChJvb0AANWMW.jpg"
+      ],
+      "videos": []
+    },
+    "2132600837092581400": {
+      "text": "ウルトラマンとくら寿司が台湾地区でコラボ！\nブースカとチャメゴンもいる\nブースカのラーメンどんぶりいいでござるね\nウルトラマンコラボは12月18日開始",
+      "images": [
+        "https://pbs.twimg.com/media/HZiFJ-tagAEoOiu.jpg"
+      ],
+      "videos": []
+    },
+    "2132630557867876438": {
+      "text": "ウルトラマンのこけしを発見したでござるッ！\nドラミはいるけれどドラえもん不在\n羽田空港T3の免税店JAPAN MASTERY COLLECTION",
+      "images": [
+        "https://pbs.twimg.com/media/HZigJomaMAAxO_e.jpg",
+        "https://pbs.twimg.com/media/HZigK-laQAA_d0Z.jpg"
+      ],
+      "videos": []
+    },
+    "2132701985308807458": {
+      "text": "布鲁可BLOKEES WHEELS ウルトラマン C05\nラインナップ判明\nリフレクト星人もあるでござるね\nエレキングといえば蓄光",
+      "images": [
+        "https://pbs.twimg.com/media/HZjhIn3acAAVeQ3.jpg",
+        "https://pbs.twimg.com/media/HZjhJWebkAAV5UT.jpg"
+      ],
+      "videos": []
+    },
+    "2132727738876432895": {
+      "text": "#NEXTNEVER1zone\n5Gを超える中国の5GA気持ちいいでござるッ！\n5.5Gとも呼ばれている\n上海大体どこでもインターネット速度が速い",
+      "images": [
+        "https://pbs.twimg.com/media/HZj4fQDaEAAfPeT.jpg",
+        "https://pbs.twimg.com/media/HZj4gL-bsAAUJnp.jpg"
+      ],
+      "videos": []
+    },
+    "2132826716787851388": {
+      "text": "上海の民政局へ行き、彼女と結婚したでござるッ！\nこれからは彼女ではなく妻\n中国の国章の前で愛を誓った\n中国で結婚するとこのような結婚証を貰える",
+      "images": [
+        "https://pbs.twimg.com/media/HZlSlbZbcAAtFEf.jpg"
+      ],
+      "videos": []
+    },
+    "2133032570212470824": {
+      "text": "布鲁可BLOKEES ウルトラマン群星版S第5弾\nトリガーとトリガーダークが混ざったオリジナル形態！？",
+      "images": [
+        "https://pbs.twimg.com/media/HZoNyQDaEAAaL_W.jpg",
+        "https://pbs.twimg.com/media/HZoNy1RaMAAWuka.jpg",
+        "https://pbs.twimg.com/media/HZoNzZTa4AAu_n1.jpg",
+        "https://pbs.twimg.com/media/HZoNz84b0AEMarA.jpg"
+      ],
+      "videos": []
+    },
+    "2133096306893640177": {
+      "text": "アベンジャーズ ドゥームズデイを観てきたでござるッ！\n本日12月16日、中国で先行上映\n上海で最も大きなIMAXシアター\nフルサイズのIMAXは素晴らしい\n全体的に鑑賞マナーが良くてスクリーンを撮影する人も、エンドロール中に離席する人もいなかったでござる\n嬉しいサプライズもいくつかあった",
+      "images": [
+        "https://pbs.twimg.com/media/HZpHsDIakAEgKF7.jpg",
+        "https://pbs.twimg.com/media/HZpHtN_awAAkPTz.jpg",
+        "https://pbs.twimg.com/media/HZpHufDacAALoz3.jpg",
+        "https://pbs.twimg.com/media/HZpHvcga4AIzrU7.jpg",
+        "https://pbs.twimg.com/media/HZpHwcka8AAByNU.jpg",
+        "https://pbs.twimg.com/media/HZpHxbQaAAAHLu4.jpg"
+      ],
+      "videos": []
+    },
+    "2133100420625293465": {
+      "text": "ウルトラマン60周年を記念して、笈田雅人プロデューサーからのメッセージ動画が中国向けに公開されたでござるッ！\n当時の上海円谷について語られている貴重な映像\nウルトラマンティガを中国内地で放送するために尽力してくれたうちの一人\nそのおかげで今のウルトラマンがある",
+      "images": [
+        "https://pbs.twimg.com/media/HZpLgrHaUAAxXOA.jpg",
+        "https://pbs.twimg.com/media/HZpLha1bQAAc67w.jpg"
+      ],
+      "videos": []
+    },
+    "2133156877517389854": {
+      "text": "中国厦门(アモイ)でウルトラマンの天文学·地理に関するイベントが開催予定\nウルトラマンをどのように絡めているのか興味深いでござる",
+      "images": [
+        "https://pbs.twimg.com/media/HZp-tAPacAAfIM5.jpg"
+      ],
+      "videos": []
+    },
+    "2133438882964488639": {
+      "text": "ウルトラマン訴訟に終止符ッ！\n東京高裁で円谷プロの1976年契約は2014年7月10日に解約したことが認められ、UMC側の控訴は棄却されたでござるッ！\nこれでバンダイ以外も中国内地でウルトラマンレオより前の作品を堂々と使用できそう\n\n令和8(ネ)10058",
+      "images": [
+        "https://pbs.twimg.com/media/HZt_UMpbYAEelFf.jpg",
+        "https://pbs.twimg.com/media/HZt_VYFbwAAQf60.jpg",
+        "https://pbs.twimg.com/media/HZt_WYAb0AAW2L2.jpg"
+      ],
+      "videos": []
+    },
+    "2133472053458047071": {
+      "text": "卡游Kayou ウルトラマン×西遊記！\n既存のウルトラマンゼロ 悟空アーマーに加え、ウルトラマンティガ(三蔵)、ウルトラマンタイガ(猪八戒)、ウルトラマンガイア(沙悟浄)、ウルトラマンゼット(白龍馬)が登場ッ！\n中国の特色あるデザイン！",
+      "images": [
+        "https://pbs.twimg.com/media/HZudgkFbIAA6IDY.jpg",
+        "https://pbs.twimg.com/media/HZudhPva0AAGjNN.jpg"
+      ],
+      "videos": []
+    },
+    "2133731931917631588": {
+      "text": "布鲁可BLOKEES ウルトラマン 奥特名鉴2027年鉴版S\n毎年恒例の金色のセット\n金と赤の組み合わせがウルトラかっこいいでござるッ！",
+      "images": [
+        "https://pbs.twimg.com/media/HZyJ3pnaMAAgJII.jpg"
+      ],
+      "videos": []
+    },
+    "2133882911577538612": {
+      "text": "卡游Kayou ウルトラマン×西遊記！\nやはりウルトラマンベリアルは牛魔王！\nカミーラは白骨夫人\nとても似合っているでござる",
+      "images": [
+        "https://pbs.twimg.com/media/HZ0TLWEakAAHAbY.jpg",
+        "https://pbs.twimg.com/media/HZ0TMMNbEAAcUNX.jpg"
+      ],
+      "videos": []
+    },
+    "2134077673077100807": {
+      "text": "ウルトラマン訴訟について、日本企業UMCの中国パートナー奇奥天尊(Ultra Mega)から声明が出たでござる\n国際情勢やベルヌ条約、過去の判例を引用した上で、中国最高人民法院が判決をくだすまでは、ウルトラマンタロウまでの海外権利は我々のものだという内容\n時間の問題",
+      "images": [
+        "https://pbs.twimg.com/media/HZ3ES-maEAAcsmK.jpg",
+        "https://pbs.twimg.com/media/HZ3EUBYaAAAvcxz.jpg",
+        "https://pbs.twimg.com/media/HZ3EU1Xb0AATsZY.jpg"
+      ],
+      "videos": []
+    },
+    "2134179987888775535": {
+      "text": "今日は中国常州でウルトラマンの舞台劇！\n上海から高速鉄道で来たでござる\n公式ペンライトもある",
+      "images": [
+        "https://pbs.twimg.com/media/HZ4f7WwaMAAy3l_.jpg",
+        "https://pbs.twimg.com/media/HZ4gS1ubgAEMaMD.jpg",
+        "https://pbs.twimg.com/media/HZ4gsaLacAAQa6G.jpg",
+        "https://pbs.twimg.com/media/HZ4hBRiakAAXlEa.jpg"
+      ],
+      "videos": []
+    },
+    "2134207782144590214": {
+      "text": "ウルトラマン猫猫\n頬を舐め合うアークとブレーザー\nTV本編で共に戦った仲間でござるね",
+      "images": [
+        "https://pbs.twimg.com/media/HZ46jcEbQAAqrje.jpg"
+      ],
+      "videos": []
+    },
+    "2134224453836169721": {
+      "text": "ウルトラマンの新しいスタンプがWeChatで使えるようになったでござるッ！\n昔日本で発売された「くたキャラ」と同様のデザイン\n商品化が楽しみ",
+      "images": [
+        "https://pbs.twimg.com/media/HZ5Jy0gakAARbjp.jpg"
+      ],
+      "videos": []
+    },
+    "2134242755975262635": {
+      "text": "中国はカブタック大国すぎる\n上海で偶然カブタックのコラボカフェを発見したでござるッ！\nクリスマス時期限定メニューもある",
+      "images": [
+        "https://pbs.twimg.com/media/HZ5aU-sbkAABmn4.jpg",
+        "https://pbs.twimg.com/media/HZ5aWxSbkAA_ta3.jpg",
+        "https://pbs.twimg.com/media/HZ5aX6TawAAgo8S.jpg",
+        "https://pbs.twimg.com/media/HZ5aZi2bQAAIYpV.jpg",
+        "https://pbs.twimg.com/media/HZ5aat3bcAA3kIp.jpg",
+        "https://pbs.twimg.com/media/HZ5acL0bUAArCEB.jpg",
+        "https://pbs.twimg.com/media/HZ5adXhbQAARYN1.jpg"
+      ],
+      "videos": []
+    },
+    "2134257870049050841": {
+      "text": "ウルトラマンティガのスパークレンス型交通カード\n無事に中国の地下鉄で使えたでござるッ！\n以前Weiboウルトラマン公式アカウントのキャンペーンで貰った\n中国内地と香港澳门地区で使用可能",
+      "images": [
+        "https://pbs.twimg.com/media/HZ5oKdtaYAAR-CV.jpg",
+        "https://pbs.twimg.com/media/HZ5oLYqbYAAZLos.jpg",
+        "https://pbs.twimg.com/media/HZ5oMfCa4AA-Lye.jpg",
+        "https://pbs.twimg.com/media/HZ5oNiVbYAAOT3C.jpg"
+      ],
+      "videos": [
+        "https://video.twimg.com/amplify_video/2134257637604900865/vid/avc1/3840x2160/oGthK2-_ieEmfZkp.mp4"
+      ]
+    }
+  }
+}
