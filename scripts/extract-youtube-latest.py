@@ -91,7 +91,7 @@ if VIDEO_DATA.exists() and publications:
             video["upload_date"] = published
             updated += 1
     VIDEO_DATA.write_text(
-        json.dumps(videos, ensure_ascii=False, indent=2) + "\\n",
+        json.dumps(videos, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
     print(f"Applied {updated} Atom publication dates to {VIDEO_DATA}")
@@ -104,5 +104,5 @@ payload = {
     "atom_dates": sum(bool(entry["published"]) for entry in entries),
     "entries": entries,
 }
-OUTPUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+OUTPUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 print(f"Extracted {len(entries)} recent uploads to {OUTPUT}")
