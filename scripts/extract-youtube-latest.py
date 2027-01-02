@@ -20,18 +20,31 @@ cmd = [
 result = subprocess.run(cmd, check=True, text=True, capture_output=True)
 playlist = json.loads(result.stdout)
 entries = []
-for item in playlist.get("entries") or []:
+for index, item in enumerate(playlist.get("entries") or []):
     if not item:
         continue
     video_id = item.get("id")
     if not video_id:
         continue
+    # Flat playlist entries omit publication timestamps. Resolve the newest ten
+    # individually so the archive can preserve their actual upload dates.
+    detail = item
+    if index < 10:
+        try:
+            resolved = subprocess.run(
+                ["yt-dlp", "--dump-single-json", "--no-warnings",
+                 f"https://www.youtube.com/watch?v={video_id}"],
+                check=True, text=True, capture_output=True, timeout=45,
+            )
+            detail = json.loads(resolved.stdout)
+        except (subprocess.SubprocessError, json.JSONDecodeError):
+            pass
     entries.append({
         "id": video_id,
-        "title": item.get("title"),
-        "upload_date": item.get("upload_date"),
-        "timestamp": item.get("release_timestamp") or item.get("timestamp"),
-        "duration": item.get("duration"),
+        "title": detail.get("title") or item.get("title"),
+        "upload_date": detail.get("upload_date") or item.get("upload_date"),
+        "timestamp": detail.get("release_timestamp") or detail.get("timestamp") or item.get("release_timestamp") or item.get("timestamp"),
+        "duration": detail.get("duration") or item.get("duration"),
         "url": item.get("url") or f"https://www.youtube.com/watch?v={video_id}",
         "availability": item.get("availability"),
         "live_status": item.get("live_status"),
