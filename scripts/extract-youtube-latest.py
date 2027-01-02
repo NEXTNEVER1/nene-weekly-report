@@ -53,16 +53,6 @@ for index, item in enumerate(playlist.get("entries") or []):
     if not video_id:
         continue
     detail = item
-    if index < 10:
-        try:
-            resolved = subprocess.run(
-                ["yt-dlp", "--dump-single-json", "--no-warnings",
-                 f"https://www.youtube.com/watch?v={video_id}"],
-                check=True, text=True, capture_output=True, timeout=45,
-            )
-            detail = json.loads(resolved.stdout)
-        except (subprocess.SubprocessError, json.JSONDecodeError):
-            pass
     published = publications.get(video_id)
     upload_date = detail.get("upload_date") or item.get("upload_date")
     if published:
